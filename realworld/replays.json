@@ -159,5 +159,19 @@
   "url": "https://github.com/amn-00/starlette/pull/12",
   "head_sha": "44ba8fd5705bbe7d1788ab17a8dae442d8f03cfb",
   "opened_at": "2026-11-28T13:31:50+00:00"
+ },
+ "24": {
+  "repo": "amn-00/pydantic-settings",
+  "pull": 12,
+  "url": "https://github.com/amn-00/pydantic-settings/pull/12",
+  "head_sha": "87b919c13c77b99b92ef0513f1e1fbb4ad1bf241",
+  "opened_at": "2026-11-29T18:57:26+00:00"
+ },
+ "25": {
+  "repo": "amn-00/starlette",
+  "pull": 13,
+  "url": "https://github.com/amn-00/starlette/pull/13",
+  "head_sha": "358eaa31cba318222f581134c7808a6d75ea074f",
+  "opened_at": "2026-11-29T19:03:50+00:00"
  }
 }

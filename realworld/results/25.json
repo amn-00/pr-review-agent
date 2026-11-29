@@ -1,0 +1,316 @@
+{
+ "k": 25,
+ "upstream": {
+  "repo": "Kludex/starlette",
+  "number": 2793,
+  "replay_sha": "f42de81c23d30024aa364f0059a6351ae65fa4a8",
+  "merge_base_sha": "8a99adfb5839b37efee33f2f49c1ba27a954fcbd"
+ },
+ "fork": {
+  "repo": "amn-00/starlette",
+  "pull": 13,
+  "url": "https://github.com/amn-00/starlette/pull/13",
+  "head_sha": "358eaa31cba318222f581134c7808a6d75ea074f"
+ },
+ "budget_limited": false,
+ "problems": [],
+ "notes": [],
+ "issue_links": [],
+ "run": {
+  "id": 29,
+  "pr_id": 29,
+  "head_sha": "358eaa31cba318222f581134c7808a6d75ea074f",
+  "status": "completed",
+  "started_at": "2026-11-29 19:03:51.571115+00:00",
+  "finished_at": "2026-11-29 19:06:52.561274+00:00",
+  "tokens_in": 21459,
+  "tokens_out": 2600,
+  "cost_usd": "0.004324650",
+  "llm_calls": 13,
+  "cached_calls": 0,
+  "tokens_saved": 0,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true,
+  "github_review_id": 6104341478
+ },
+ "findings": [
+  {
+   "id": 163,
+   "run_id": 29,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "starlette/templating.py",
+   "line_start": 102,
+   "line_end": 102,
+   "category": "security",
+   "severity": "high",
+   "title": "Unvalidated assignment of user-provided Jinja2 environment",
+   "explanation": "The added line assigns `self.env` directly from the `env` argument without validating its configuration. An attacker could supply a maliciously configured Jinja2 environment (e.g., with unsafe globals or loaders) leading to template injection or arbitrary code execution when templates are rendered.",
+   "suggested_fix": "Validate or sanitize the provided `env` before assignment, or restrict it to a safe subset of configuration options. For example, reject environments with unsafe loaders or globals, or copy only allowed settings into a new controlled environment.",
+   "verdict": "uncertain",
+   "verdict_reason": "dropped without evidence from code it read (the quote for starlette/templating.py:101 isn't on that line): The env argument is supplied by the caller (developer) and not derived from untrusted user data; the class expects a preconfigured Jinja2 environment. Therefore assigning it without further validation does not introduce a security vulnerability.",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 279,
+     "finding_id": 163,
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The env argument is supplied by the caller (developer) and not derived from untrusted user data; the class expects a preconfigured Jinja2 environment. Therefore assigning it without further validation does not introduce a security vulnerability.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Ensures env is provided by caller, not derived from user input",
+        "line": 97,
+        "path": "starlette/templating.py",
+        "quote": "assert bool(directory) ^ bool(env), \"either 'directory' or 'env' arguments must be passed\""
+       },
+       {
+        "why": "Shows alternative path creates env internally",
+        "line": 101,
+        "path": "starlette/templating.py",
+        "quote": "if directory is not None:"
+       },
+       {
+        "why": "Assignment is only used when caller supplies env, which is trusted code",
+        "line": 102,
+        "path": "starlette/templating.py",
+        "quote": "self.env = env  # pragma: no cover"
+       }
+      ]
+     },
+     "result_chars": 363,
+     "result_summary": "uncertain: dropped without evidence from code it read (the quote for starlette/templating.py:101 isn't on that line): The env argument is supplied by the caller (developer) and not derived from untrusted user data; the class expects a preconfigured Jinja2 environment. Therefore assigning it without ",
+     "tokens_in": 2288,
+     "tokens_out": 361,
+     "latency_ms": 39948
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "run_id": 29,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tests/test_websockets.py",
+   "line_start": 619,
+   "line_end": 621,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Calling accept() on a WebSocket already in CONNECTED state",
+   "explanation": "The test manually sets `websocket.client_state` to `WebSocketState.CONNECTED` and then calls `await websocket.accept()`. The `accept()` method is intended to transition the socket from CONNECTING to CONNECTED, and invoking it when the state is already CONNECTED may raise a RuntimeError or result in undefined behavior, causing the test to fail.",
+   "suggested_fix": "Remove the manual state assignment or set the state to CONNECTING before calling `accept()`. For example:\n```python\nwebsocket.client_state = WebSocketState.CONNECTING\nawait websocket.accept()\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "The test sets `websocket.client_state` to CONNECTED and then calls `await websocket.accept()`. In WebSocket.__init__, `client_state` is set to CONNECTING and `accept()` (not shown yet) checks that the state is CONNECTING before allowing the transition, so calling it in CONNECTED state will raise a RuntimeError as the finding describes.",
+   "evidence": [
+    {
+     "why": "Initial state is CONNECTING, implying accept() expects this state",
+     "line": 31,
+     "path": "starlette/websockets.py",
+     "quote": "self.client_state = WebSocketState.CONNECTING"
+    },
+    {
+     "why": "accept() (or related logic) checks for CONNECTING before proceeding",
+     "line": 38,
+     "path": "starlette/websockets.py",
+     "quote": "if self.client_state == WebSocketState.CONNECTING:"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 278,
+     "finding_id": 164,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class WebSocket"
+     },
+     "result_chars": 1007,
+     "result_summary": "Lines containing 'class WebSocket':\nstarlette/endpoints.py:53: class WebSocketEndpoint:\nstarlette/exceptions.py:31: class WebSocketException(Exception):\nstarlette/routing.py:305: class WebSocketRoute(BaseRoute):\nstarlette/testclient.py:79: class WebSocketDenialResponse(  # type: ignore[misc]\nstarlet",
+     "tokens_in": 2196,
+     "tokens_out": 38,
+     "latency_ms": 39023
+    },
+    {
+     "id": 280,
+     "finding_id": 164,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "starlette/websockets.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 2514,
+     "result_summary": "starlette/websockets.py, lines 1-80 of 195:\n    1  from __future__ import annotations\n    2  \n    3  import enum\n    4  import json\n    5  import typing\n    6  \n    7  from starlette.requests import HTTPConnection\n    8  from starlette.responses import Response\n    9  from starlette.types import Mes",
+     "tokens_in": 2509,
+     "tokens_out": 43,
+     "latency_ms": 45662
+    },
+    {
+     "id": 281,
+     "finding_id": 164,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 561
+    },
+    {
+     "id": 283,
+     "finding_id": 164,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 38626
+    },
+    {
+     "id": 284,
+     "finding_id": 164,
+     "step_no": 5,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The test sets `websocket.client_state` to CONNECTED and then calls `await websocket.accept()`. In WebSocket.__init__, `client_state` is set to CONNECTING and `accept()` (not shown yet) checks that the state is CONNECTING before allowing the transition, so calling it in CONNECTED state will raise a RuntimeError as the finding describes.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Initial state is CONNECTING, implying accept() expects this state",
+        "line": 31,
+        "path": "starlette/websockets.py",
+        "quote": "self.client_state = WebSocketState.CONNECTING"
+       },
+       {
+        "why": "accept() (or related logic) checks for CONNECTING before proceeding",
+        "line": 38,
+        "path": "starlette/websockets.py",
+        "quote": "if self.client_state == WebSocketState.CONNECTING:"
+       }
+      ]
+     },
+     "result_chars": 348,
+     "result_summary": "confirmed: The test sets `websocket.client_state` to CONNECTED and then calls `await websocket.accept()`. In WebSocket.__init__, `client_state` is set to CONNECTING and `accept()` (not shown yet) checks that the state is CONNECTING before allowing the transition, so calling it in CONNECTED state wil",
+     "tokens_in": 3026,
+     "tokens_out": 218,
+     "latency_ms": 45947
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "run_id": 29,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_websockets.py",
+   "line_start": 614,
+   "line_end": 615,
+   "category": "readability",
+   "severity": "low",
+   "title": "Unnecessary blank lines",
+   "explanation": "The added empty lines at 614-615 do not add clarity and clutter the test code.",
+   "suggested_fix": "Remove the blank lines.",
+   "verdict": "uncertain",
+   "verdict_reason": "dropped without evidence from code it read (the quote for tests/test_websockets.py:614 isn't on that line): PEP8 recommends two blank lines before top-level function definitions, which are present here, so the blank lines are appropriate.",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 282,
+     "finding_id": 165,
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "PEP8 recommends two blank lines before top-level function definitions, which are present here, so the blank lines are appropriate.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "last line of previous test function",
+        "line": 613,
+        "path": "tests/test_websockets.py",
+        "quote": "websocket.send({\"type\": \"websocket.connect\"})"
+       },
+       {
+        "why": "first blank line separating functions",
+        "line": 614,
+        "path": "tests/test_websockets.py",
+        "quote": ""
+       },
+       {
+        "why": "second blank line; PEP8 requires two blank lines before top-level function",
+        "line": 615,
+        "path": "tests/test_websockets.py",
+        "quote": ""
+       },
+       {
+        "why": "start of new top-level test function",
+        "line": 616,
+        "path": "tests/test_websockets.py",
+        "quote": "def test_websocket_accept_with_mocked_connected_state(test_client_factory: TestClientFactory) -> None:"
+       }
+      ]
+     },
+     "result_chars": 249,
+     "result_summary": "uncertain: dropped without evidence from code it read (the quote for tests/test_websockets.py:614 isn't on that line): PEP8 recommends two blank lines before top-level function definitions, which are present here, so the blank lines are appropriate.",
+     "tokens_in": 2182,
+     "tokens_out": 453,
+     "latency_ms": 45570
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "run_id": 29,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_websockets.py",
+   "line_start": 619,
+   "line_end": 619,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Directly setting internal websocket state",
+   "explanation": "The test assigns to the private attribute `client_state` instead of using the public API to simulate a connected state, which may be confusing for future readers and could break if the attribute name changes.",
+   "suggested_fix": "Use a helper or public method to set the state, or add a comment explaining the intent.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 164,
+   "agent_steps": []
+  }
+ ],
+ "pr_created_at": "2026-11-29T19:03:48Z",
+ "review": {
+  "id": 6104341478,
+  "url": "https://github.com/amn-00/starlette/pull/13#pullrequestreview-6104341478",
+  "submitted_at": "2026-11-29T19:06:51Z",
+  "body": "<!-- pr-review-agent run:29 -->\n### Automated review of `358eaa3`\nFound 1 confirmed issue(s): 1 medium.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v3): 1 confirmed, 0 dropped, 2 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0043 at list prices (free tier; agent $0.0025); 0 of 6 lane call(s) answered from cache.\n\n<details><summary>Uncertain (not posted): 2</summary>\n\n- `starlette/templating.py:102` **high** Unvalidated assignment of user-provided Jinja2 environment \u2014 dropped without evidence from code it read (the quote for starlette/templating.py:101 isn't on that line): The env argument is supplied by the caller (developer) and not derived from untrusted user data; the class expects a preconfigured Jinja2 environment. Therefore assigning it without further validation does not introduce a security vulnerability.\n- `tests/test_websockets.py:614` **low** Unnecessary blank lines \u2014 dropped without evidence from code it read (the quote for tests/test_websockets.py:614 isn't on that line): PEP8 recommends two blank lines before top-level function definitions, which are present here, so the blank lines are appropriate.\n\n</details>"
+ },
+ "comments": [
+  {
+   "id": 4732744657,
+   "url": "https://github.com/amn-00/starlette/pull/13#discussion_r4732744657",
+   "file": "tests/test_websockets.py",
+   "line": 621,
+   "start_line": 619,
+   "body": "**medium** \u00b7 bug \u00b7 Calling accept() on a WebSocket already in CONNECTED state\n\nThe test manually sets `websocket.client_state` to `WebSocketState.CONNECTED` and then calls `await websocket.accept()`. The `accept()` method is intended to transition the socket from CONNECTING to CONNECTED, and invoking it when the state is already CONNECTED may raise a RuntimeError or result in undefined behavior, causing the test to fail.\n\n**Suggested fix:** Remove the manual state assignment or set the state to CONNECTING before calling `accept()`. For example:\n```python\nwebsocket.client_state = WebSocketState.CONNECTING\nawait websocket.accept()\n```\n\n_Checked against `starlette/websockets.py:31`, `starlette/websockets.py:38`_"
+  }
+ ]
+}

@@ -224,5 +224,33 @@
     "reviewer_comment_ids": []
    }
   }
+ },
+ "24": {
+  "added": 118,
+  "added_changed": 0,
+  "flagged": 1,
+  "flagged_changed": 0,
+  "comments": {
+   "4732732914": {
+    "changed_before_merge": false,
+    "reviewer_comment_ids": [
+     2068178083
+    ]
+   }
+  }
+ },
+ "25": {
+  "added": 15,
+  "added_changed": 15,
+  "flagged": 3,
+  "flagged_changed": 3,
+  "comments": {
+   "4732744657": {
+    "changed_before_merge": true,
+    "reviewer_comment_ids": [
+     1884586021
+    ]
+   }
+  }
  }
 }

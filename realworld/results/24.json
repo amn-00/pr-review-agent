@@ -1,0 +1,528 @@
+{
+ "k": 24,
+ "upstream": {
+  "repo": "pydantic/pydantic-settings",
+  "number": 607,
+  "replay_sha": "ca02c2b1f4434191499584e2c08bdb7a3e1b2558",
+  "merge_base_sha": "212784c47c0bb04d46961e6ff9c1be700ba90562"
+ },
+ "fork": {
+  "repo": "amn-00/pydantic-settings",
+  "pull": 12,
+  "url": "https://github.com/amn-00/pydantic-settings/pull/12",
+  "head_sha": "87b919c13c77b99b92ef0513f1e1fbb4ad1bf241"
+ },
+ "budget_limited": false,
+ "problems": [],
+ "notes": [],
+ "issue_links": [],
+ "run": {
+  "id": 28,
+  "pr_id": 28,
+  "head_sha": "87b919c13c77b99b92ef0513f1e1fbb4ad1bf241",
+  "status": "completed",
+  "started_at": "2026-11-29 18:57:57.860922+00:00",
+  "finished_at": "2026-11-29 19:03:30.803206+00:00",
+  "tokens_in": 43842,
+  "tokens_out": 4832,
+  "cost_usd": "0.008698275",
+  "llm_calls": 21,
+  "cached_calls": 0,
+  "tokens_saved": 0,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true,
+  "github_review_id": 6104328937
+ },
+ "findings": [
+  {
+   "id": 156,
+   "run_id": 28,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "docs/index.md",
+   "line_start": 1926,
+   "line_end": 1926,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unprotected access to environment variable may raise KeyError in example class",
+   "explanation": "The example `AzureKeyVaultSettings` class also accesses `os.environ['AZURE_KEY_VAULT_URL']` directly, which will raise a KeyError if the variable is missing, breaking the documentation example.",
+   "suggested_fix": "Use `os.getenv('AZURE_KEY_VAULT_URL')` and provide a fallback or raise a descriptive error if the value is missing.",
+   "verdict": "confirmed",
+   "verdict_reason": "The example accesses the environment variable via os.environ[...] without a default or guard, which will raise KeyError if the variable is missing, confirming the reported bug.",
+   "evidence": [
+    {
+     "why": "Direct indexing of os.environ raises KeyError when variable is absent",
+     "line": 1926,
+     "path": "docs/index.md",
+     "quote": "os.environ['AZURE_KEY_VAULT_URL'],"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 267,
+     "finding_id": 156,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "AzureKeyVaultSettingsSource"
+     },
+     "result_chars": 1248,
+     "result_summary": "Lines containing 'AzureKeyVaultSettingsSource':\ndocs/index.md:1854: AzureKeyVaultSettingsSource,\ndocs/index.md:1878: az_key_vault_settings = AzureKeyVaultSettingsSource(\ndocs/index.md:1905: AzureKeyVaultSettingsSource,\ndocs/index.md:1924: az_key_vault_settings = AzureKeyVaultSettingsSource(\npydantic",
+     "tokens_in": 2289,
+     "tokens_out": 80,
+     "latency_ms": 53698
+    },
+    {
+     "id": 269,
+     "finding_id": 156,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "docs/index.md",
+      "line_end": 1935,
+      "line_start": 1910
+     },
+     "result_chars": 1275,
+     "result_summary": "docs/index.md, lines 1910-1935 of 2444:\n 1910  \n 1911  class AzureKeyVaultSettings(BaseSettings):\n 1912      field_with_underscore: str\n 1913      field_with_alias: str = Field(..., alias='Alias-With-Dashes')\n 1914  \n 1915      @classmethod\n 1916      def settings_customise_sources(\n 1917          c",
+     "tokens_in": 2665,
+     "tokens_out": 135,
+     "latency_ms": 42131
+    },
+    {
+     "id": 270,
+     "finding_id": 156,
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The example accesses the environment variable via os.environ[...] without a default or guard, which will raise KeyError if the variable is missing, confirming the reported bug.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Direct indexing of os.environ raises KeyError when variable is absent",
+        "line": 1926,
+        "path": "docs/index.md",
+        "quote": "os.environ['AZURE_KEY_VAULT_URL'],"
+       }
+      ]
+     },
+     "result_chars": 187,
+     "result_summary": "confirmed: The example accesses the environment variable via os.environ[...] without a default or guard, which will raise KeyError if the variable is missing, confirming the reported bug.",
+     "tokens_in": 3078,
+     "tokens_out": 210,
+     "latency_ms": 767
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "run_id": 28,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/azure.py",
+   "line_start": 107,
+   "line_end": 107,
+   "category": "bug",
+   "severity": "high",
+   "title": "Incorrect attribute reference for case sensitivity",
+   "explanation": "In `_load_env_vars` the code passes `self.case_sensitive` to `AzureKeyVaultMapping`, but the attribute set in `__init__` is `self._case_sensitive`. This raises an AttributeError at runtime, breaking settings loading.",
+   "suggested_fix": "Replace `self.case_sensitive` with `self._case_sensitive` (or store it as `self.case_sensitive` in `__init__`).",
+   "verdict": "dropped",
+   "verdict_reason": "The attribute `self.case_sensitive` is provided by the parent class `EnvSettingsSource` via its `__init__` (called with `case_sensitive=case_sensitive`). Therefore the reference is valid and will not raise an AttributeError.",
+   "evidence": [
+    {
+     "why": "passes case_sensitive to the base class initializer which stores it as an attribute",
+     "line": 97,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "case_sensitive=case_sensitive,"
+    },
+    {
+     "why": "uses the attribute set by the base class; no AttributeError will occur",
+     "line": 107,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "return AzureKeyVaultMapping(secret_client, self.case_sensitive)"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 266,
+     "finding_id": 157,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class AzureKeyVaultSettingsSource"
+     },
+     "result_chars": 156,
+     "result_summary": "Lines containing 'class AzureKeyVaultSettingsSource':\npydantic_settings/sources/providers/azure.py:76: class AzureKeyVaultSettingsSource(EnvSettingsSource):",
+     "tokens_in": 2243,
+     "tokens_out": 46,
+     "latency_ms": 53325
+    },
+    {
+     "id": 268,
+     "finding_id": 157,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/azure.py",
+      "line_end": 120,
+      "line_start": 70
+     },
+     "result_chars": 2213,
+     "result_summary": "pydantic_settings/sources/providers/azure.py, lines 70-118 of 118:\n   70          return len(self._secret_map)\n   71  \n   72      def __iter__(self) -> Iterator[str]:\n   73          return iter(self._secret_map.keys())\n   74  \n   75  \n   76  class AzureKeyVaultSettingsSource(EnvSettingsSource):\n   7",
+     "tokens_in": 2338,
+     "tokens_out": 49,
+     "latency_ms": 489
+    },
+    {
+     "id": 271,
+     "finding_id": 157,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 53877
+    },
+    {
+     "id": 273,
+     "finding_id": 157,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"output_parse_failed\",\"failed_generation\":\"We see self.case_sensitive is used but not define",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 55875
+    },
+    {
+     "id": 275,
+     "finding_id": 157,
+     "step_no": 5,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The attribute `self.case_sensitive` is provided by the parent class `EnvSettingsSource` via its `__init__` (called with `case_sensitive=case_sensitive`). Therefore the reference is valid and will not raise an AttributeError.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "passes case_sensitive to the base class initializer which stores it as an attribute",
+        "line": 97,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "case_sensitive=case_sensitive,"
+       },
+       {
+        "why": "uses the attribute set by the base class; no AttributeError will occur",
+        "line": 107,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "return AzureKeyVaultMapping(secret_client, self.case_sensitive)"
+       }
+      ]
+     },
+     "result_chars": 233,
+     "result_summary": "dropped: The attribute `self.case_sensitive` is provided by the parent class `EnvSettingsSource` via its `__init__` (called with `case_sensitive=case_sensitive`). Therefore the reference is valid and will not raise an AttributeError.",
+     "tokens_in": 2812,
+     "tokens_out": 317,
+     "latency_ms": 42876
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "run_id": 28,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/azure.py",
+   "line_start": 63,
+   "line_end": 67,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential indentation error in `__getitem__` method",
+   "explanation": "The added lines modify `__getitem__` to lower\u2011case the key when `self._case_sensitive` is false, but the final `return` statement appears to be dedented incorrectly, which would cause a syntax/indentation error or return outside the method block.",
+   "suggested_fix": "Ensure the `return self._loaded_secrets[key]` line is indented to the same level as the preceding `if` block inside `__getitem__`.",
+   "verdict": "dropped",
+   "verdict_reason": "The return statement is indented at the same level as other statements inside __getitem__, so there is no syntax or indentation error.",
+   "evidence": [
+    {
+     "why": "method definition start",
+     "line": 62,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "def __getitem__(self, key: str) -> str | None:"
+    },
+    {
+     "why": "first statement inside method",
+     "line": 63,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "if not self._case_sensitive:"
+    },
+    {
+     "why": "still inside method block",
+     "line": 64,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "key = key.lower()"
+    },
+    {
+     "why": "still inside method block",
+     "line": 65,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "if key not in self._loaded_secrets and key in self._secret_map:"
+    },
+    {
+     "why": "still inside method block",
+     "line": 66,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "self._loaded_secrets[key] = self._secret_client.get_secret(self._secret_map[key]).value"
+    },
+    {
+     "why": "correctly indented inside method, not dedented",
+     "line": 67,
+     "path": "pydantic_settings/sources/providers/azure.py",
+     "quote": "return self._loaded_secrets[key]"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 272,
+     "finding_id": 158,
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/azure.py",
+      "line_end": 70,
+      "line_start": 55
+     },
+     "result_chars": 899,
+     "result_summary": "pydantic_settings/sources/providers/azure.py, lines 55-70 of 118:\n   55          secret_names: Iterator[str] = (\n   56              secret.name for secret in self._secret_client.list_properties_of_secrets() if secret.name and secret.enabled\n   57          )\n   58          if self._case_sensitive:\n  ",
+     "tokens_in": 2330,
+     "tokens_out": 76,
+     "latency_ms": 43774
+    },
+    {
+     "id": 274,
+     "finding_id": 158,
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The return statement is indented at the same level as other statements inside __getitem__, so there is no syntax or indentation error.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "method definition start",
+        "line": 62,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "def __getitem__(self, key: str) -> str | None:"
+       },
+       {
+        "why": "first statement inside method",
+        "line": 63,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "if not self._case_sensitive:"
+       },
+       {
+        "why": "still inside method block",
+        "line": 64,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "key = key.lower()"
+       },
+       {
+        "why": "still inside method block",
+        "line": 65,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "if key not in self._loaded_secrets and key in self._secret_map:"
+       },
+       {
+        "why": "still inside method block",
+        "line": 66,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "self._loaded_secrets[key] = self._secret_client.get_secret(self._secret_map[key]).value"
+       },
+       {
+        "why": "correctly indented inside method, not dedented",
+        "line": 67,
+        "path": "pydantic_settings/sources/providers/azure.py",
+        "quote": "return self._loaded_secrets[key]"
+       }
+      ]
+     },
+     "result_chars": 143,
+     "result_summary": "dropped: The return statement is indented at the same level as other statements inside __getitem__, so there is no syntax or indentation error.",
+     "tokens_in": 2643,
+     "tokens_out": 442,
+     "latency_ms": 47620
+    }
+   ]
+  },
+  {
+   "id": 159,
+   "run_id": 28,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_source_azure_key_vault.py",
+   "line_start": 190,
+   "line_end": 192,
+   "category": "idiom",
+   "severity": "low",
+   "title": "Use SimpleNamespace instead of type to create mock objects",
+   "explanation": "Creating anonymous classes with type('', (), {...}) is an uncommon idiom that reduces readability. Python\u2019s SimpleNamespace from types is clearer for simple attribute containers.",
+   "suggested_fix": "from types import SimpleNamespace\nexpected_secrets = [SimpleNamespace(name='my-field', enabled=True), SimpleNamespace(name='Secret-Alias', enabled=True)]",
+   "verdict": "confirmed",
+   "verdict_reason": "The test creates mock secret objects using type('', (), {...}), matching the finding's claim that this idiom is used. Suggesting SimpleNamespace is reasonable, so the style issue is confirmed.",
+   "evidence": [
+    {
+     "why": "Uses type() to create anonymous class for mock object",
+     "line": 190,
+     "path": "tests/test_source_azure_key_vault.py",
+     "quote": "type('', (), {'name': 'my-field', 'enabled': True}),"
+    },
+    {
+     "why": "Second instance of same idiom",
+     "line": 191,
+     "path": "tests/test_source_azure_key_vault.py",
+     "quote": "type('', (), {'name': 'Secret-Alias', 'enabled': True}),"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 276,
+     "finding_id": 159,
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "tests/test_source_azure_key_vault.py",
+      "line_end": 194,
+      "line_start": 188
+     },
+     "result_chars": 329,
+     "result_summary": "tests/test_source_azure_key_vault.py, lines 188-194 of 207:\n  188  \n  189          expected_secrets = [\n  190              type('', (), {'name': 'my-field', 'enabled': True}),\n  191              type('', (), {'name': 'Secret-Alias', 'enabled': True}),\n  192          ]\n  193          expected_secret_",
+     "tokens_in": 2234,
+     "tokens_out": 143,
+     "latency_ms": 44695
+    },
+    {
+     "id": 277,
+     "finding_id": 159,
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The test creates mock secret objects using type('', (), {...}), matching the finding's claim that this idiom is used. Suggesting SimpleNamespace is reasonable, so the style issue is confirmed.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Uses type() to create anonymous class for mock object",
+        "line": 190,
+        "path": "tests/test_source_azure_key_vault.py",
+        "quote": "type('', (), {'name': 'my-field', 'enabled': True}),"
+       },
+       {
+        "why": "Second instance of same idiom",
+        "line": 191,
+        "path": "tests/test_source_azure_key_vault.py",
+        "quote": "type('', (), {'name': 'Secret-Alias', 'enabled': True}),"
+       }
+      ]
+     },
+     "result_chars": 203,
+     "result_summary": "confirmed: The test creates mock secret objects using type('', (), {...}), matching the finding's claim that this idiom is used. Suggesting SimpleNamespace is reasonable, so the style issue is confirmed.",
+     "tokens_in": 2404,
+     "tokens_out": 317,
+     "latency_ms": 38116
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "run_id": 28,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "docs/index.md",
+   "line_start": 1880,
+   "line_end": 1880,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unprotected access to environment variable may raise KeyError",
+   "explanation": "The code accesses `os.environ['AZURE_KEY_VAULT_URL']` directly. If the environment variable is not set, Python raises a KeyError, causing the program to crash during settings initialization.",
+   "suggested_fix": "Replace with `os.getenv('AZURE_KEY_VAULT_URL')` and handle the case where it returns None, e.g., raise a clear ConfigurationError.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "not_in_diff",
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 161,
+   "run_id": 28,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/azure.py",
+   "line_start": 107,
+   "line_end": 107,
+   "category": "idiom",
+   "severity": "high",
+   "title": "Incorrect attribute used in _load_env_vars",
+   "explanation": "The method _load_env_vars returns AzureKeyVaultMapping(secret_client, self.case_sensitive). The attribute `case_sensitive` is not defined; the correct attribute is `_case_sensitive` set in __init__. This will raise an AttributeError at runtime, breaking functionality.",
+   "suggested_fix": "Use the correct attribute name: `self._case_sensitive` or expose a property. Example: `return AzureKeyVaultMapping(secret_client, self._case_sensitive)`",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 157,
+   "agent_steps": []
+  },
+  {
+   "id": 162,
+   "run_id": 28,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_source_azure_key_vault.py",
+   "line_start": 156,
+   "line_end": 158,
+   "category": "readability",
+   "severity": "low",
+   "title": "Duplicate expected_secret_value assignment in helper method",
+   "explanation": "The helper _raise_resource_not_found_when_getting_parent_secret_name assigns expected_secret_value but never uses it, creating confusion.",
+   "suggested_fix": "Remove the unused variable or use it in the returned KeyVaultSecret to clarify intent.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "not_in_diff",
+   "duplicate_of": null,
+   "agent_steps": []
+  }
+ ],
+ "pr_created_at": "2026-11-29T18:57:24Z",
+ "review": {
+  "id": 6104328937,
+  "url": "https://github.com/amn-00/pydantic-settings/pull/12#pullrequestreview-6104328937",
+  "submitted_at": "2026-11-29T19:03:30Z",
+  "body": "<!-- pr-review-agent run:28 -->\n### Automated review of `87b919c`\nFound 1 confirmed issue(s): 1 high. 1 style suggestion(s) below.\nReviewed 3 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v3): 2 confirmed, 2 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0087 at list prices (free tier; agent $0.0048); 0 of 9 lane call(s) answered from cache.\n\n<details><summary>Suggestions (style, not posted inline): 1</summary>\n\n- `tests/test_source_azure_key_vault.py:190` Use SimpleNamespace instead of type to create mock objects: Creating anonymous classes with type('', (), {...}) is an uncommon idiom that reduces readability. Python\u2019s SimpleNamespace from types is clearer for simple attribute containers.\n\n</details>"
+ },
+ "comments": [
+  {
+   "id": 4732732914,
+   "url": "https://github.com/amn-00/pydantic-settings/pull/12#discussion_r4732732914",
+   "file": "docs/index.md",
+   "line": 1926,
+   "start_line": 1926,
+   "body": "**high** \u00b7 bug \u00b7 Unprotected access to environment variable may raise KeyError in example class\n\nThe example `AzureKeyVaultSettings` class also accesses `os.environ['AZURE_KEY_VAULT_URL']` directly, which will raise a KeyError if the variable is missing, breaking the documentation example.\n\n**Suggested fix:** Use `os.getenv('AZURE_KEY_VAULT_URL')` and provide a fallback or raise a descriptive error if the value is missing.\n\n_Checked against `docs/index.md:1926`_"
+  }
+ ]
+}

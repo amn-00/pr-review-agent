@@ -1,6 +1,6 @@
 # The bot on real pull requests
 
-Generated 2026-11-28 13:55 UTC from `realworld/`.
+Generated 2026-11-29 19:11 UTC from `realworld/`.
 
 **Read this first.**
 - **A small sample:** 30 real pull requests from 2 projects. Every rate below
@@ -18,44 +18,44 @@ Generated 2026-11-28 13:55 UTC from `realworld/`.
 
 ## Coverage
 
-- Replayed: 23 of 30 sampled PRs; collected: 23.
-- Scored: 23. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
+- Replayed: 25 of 30 sampled PRs; collected: 25.
+- Scored: 25. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
 
 ## A: are the bot's comments right?
 
-**13 comment(s) aren't labelled yet** and aren't counted.
+**15 comment(s) aren't labelled yet** and aren't counted.
 
 | Repo | PRs | PRs with no inline comment | Inline comments | Real | Wrong | Nit | Precision (real / labelled) | Wrong rate |
 |---|---|---|---|---|---|---|---|---|
-| Kludex/starlette | 12 | 4 | 9 | 0 | 0 | 0 | n/a | n/a |
-| pydantic/pydantic-settings | 11 | 8 | 4 | 0 | 0 | 0 | n/a | n/a |
-| All | 23 | 12 | 13 | 0 | 0 | 0 | n/a | n/a |
+| Kludex/starlette | 13 | 4 | 10 | 0 | 0 | 0 | n/a | n/a |
+| pydantic/pydantic-settings | 12 | 8 | 5 | 0 | 0 | 0 | n/a | n/a |
+| All | 25 | 12 | 15 | 0 | 0 | 0 | n/a | n/a |
 
 `real`: a genuine problem a maintainer would want to know about. `wrong`: the claim is false or misreads the code. `nit`: true, but not worth a comment. A PR with no inline comment isn't a failure: a quiet bot is right on a clean PR.
 
 ## B: does the bot agree with the human reviewers?
 
-**Bot comments near a reviewer's comment** (same file, within 3 lines, on the version both saw): 1/13: 1–33%. Checked by hand to be about the same issue: 0 (1 pair(s) not judged yet).
+**Bot comments near a reviewer's comment** (same file, within 3 lines, on the version both saw): 3/15: 7–45%. Checked by hand to be about the same issue: 0 (3 pair(s) not judged yet).
 
-**Did the lines the bot flagged change before the merge?** Of the lines these PRs added, the bot flagged 22.
+**Did the lines the bot flagged change before the merge?** Of the lines these PRs added, the bot flagged 26.
 
 | Added lines | Changed or removed before merge |
 |---|---|
-| Flagged by the bot | 9/22: 23–61% |
-| Not flagged (the base rate) | 314/1700: 17–20% |
+| Flagged by the bot | 12/26: 29–65% |
+| Not flagged (the base rate) | 326/1829: 16–20% |
 
-If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.013** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
+If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.00092** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
 
-**Did the bot catch what the reviewers caught?** The reviewers left 26 line comment(s) on the replayed versions; 0 are marked as a real code problem (the rest are style, questions or design talk); 26 aren't marked yet. The bot commented within 3 lines of n/a of those problems, and 0 of the matches are confirmed by hand to be the same issue. This isn't recall: reviewers miss things too.
+**Did the bot catch what the reviewers caught?** The reviewers left 29 line comment(s) on the replayed versions; 0 are marked as a real code problem (the rest are style, questions or design talk); 29 aren't marked yet. The bot commented within 3 lines of n/a of those problems, and 0 of the matches are confirmed by hand to be the same issue. This isn't recall: reviewers miss things too.
 
 ## Production numbers
 
 These are the deployed bot's own figures (Render free tier, Groq free tier), one PR at a time.
 
-- **Cost per PR at Groq's list prices:** $0.0087 on average, $0.0174 at most.
+- **Cost per PR at Groq's list prices:** $0.0086 on average, $0.0174 at most.
 - **Time from the PR being opened to the review:** 5.6 minutes (median), 16.6 at most. Most of it is waiting for the free tier's per-minute token limit.
-- **The agent's verdicts on the candidates:** 41 dropped, 34 confirmed, 21 not verified, 13 uncertain.
-- **Reviews that hit the per-PR token budget or the time limit:** 6 of 23. The bot then reviews source files first and lists what it skipped.
+- **The agent's verdicts on the candidates:** 43 dropped, 37 confirmed, 21 not verified, 15 uncertain.
+- **Reviews that hit the per-PR token budget or the time limit:** 6 of 25. The bot then reviews source files first and lists what it skipped.
 
 ## Every inline comment
 
@@ -74,4 +74,6 @@ These are the deployed bot's own figures (Render free tier, Groq free tier), one
 | 19 | [`starlette/middleware/base.py:176`](https://github.com/amn-00/starlette/pull/10#discussion_r4684585406) | high · bug · Using synchronous context manager on async streams | — | no | no |
 | 21 | [`tests/test_formparsers.py:733`](https://github.com/amn-00/starlette/pull/11#discussion_r4719468857) | high · bug · Unary plus before string literal causes TypeError in second test | — | no | no |
 | 23 | [`starlette/responses.py:142`](https://github.com/amn-00/starlette/pull/12#discussion_r4727217368) | medium · bug · delete_cookie may raise ValueError on unsupported Python versions | — | no | no |
+| 24 | [`docs/index.md:1926`](https://github.com/amn-00/pydantic-settings/pull/12#discussion_r4732732914) | high · bug · Unprotected access to environment variable may raise KeyError in example class | — | yes | no |
+| 25 | [`tests/test_websockets.py:621`](https://github.com/amn-00/starlette/pull/13#discussion_r4732744657) | medium · bug · Calling accept() on a WebSocket already in CONNECTED state | — | yes | yes |
 
