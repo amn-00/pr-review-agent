@@ -1,0 +1,608 @@
+{
+ "k": 27,
+ "upstream": {
+  "repo": "Kludex/starlette",
+  "number": 2808,
+  "replay_sha": "a13b42d4752572887ad5bdba666000d4b4052b39",
+  "merge_base_sha": "f884b6649ea7e0b019443a265db7ff62ebe7914b"
+ },
+ "fork": {
+  "repo": "amn-00/starlette",
+  "pull": 14,
+  "url": "https://github.com/amn-00/starlette/pull/14",
+  "head_sha": "8672a4863a337dfd39a351293b7ef49c4bce6a7e"
+ },
+ "budget_limited": false,
+ "problems": [],
+ "notes": [
+  "finding 174 not verified (agent PR token budget)",
+  "finding 175 not verified (agent PR token budget)"
+ ],
+ "issue_links": [],
+ "run": {
+  "id": 31,
+  "pr_id": 31,
+  "head_sha": "8672a4863a337dfd39a351293b7ef49c4bce6a7e",
+  "status": "completed",
+  "started_at": "2026-11-30 13:55:18.888291+00:00",
+  "finished_at": "2026-11-30 14:05:01.946945+00:00",
+  "tokens_in": 69381,
+  "tokens_out": 5227,
+  "cost_usd": "0.012287100",
+  "llm_calls": 42,
+  "cached_calls": 0,
+  "tokens_saved": 0,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true,
+  "github_review_id": 6113593660
+ },
+ "findings": [
+  {
+   "id": 170,
+   "run_id": 31,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "starlette/testclient.py",
+   "line_start": 594,
+   "line_end": 594,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unexpected keyword argument passed to super().put",
+   "explanation": "The added `follow_redirects` parameter is forwarded to `super().put`, but the parent class's `put` method does not accept a `follow_redirects` argument, causing a TypeError at runtime.",
+   "suggested_fix": "Remove the `follow_redirects` argument from the `super().put` call or ensure the base method signature includes it.",
+   "verdict": "uncertain",
+   "verdict_reason": "dropped without evidence from code it read (the quote for starlette/testclient.py:562 isn't on that line): The `put` method forwards the `follow_redirects` argument to `super().put`, matching the pattern used by other HTTP methods (`head`, `post`) in the same class, which also forward `follow_redirects`. This indicates that the parent `httpx.Client.put` method accepts this argument, so no TypeError will occur.",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 289,
+     "finding_id": 170,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def put("
+     },
+     "result_chars": 92,
+     "result_summary": "Lines containing 'def put(':\nstarlette/testclient.py:582: def put(  # type: ignore[override]",
+     "tokens_in": 2066,
+     "tokens_out": 61,
+     "latency_ms": 41862
+    },
+    {
+     "id": 292,
+     "finding_id": 170,
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class TestClient"
+     },
+     "result_chars": 215,
+     "result_summary": "Lines containing 'class TestClient':\nstarlette/testclient.py:396: class TestClient(httpx.Client):\ntests/types.py:12: class TestClientFactory(Protocol):  # pragma: no cover\ntests/types.py:25: class TestClientFactory:",
+     "tokens_in": 2154,
+     "tokens_out": 42,
+     "latency_ms": 46201
+    },
+    {
+     "id": 293,
+     "finding_id": 170,
+     "step_no": 3,
+     "tool": "read_file",
+     "args_json": {
+      "path": "starlette/testclient.py",
+      "line_end": 620,
+      "line_start": 540
+     },
+     "result_chars": 2416,
+     "result_summary": "starlette/testclient.py, lines 540-619 of 759:\n  540          return super().head(\n  541              url,\n  542              params=params,\n  543              headers=headers,\n  544              cookies=cookies,\n  545              auth=auth,\n  546              follow_redirects=follow_redirects,\n  5",
+     "tokens_in": 2273,
+     "tokens_out": 53,
+     "latency_ms": 37915
+    },
+    {
+     "id": 296,
+     "finding_id": 170,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 42740
+    },
+    {
+     "id": 298,
+     "finding_id": 170,
+     "step_no": 5,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 47895
+    },
+    {
+     "id": 299,
+     "finding_id": 170,
+     "step_no": 6,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The `put` method forwards the `follow_redirects` argument to `super().put`, matching the pattern used by other HTTP methods (`head`, `post`) in the same class, which also forward `follow_redirects`. This indicates that the parent `httpx.Client.put` method accepts this argument, so no TypeError will occur.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Shows that other methods forward follow_redirects to the parent class",
+        "line": 540,
+        "path": "starlette/testclient.py",
+        "quote": "return super().head("
+       },
+       {
+        "why": "Head method passes follow_redirects to super(), implying parent supports it",
+        "line": 546,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       },
+       {
+        "why": "Post method also defines and forwards follow_redirects",
+        "line": 562,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "Post method forwards follow_redirects to super()",
+        "line": 577,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       },
+       {
+        "why": "Put method defines follow_redirects argument",
+        "line": 594,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "Put method forwards follow_redirects to super(), consistent with other methods",
+        "line": 608,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       }
+      ]
+     },
+     "result_chars": 424,
+     "result_summary": "uncertain: dropped without evidence from code it read (the quote for starlette/testclient.py:562 isn't on that line): The `put` method forwards the `follow_redirects` argument to `super().put`, matching the pattern used by other HTTP methods (`head`, `post`) in the same class, which also forward `fo",
+     "tokens_in": 2765,
+     "tokens_out": 566,
+     "latency_ms": 39675
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "run_id": 31,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "starlette/testclient.py",
+   "line_start": 625,
+   "line_end": 625,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unexpected keyword argument passed to super().patch",
+   "explanation": "Similarly, the `follow_redirects` argument is passed to `super().patch`, which likely does not support this keyword, leading to a TypeError when the method is called.",
+   "suggested_fix": "Remove the `follow_redirects` argument from the `super().patch` call or adjust the base class signature accordingly.",
+   "verdict": "uncertain",
+   "verdict_reason": "The added code passes a `follow_redirects` argument to `super().patch`, but the repository does not contain the definition of `httpx.Client.patch` to verify whether that keyword is supported. Without seeing the superclass method signature, we cannot confirm that this will raise a TypeError.",
+   "evidence": [
+    {
+     "why": "adds a new parameter to the TestClient.patch method",
+     "line": 625,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+    },
+    {
+     "why": "passes the new parameter to the superclass patch method",
+     "line": 639,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects=follow_redirects,"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 290,
+     "finding_id": 171,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class TestClient"
+     },
+     "result_chars": 215,
+     "result_summary": "Lines containing 'class TestClient':\nstarlette/testclient.py:396: class TestClient(httpx.Client):\ntests/types.py:12: class TestClientFactory(Protocol):  # pragma: no cover\ntests/types.py:25: class TestClientFactory:",
+     "tokens_in": 2241,
+     "tokens_out": 61,
+     "latency_ms": 41982
+    },
+    {
+     "id": 291,
+     "finding_id": 171,
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def patch("
+     },
+     "result_chars": 96,
+     "result_summary": "Lines containing 'def patch(':\nstarlette/testclient.py:613: def patch(  # type: ignore[override]",
+     "tokens_in": 2354,
+     "tokens_out": 55,
+     "latency_ms": 46041
+    },
+    {
+     "id": 294,
+     "finding_id": 171,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 38313
+    },
+    {
+     "id": 295,
+     "finding_id": 171,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 41980
+    },
+    {
+     "id": 297,
+     "finding_id": 171,
+     "step_no": 5,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The added code passes a `follow_redirects` argument to `super().patch`, but the repository does not contain the definition of `httpx.Client.patch` to verify whether that keyword is supported. Without seeing the superclass method signature, we cannot confirm that this will raise a TypeError.",
+      "verdict": "uncertain",
+      "evidence": [
+       {
+        "why": "adds a new parameter to the TestClient.patch method",
+        "line": 625,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "passes the new parameter to the superclass patch method",
+        "line": 639,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       }
+      ]
+     },
+     "result_chars": 302,
+     "result_summary": "uncertain: The added code passes a `follow_redirects` argument to `super().patch`, but the repository does not contain the definition of `httpx.Client.patch` to verify whether that keyword is supported. Without seeing the superclass method signature, we cannot confirm that this will raise a TypeErro",
+     "tokens_in": 2245,
+     "tokens_out": 454,
+     "latency_ms": 44745
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "run_id": 31,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "starlette/testclient.py",
+   "line_start": 652,
+   "line_end": 662,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unexpected keyword argument passed to super().delete",
+   "explanation": "The `follow_redirects` argument is also forwarded to `super().delete`, which does not expect this parameter, resulting in a runtime error.",
+   "suggested_fix": "Omit the `follow_redirects` argument when calling `super().delete` or modify the parent method to accept it.",
+   "verdict": "uncertain",
+   "verdict_reason": "The excerpt shows that the `follow_redirects` argument is passed to `super().delete`, but without seeing the definition of the superclass's `delete` method we cannot confirm whether it accepts this parameter. Therefore we cannot determine if a runtime error will occur.",
+   "evidence": [
+    {
+     "why": "adds follow_redirects parameter to TestClient.delete signature",
+     "line": 652,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+    },
+    {
+     "why": "passes the argument to the superclass delete method",
+     "line": 662,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects=follow_redirects,"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 300,
+     "finding_id": 172,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def delete("
+     },
+     "result_chars": 98,
+     "result_summary": "Lines containing 'def delete(':\nstarlette/testclient.py:644: def delete(  # type: ignore[override]",
+     "tokens_in": 2357,
+     "tokens_out": 81,
+     "latency_ms": 43476
+    },
+    {
+     "id": 302,
+     "finding_id": 172,
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class Client"
+     },
+     "result_chars": 93,
+     "result_summary": "Lines containing 'class Client':\nstarlette/requests.py:66: class ClientDisconnect(Exception):",
+     "tokens_in": 2449,
+     "tokens_out": 84,
+     "latency_ms": 40367
+    },
+    {
+     "id": 303,
+     "finding_id": 172,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 526
+    },
+    {
+     "id": 305,
+     "finding_id": 172,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 56781
+    },
+    {
+     "id": 306,
+     "finding_id": 172,
+     "step_no": 5,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The excerpt shows that the `follow_redirects` argument is passed to `super().delete`, but without seeing the definition of the superclass's `delete` method we cannot confirm whether it accepts this parameter. Therefore we cannot determine if a runtime error will occur.",
+      "verdict": "uncertain",
+      "evidence": [
+       {
+        "why": "adds follow_redirects parameter to TestClient.delete signature",
+        "line": 652,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "passes the argument to the superclass delete method",
+        "line": 662,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       }
+      ]
+     },
+     "result_chars": 280,
+     "result_summary": "uncertain: The excerpt shows that the `follow_redirects` argument is passed to `super().delete`, but without seeing the definition of the superclass's `delete` method we cannot confirm whether it accepts this parameter. Therefore we cannot determine if a runtime error will occur.",
+     "tokens_in": 2328,
+     "tokens_out": 435,
+     "latency_ms": 1328
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "run_id": 31,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "starlette/testclient.py",
+   "line_start": 461,
+   "line_end": 461,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Redundant parameter addition in many request methods",
+   "explanation": "Each HTTP verb method re\u2011declares the same `follow_redirects` parameter and forwards it to the base class, duplicating identical boilerplate. This increases maintenance cost and risks inconsistencies if the base signature changes.",
+   "suggested_fix": "Refactor by delegating to a single helper or by using `*`/`**` to forward all keyword arguments, e.g.:\n```python\ndef _call(self, method, url, **kwargs):\n    return super().request(method, url, **kwargs)\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "The HTTP verb helper methods in `starlette/testclient.py` each declare a `follow_redirects` parameter and forward it to the base `request` method, repeating identical boilerplate across many methods, which is a stylistic redundancy.",
+   "evidence": [
+    {
+     "why": "Declaration of follow_redirects in the request method.",
+     "line": 461,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+    },
+    {
+     "why": "Forwarding the parameter to the superclass request.",
+     "line": 477,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects=follow_redirects,"
+    },
+    {
+     "why": "Same parameter declared again in another HTTP verb method.",
+     "line": 490,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+    },
+    {
+     "why": "Same parameter forwarded again in that method.",
+     "line": 500,
+     "path": "starlette/testclient.py",
+     "quote": "follow_redirects=follow_redirects,"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 301,
+     "finding_id": 173,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def get("
+     },
+     "result_chars": 714,
+     "result_summary": "Lines containing 'def get(':\ndocs/authentication.md:171: async def get(self, request):\ndocs/endpoints.md:15: async def get(self, request):\ndocs/endpoints.md:31: async def get(self, request):\ndocs/endpoints.md:36: async def get(self, request):\ndocs/endpoints.md:133: async def get(self, request):\nstar",
+     "tokens_in": 2281,
+     "tokens_out": 45,
+     "latency_ms": 40501
+    },
+    {
+     "id": 304,
+     "finding_id": 173,
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "follow_redirects"
+     },
+     "result_chars": 1420,
+     "result_summary": "Lines containing 'follow_redirects':\ndocs/release-notes.md:287: * Add `follow_redirects` parameter to `TestClient` [#2207](https://github.com/encode/starlette/pull/2207).\nstarlette/testclient.py:412: follow_redirects: bool = True,\nstarlette/testclient.py:436: follow_redirects=follow_redirects,\nstarl",
+     "tokens_in": 2529,
+     "tokens_out": 55,
+     "latency_ms": 1189
+    },
+    {
+     "id": 307,
+     "finding_id": 173,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 100263
+    },
+    {
+     "id": 308,
+     "finding_id": 173,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 536
+    },
+    {
+     "id": 309,
+     "finding_id": 173,
+     "step_no": 5,
+     "tool": "verdict_json",
+     "args_json": {
+      "reason": "The HTTP verb helper methods in `starlette/testclient.py` each declare a `follow_redirects` parameter and forward it to the base `request` method, repeating identical boilerplate across many methods, which is a stylistic redundancy.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Declaration of follow_redirects in the request method.",
+        "line": 461,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "Forwarding the parameter to the superclass request.",
+        "line": 477,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       },
+       {
+        "why": "Same parameter declared again in another HTTP verb method.",
+        "line": 490,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects: bool | httpx._client.UseClientDefault = httpx._client.USE_CLIENT_DEFAULT,"
+       },
+       {
+        "why": "Same parameter forwarded again in that method.",
+        "line": 500,
+        "path": "starlette/testclient.py",
+        "quote": "follow_redirects=follow_redirects,"
+       }
+      ]
+     },
+     "result_chars": 243,
+     "result_summary": "confirmed: The HTTP verb helper methods in `starlette/testclient.py` each declare a `follow_redirects` parameter and forward it to the base `request` method, repeating identical boilerplate across many methods, which is a stylistic redundancy.",
+     "tokens_in": 2752,
+     "tokens_out": 602,
+     "latency_ms": 48168
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "run_id": 31,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/middleware/test_https_redirect.py",
+   "line_start": 24,
+   "line_end": 40,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Duplicate test logic for redirect responses",
+   "explanation": "The test contains repeated blocks that perform a GET request with follow_redirects=False and then assert the 307 status and location header. This duplication makes the test harder to maintain and increases the chance of errors if the logic needs to change.",
+   "suggested_fix": "Extract the repeated request and assertions into a helper function, e.g. `def assert_redirect(client, path, expected_location):` and reuse it for each base_url variation.",
+   "verdict": null,
+   "verdict_reason": "agent PR token budget",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 175,
+   "run_id": 31,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "starlette/testclient.py",
+   "line_start": 400,
+   "line_end": 400,
+   "category": "idiom",
+   "severity": "low",
+   "title": "Uses internal HTTPX constant for default value",
+   "explanation": "The added attribute assigns httpx._client.USE_CLIENT_DEFAULT, which is an internal marker not part of the public API. Relying on internal members can break when the library changes and reduces code readability.",
+   "suggested_fix": "Replace the internal constant with a public default such as None or an explicit sentinel value: redirect: bool | httpx._client.UseClientDefault = None",
+   "verdict": null,
+   "verdict_reason": "agent PR token budget",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": []
+  }
+ ],
+ "pr_created_at": "2026-11-30T13:55:15Z",
+ "review": {
+  "id": 6113593660,
+  "url": "https://github.com/amn-00/starlette/pull/14#pullrequestreview-6113593660",
+  "submitted_at": "2026-11-30T14:05:01Z",
+  "body": "<!-- pr-review-agent run:31 -->\n### Automated review of `8672a48`\nNo confirmed issues found. 1 style suggestion(s) below.\nReviewed 4 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v3): 1 confirmed, 0 dropped, 3 uncertain, 2 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0123 at list prices (free tier; agent $0.0062); 0 of 21 lane call(s) answered from cache.\n\n<details><summary>Suggestions (style, not posted inline): 1</summary>\n\n- `starlette/testclient.py:461` Redundant parameter addition in many request methods: Each HTTP verb method re\u2011declares the same `follow_redirects` parameter and forwards it to the base class, duplicating identical boilerplate. This increases maintenance cost and risks inconsistencies if the base signature changes.\n\n</details>\n\n<details><summary>Uncertain (not posted): 3</summary>\n\n- `starlette/testclient.py:594` **high** Unexpected keyword argument passed to super().put \u2014 dropped without evidence from code it read (the quote for starlette/testclient.py:562 isn't on that line): The `put` method forwards the `follow_redirects` argument to `super().put`, matching the pattern used by other HTTP methods (`head`, `post`) in the same class, which also forward `follow_redirects`. This indicates that the parent `httpx.Client.put` method accepts this argument, so no TypeError will occur.\n- `starlette/testclient.py:625` **high** Unexpected keyword argument passed to super().patch \u2014 The added code passes a `follow_redirects` argument to `super().patch`, but the repository does not contain the definition of `httpx.Client.patch` to verify whether that keyword is supported. Without seeing the superclass method signature, we cannot confirm that this will raise a TypeError.\n- `starlette/testclient.py:652` **high** Unexpected keyword argument passed to super().delete \u2014 The excerpt shows that the `follow_redirects` argument is passed to `super().delete`, but without seeing the definition of the superclass's `delete` method we cannot confirm whether it accepts this parameter. Therefore we cannot determine if a runtime error will occur.\n\n</details>\n\n<details><summary>Not verified (not posted): 2</summary>\n\n- `tests/middleware/test_https_redirect.py:24` **medium** Duplicate test logic for redirect responses \u2014 agent PR token budget\n- `starlette/testclient.py:400` **low** Uses internal HTTPX constant for default value \u2014 agent PR token budget\n\n</details>"
+ },
+ "comments": []
+}

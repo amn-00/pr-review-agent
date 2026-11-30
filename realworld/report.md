@@ -1,6 +1,6 @@
 # The bot on real pull requests
 
-Generated 2026-11-29 19:11 UTC from `realworld/`.
+Generated 2026-11-30 14:10 UTC from `realworld/`.
 
 **Read this first.**
 - **A small sample:** 30 real pull requests from 2 projects. Every rate below
@@ -18,8 +18,8 @@ Generated 2026-11-29 19:11 UTC from `realworld/`.
 
 ## Coverage
 
-- Replayed: 25 of 30 sampled PRs; collected: 25.
-- Scored: 25. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
+- Replayed: 27 of 30 sampled PRs; collected: 27.
+- Scored: 27. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
 
 ## A: are the bot's comments right?
 
@@ -27,9 +27,9 @@ Generated 2026-11-29 19:11 UTC from `realworld/`.
 
 | Repo | PRs | PRs with no inline comment | Inline comments | Real | Wrong | Nit | Precision (real / labelled) | Wrong rate |
 |---|---|---|---|---|---|---|---|---|
-| Kludex/starlette | 13 | 4 | 10 | 0 | 0 | 0 | n/a | n/a |
-| pydantic/pydantic-settings | 12 | 8 | 5 | 0 | 0 | 0 | n/a | n/a |
-| All | 25 | 12 | 15 | 0 | 0 | 0 | n/a | n/a |
+| Kludex/starlette | 14 | 5 | 10 | 0 | 0 | 0 | n/a | n/a |
+| pydantic/pydantic-settings | 13 | 9 | 5 | 0 | 0 | 0 | n/a | n/a |
+| All | 27 | 14 | 15 | 0 | 0 | 0 | n/a | n/a |
 
 `real`: a genuine problem a maintainer would want to know about. `wrong`: the claim is false or misreads the code. `nit`: true, but not worth a comment. A PR with no inline comment isn't a failure: a quiet bot is right on a clean PR.
 
@@ -42,20 +42,20 @@ Generated 2026-11-29 19:11 UTC from `realworld/`.
 | Added lines | Changed or removed before merge |
 |---|---|
 | Flagged by the bot | 12/26: 29–65% |
-| Not flagged (the base rate) | 326/1829: 16–20% |
+| Not flagged (the base rate) | 333/1914: 16–19% |
 
-If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.00092** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
+If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.00073** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
 
-**Did the bot catch what the reviewers caught?** The reviewers left 29 line comment(s) on the replayed versions; 0 are marked as a real code problem (the rest are style, questions or design talk); 29 aren't marked yet. The bot commented within 3 lines of n/a of those problems, and 0 of the matches are confirmed by hand to be the same issue. This isn't recall: reviewers miss things too.
+**Did the bot catch what the reviewers caught?** The reviewers left 31 line comment(s) on the replayed versions; 0 are marked as a real code problem (the rest are style, questions or design talk); 31 aren't marked yet. The bot commented within 3 lines of n/a of those problems, and 0 of the matches are confirmed by hand to be the same issue. This isn't recall: reviewers miss things too.
 
 ## Production numbers
 
 These are the deployed bot's own figures (Render free tier, Groq free tier), one PR at a time.
 
-- **Cost per PR at Groq's list prices:** $0.0086 on average, $0.0174 at most.
+- **Cost per PR at Groq's list prices:** $0.0085 on average, $0.0174 at most.
 - **Time from the PR being opened to the review:** 5.6 minutes (median), 16.6 at most. Most of it is waiting for the free tier's per-minute token limit.
-- **The agent's verdicts on the candidates:** 43 dropped, 37 confirmed, 21 not verified, 15 uncertain.
-- **Reviews that hit the per-PR token budget or the time limit:** 6 of 25. The bot then reviews source files first and lists what it skipped.
+- **The agent's verdicts on the candidates:** 44 dropped, 39 confirmed, 23 not verified, 18 uncertain.
+- **Reviews that hit the per-PR token budget or the time limit:** 7 of 27. The bot then reviews source files first and lists what it skipped.
 
 ## Every inline comment
 
