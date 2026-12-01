@@ -1,0 +1,635 @@
+{
+ "k": 28,
+ "upstream": {
+  "repo": "pydantic/pydantic-settings",
+  "number": 587,
+  "replay_sha": "1775221b09d434b323b5f2bc42355be5b7d71655",
+  "merge_base_sha": "d54d1462466761880a1aa7dc417c3afdf7c82459"
+ },
+ "fork": {
+  "repo": "amn-00/pydantic-settings",
+  "pull": 14,
+  "url": "https://github.com/amn-00/pydantic-settings/pull/14",
+  "head_sha": "c4eed0468965863834ae9f50153ea8e29120b622"
+ },
+ "budget_limited": false,
+ "problems": [],
+ "notes": [
+  "finding 181 not verified (agent PR token budget)",
+  "finding 182 not verified (agent PR token budget)",
+  "finding 183 not verified (agent PR token budget)"
+ ],
+ "issue_links": [],
+ "run": {
+  "id": 32,
+  "pr_id": 32,
+  "head_sha": "c4eed0468965863834ae9f50153ea8e29120b622",
+  "status": "completed",
+  "started_at": "2026-12-01 15:39:19.529425+00:00",
+  "finished_at": "2026-12-01 15:45:26.722471+00:00",
+  "tokens_in": 62917,
+  "tokens_out": 6011,
+  "cost_usd": "0.011731875",
+  "llm_calls": 29,
+  "cached_calls": 0,
+  "tokens_saved": 0,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true,
+  "github_review_id": 6134694302
+ },
+ "findings": [
+  {
+   "id": 176,
+   "run_id": 32,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 786,
+   "line_end": 786,
+   "category": "bug",
+   "severity": "high",
+   "title": "Unexpected keyword argument passed to _add_parser_submodels",
+   "explanation": "The added call to _add_parser_submodels includes the keyword argument `is_model_suppressed`, but the method likely does not accept this parameter. This will raise a TypeError at runtime when the function is invoked, breaking CLI parsing.",
+   "suggested_fix": "Remove the `is_model_suppressed=is_model_suppressed` argument or update the definition of `_add_parser_submodels` to accept and handle this parameter.",
+   "verdict": "dropped",
+   "verdict_reason": "The _add_parser_submodels method defined in cli.py accepts an is_model_suppressed argument, so passing it will not cause a TypeError.",
+   "evidence": [
+    {
+     "why": "Method signature includes is_model_suppressed parameter",
+     "line": 874,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "is_model_suppressed: bool,"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 310,
+     "finding_id": 176,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def _add_parser_submodels"
+     },
+     "result_chars": 120,
+     "result_summary": "Lines containing 'def _add_parser_submodels':\npydantic_settings/sources/providers/cli.py:859: def _add_parser_submodels(",
+     "tokens_in": 2216,
+     "tokens_out": 41,
+     "latency_ms": 484
+    },
+    {
+     "id": 312,
+     "finding_id": 176,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "line_end": 880,
+      "line_start": 850
+     },
+     "result_chars": 1547,
+     "result_summary": "pydantic_settings/sources/providers/cli.py, lines 850-880 of 1048:\n  850                  arg_name = self._check_kebab_name(\n  851                      f'{prefix}{name}'\n  852                      if subcommand_prefix == self.env_prefix\n  853                      else f'{prefix.replace(subcommand_pr",
+     "tokens_in": 2307,
+     "tokens_out": 50,
+     "latency_ms": 47428
+    },
+    {
+     "id": 315,
+     "finding_id": 176,
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The _add_parser_submodels method defined in cli.py accepts an is_model_suppressed argument, so passing it will not cause a TypeError.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Method signature includes is_model_suppressed parameter",
+        "line": 874,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "is_model_suppressed: bool,"
+       }
+      ]
+     },
+     "result_chars": 142,
+     "result_summary": "dropped: The _add_parser_submodels method defined in cli.py accepts an is_model_suppressed argument, so passing it will not cause a TypeError.",
+     "tokens_in": 2769,
+     "tokens_out": 143,
+     "latency_ms": 43867
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "run_id": 32,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 915,
+   "line_end": 915,
+   "category": "bug",
+   "severity": "high",
+   "title": "Indentation error causing syntax error",
+   "explanation": "The line assigning to kwargs['help'] is over\u2011indented relative to the surrounding block, which will raise an IndentationError when the module is imported.",
+   "suggested_fix": "Align the kwargs['help'] assignment with the other statements inside the 'if not self.cli_avoid_json:' block, e.g.:\n\n```python\nif not self.cli_avoid_json:\n    added_args.append(arg_names[0])\n    kwargs['help'] = CLI_SUPPRESS if is_model_suppressed else f'set {arg_names[0]} from JSON string'\n```",
+   "verdict": "dropped",
+   "verdict_reason": "The line assigning to kwargs['help'] is aligned with the surrounding block, matching the surrounding statements, so no IndentationError will occur.",
+   "evidence": [
+    {
+     "why": "Shows normal indentation level",
+     "line": 912,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "is_model_suppressed = self._is_field_suppressed(field_info) or is_model_suppressed"
+    },
+    {
+     "why": "Line is correctly aligned with previous statement, not over\u2011indented",
+     "line": 915,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "kwargs['help'] = CLI_SUPPRESS if is_model_suppressed else f'set {arg_names[0]} from JSON string'"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 311,
+     "finding_id": 177,
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "line_end": 920,
+      "line_start": 900
+     },
+     "result_chars": 1404,
+     "result_summary": "pydantic_settings/sources/providers/cli.py, lines 900-920 of 1048:\n  900              if field_info.default is not PydanticUndefined:\n  901                  model_default = field_info.default\n  902              elif field_info.default_factory is not None:\n  903                  model_default = field",
+     "tokens_in": 2333,
+     "tokens_out": 104,
+     "latency_ms": 590
+    },
+    {
+     "id": 313,
+     "finding_id": 177,
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The line assigning to kwargs['help'] is aligned with the surrounding block, matching the surrounding statements, so no IndentationError will occur.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Shows normal indentation level",
+        "line": 912,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "is_model_suppressed = self._is_field_suppressed(field_info) or is_model_suppressed"
+       },
+       {
+        "why": "Line is correctly aligned with previous statement, not over\u2011indented",
+        "line": 915,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "kwargs['help'] = CLI_SUPPRESS if is_model_suppressed else f'set {arg_names[0]} from JSON string'"
+       }
+      ]
+     },
+     "result_chars": 156,
+     "result_summary": "dropped: The line assigning to kwargs['help'] is aligned with the surrounding block, matching the surrounding statements, so no IndentationError will occur.",
+     "tokens_in": 2749,
+     "tokens_out": 266,
+     "latency_ms": 47600
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "run_id": 32,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 1025,
+   "line_end": 1025,
+   "category": "bug",
+   "severity": "high",
+   "title": "Incorrect indentation causing syntax error",
+   "explanation": "The added `if is_model_suppressed ...` line is indented fewer spaces than the surrounding block, which will raise an IndentationError when the module is imported.",
+   "suggested_fix": "Align the `if` statement with the surrounding code, e.g.:\n```python\n        if is_model_suppressed or self._is_field_suppressed(field_info):\n            return CLI_SUPPRESS\n```",
+   "verdict": "dropped",
+   "verdict_reason": "The added lines are indented consistently with the surrounding method; they are not fewer spaces than the block, so no IndentationError will occur.",
+   "evidence": [
+    {
+     "why": "method definition starts with correct indentation",
+     "line": 1021,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "def _help_format("
+    },
+    {
+     "why": "body line indented consistently",
+     "line": 1024,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "_help = field_info.description if field_info.description else ''"
+    },
+    {
+     "why": "if statement aligned with body indentation",
+     "line": 1025,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "if is_model_suppressed or self._is_field_suppressed(field_info):"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 314,
+     "finding_id": 178,
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "line_end": 1030,
+      "line_start": 1018
+     },
+     "result_chars": 803,
+     "result_summary": "pydantic_settings/sources/providers/cli.py, lines 1018-1030 of 1048:\n 1018      def _metavar_format(self, obj: Any) -> str:\n 1019          return self._metavar_format_recurse(obj).replace(', ', ',')\n 1020  \n 1021      def _help_format(\n 1022          self, field_name: str, field_info: FieldInfo, mod",
+     "tokens_in": 2436,
+     "tokens_out": 103,
+     "latency_ms": 42530
+    },
+    {
+     "id": 317,
+     "finding_id": 178,
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The added lines are indented consistently with the surrounding method; they are not fewer spaces than the block, so no IndentationError will occur.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "method definition starts with correct indentation",
+        "line": 1021,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "def _help_format("
+       },
+       {
+        "why": "body line indented consistently",
+        "line": 1024,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "_help = field_info.description if field_info.description else ''"
+       },
+       {
+        "why": "if statement aligned with body indentation",
+        "line": 1025,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "if is_model_suppressed or self._is_field_suppressed(field_info):"
+       }
+      ]
+     },
+     "result_chars": 156,
+     "result_summary": "dropped: The added lines are indented consistently with the surrounding method; they are not fewer spaces than the block, so no IndentationError will occur.",
+     "tokens_in": 2732,
+     "tokens_out": 207,
+     "latency_ms": 41725
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "run_id": 32,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tests/test_source_cli.py",
+   "line_start": 2157,
+   "line_end": 2159,
+   "category": "bug",
+   "severity": "high",
+   "title": "Incorrect indentation causing SyntaxError in Settings class",
+   "explanation": "The added fields `hidden_obj` and `visible_obj` are indented one level deeper than the preceding fields in the `Settings` class, breaking the class body indentation. Python will raise an `IndentationError` or treat them as separate blocks, causing the test to fail at import time.",
+   "suggested_fix": "Align `hidden_obj` and `visible_obj` with the other class attributes:\n```python\nclass Settings(BaseSettings, cli_parse_args=True):\n    field_a: CliSuppress[int] = 0\n    field_b: str = Field(default=1, description=CLI_SUPPRESS)\n    hidden_obj: CliSuppress[HiddenSubModel]\n    visible_obj: SubModel\n```",
+   "verdict": "dropped",
+   "verdict_reason": "The added fields are indented at the same level as the preceding fields, so no IndentationError will occur.",
+   "evidence": [
+    {
+     "why": "Defines Settings class",
+     "line": 2154,
+     "path": "tests/test_source_cli.py",
+     "quote": "class Settings(BaseSettings, cli_parse_args=True):"
+    },
+    {
+     "why": "First field, proper indentation",
+     "line": 2155,
+     "path": "tests/test_source_cli.py",
+     "quote": "field_a: CliSuppress[int] = 0"
+    },
+    {
+     "why": "Field aligned with others, not over\u2011indented",
+     "line": 2157,
+     "path": "tests/test_source_cli.py",
+     "quote": "hidden_obj: CliSuppress[HiddenSubModel]"
+    },
+    {
+     "why": "Field aligned with others, correct indentation",
+     "line": 2158,
+     "path": "tests/test_source_cli.py",
+     "quote": "visible_obj: SubModel"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 316,
+     "finding_id": 179,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class Settings(BaseSettings, cli_parse_args=True):"
+     },
+     "result_chars": 600,
+     "result_summary": "Lines containing 'class Settings(BaseSettings, cli_parse_args=True):':\ndocs/index.md:778: class Settings(BaseSettings, cli_parse_args=True):\ndocs/index.md:812: class Settings(BaseSettings, cli_parse_args=True):\ndocs/index.md:843: class Settings(BaseSettings, cli_parse_args=True):\ndocs/index.md:1612:",
+     "tokens_in": 2284,
+     "tokens_out": 136,
+     "latency_ms": 928
+    },
+    {
+     "id": 319,
+     "finding_id": 179,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "tests/test_source_cli.py",
+      "line_end": 2165,
+      "line_start": 2140
+     },
+     "result_chars": 996,
+     "result_summary": "tests/test_source_cli.py, lines 2140-2165 of 2437:\n 2140      class DeepHiddenSubModel(BaseModel):\n 2141          deep_hidden_a: int\n 2142          deep_hidden_b: int\n 2143  \n 2144      class HiddenSubModel(BaseModel):\n 2145          hidden_a: int\n 2146          hidden_b: int\n 2147          deep_hid",
+     "tokens_in": 2487,
+     "tokens_out": 59,
+     "latency_ms": 47638
+    },
+    {
+     "id": 322,
+     "finding_id": 179,
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The added fields are indented at the same level as the preceding fields, so no IndentationError will occur.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Defines Settings class",
+        "line": 2154,
+        "path": "tests/test_source_cli.py",
+        "quote": "class Settings(BaseSettings, cli_parse_args=True):"
+       },
+       {
+        "why": "First field, proper indentation",
+        "line": 2155,
+        "path": "tests/test_source_cli.py",
+        "quote": "field_a: CliSuppress[int] = 0"
+       },
+       {
+        "why": "Field aligned with others, not over\u2011indented",
+        "line": 2157,
+        "path": "tests/test_source_cli.py",
+        "quote": "hidden_obj: CliSuppress[HiddenSubModel]"
+       },
+       {
+        "why": "Field aligned with others, correct indentation",
+        "line": 2158,
+        "path": "tests/test_source_cli.py",
+        "quote": "visible_obj: SubModel"
+       }
+      ]
+     },
+     "result_chars": 116,
+     "result_summary": "dropped: The added fields are indented at the same level as the preceding fields, so no IndentationError will occur.",
+     "tokens_in": 2844,
+     "tokens_out": 288,
+     "latency_ms": 42989
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 912,
+   "line_end": 912,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Variable shadowing of is_model_suppressed",
+   "explanation": "The method parameter is_model_suppressed is reassigned inside the method, shadowing the original value and making it unclear whether the original argument is still needed. This can confuse readers and make future changes error\u2011prone.",
+   "suggested_fix": "Rename the reassigned variable (e.g., combined_suppression) or avoid reassignment: use a separate variable to combine the suppression flags.",
+   "verdict": "dropped",
+   "verdict_reason": "The code reassigns the method parameter to accumulate a boolean flag; it does not introduce a new variable that shadows the original, so the readability concern about variable shadowing is unfounded.",
+   "evidence": [
+    {
+     "why": "method parameter defines is_model_suppressed",
+     "line": 668,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "is_model_suppressed: bool = False,"
+    },
+    {
+     "why": "reassigns the same variable, not creating a new shadowed variable",
+     "line": 912,
+     "path": "pydantic_settings/sources/providers/cli.py",
+     "quote": "is_model_suppressed = self._is_field_suppressed(field_info) or is_model_suppressed"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 318,
+     "finding_id": 180,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def _add_parser_args"
+     },
+     "result_chars": 110,
+     "result_summary": "Lines containing 'def _add_parser_args':\npydantic_settings/sources/providers/cli.py:658: def _add_parser_args(",
+     "tokens_in": 2393,
+     "tokens_out": 181,
+     "latency_ms": 1724
+    },
+    {
+     "id": 320,
+     "finding_id": 180,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "pydantic_settings/sources/providers/cli.py",
+      "line_end": 720,
+      "line_start": 640
+     },
+     "result_chars": 2501,
+     "result_summary": "pydantic_settings/sources/providers/cli.py, lines 640-719 of 1048:\n  640          self._add_argument = self._connect_parser_method(add_argument_method, 'add_argument_method')\n  641          self._add_group = self._connect_group_method(add_argument_group_method)\n  642          self._add_parser = self",
+     "tokens_in": 2487,
+     "tokens_out": 48,
+     "latency_ms": 39618
+    },
+    {
+     "id": 321,
+     "finding_id": 180,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 468
+    },
+    {
+     "id": 323,
+     "finding_id": 180,
+     "step_no": 4,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The code reassigns the method parameter to accumulate a boolean flag; it does not introduce a new variable that shadows the original, so the readability concern about variable shadowing is unfounded.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "method parameter defines is_model_suppressed",
+        "line": 668,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "is_model_suppressed: bool = False,"
+       },
+       {
+        "why": "reassigns the same variable, not creating a new shadowed variable",
+        "line": 912,
+        "path": "pydantic_settings/sources/providers/cli.py",
+        "quote": "is_model_suppressed = self._is_field_suppressed(field_info) or is_model_suppressed"
+       }
+      ]
+     },
+     "result_chars": 208,
+     "result_summary": "dropped: The code reassigns the method parameter to accumulate a boolean flag; it does not introduce a new variable that shadows the original, so the readability concern about variable shadowing is unfounded.",
+     "tokens_in": 3174,
+     "tokens_out": 337,
+     "latency_ms": 35034
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 1024,
+   "line_end": 1024,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Variable name '_help' shadows built\u2011in help()",
+   "explanation": "The local variable _help is used to build help text. Using a name that shadows the built\u2011in help() function can confuse readers and may interfere with debugging tools that rely on the built\u2011in.",
+   "suggested_fix": "Rename the variable to something like help_text or help_msg.",
+   "verdict": null,
+   "verdict_reason": "agent PR token budget",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 182,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_source_cli.py",
+   "line_start": 2168,
+   "line_end": 2179,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Leading whitespace in expected CLI help string",
+   "explanation": "The expected help text includes leading spaces on each line (e.g., \"  -h, --help\"). This indentation can make the test brittle and confusing, as it mixes formatting of the string with the string content. It also obscures that the string is meant to match the program output exactly.",
+   "suggested_fix": "Strip leading spaces from the multi-line string or use textwrap.dedent to clarify intent and avoid accidental whitespace differences.",
+   "verdict": null,
+   "verdict_reason": "agent PR token budget",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 183,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 668,
+   "line_end": 668,
+   "category": "readability",
+   "severity": "low",
+   "title": "Unused parameter in method signature",
+   "explanation": "The added parameter `is_model_suppressed` is declared in `_add_parser_args` but never referenced within the method body, which can confuse readers about its purpose and lead to maintenance pain.",
+   "suggested_fix": "Remove the parameter or implement its intended logic if it is required.",
+   "verdict": null,
+   "verdict_reason": "agent PR token budget",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 184,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "pydantic_settings/sources/providers/cli.py",
+   "line_start": 1030,
+   "line_end": 1030,
+   "category": "readability",
+   "severity": "low",
+   "title": "Unclear variable name 'ifdef'",
+   "explanation": "The variable ifdef holds a string that prefixes \"ifdef:\" when a default is None, but the name does not convey its purpose, making the code harder to understand. Renaming it to something like default_prefix would improve clarity.",
+   "suggested_fix": "Rename ifdef to default_prefix or similar.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "not_in_diff",
+   "duplicate_of": null,
+   "agent_steps": []
+  },
+  {
+   "id": 185,
+   "run_id": 32,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tests/test_source_cli.py",
+   "line_start": 2168,
+   "line_end": 2170,
+   "category": "idiom",
+   "severity": "low",
+   "title": "Unnecessary f-string for constant string",
+   "explanation": "The test uses an f-string (f\"\"\"...\"\"\") to define a multi-line constant string that contains no variables. This is misleading because the f-string syntax suggests interpolation that never occurs, adding cognitive load.",
+   "suggested_fix": "Remove the f prefix: use a plain triple-quoted string instead.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 182,
+   "agent_steps": []
+  }
+ ],
+ "pr_created_at": "2026-12-01T15:38:49Z",
+ "review": {
+  "id": 6134694302,
+  "url": "https://github.com/amn-00/pydantic-settings/pull/14#pullrequestreview-6134694302",
+  "submitted_at": "2026-12-01T15:45:26Z",
+  "body": "<!-- pr-review-agent run:32 -->\n### Automated review of `c4eed04`\nNo confirmed issues found.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v3): 0 confirmed, 5 dropped, 0 uncertain, 3 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0117 at list prices (free tier; agent $0.0062); 0 of 15 lane call(s) answered from cache.\n\n<details><summary>Not verified (not posted): 3</summary>\n\n- `pydantic_settings/sources/providers/cli.py:1024` **medium** Variable name '_help' shadows built\u2011in help() \u2014 agent PR token budget\n- `tests/test_source_cli.py:2168` **medium** Leading whitespace in expected CLI help string \u2014 agent PR token budget\n- `pydantic_settings/sources/providers/cli.py:668` **low** Unused parameter in method signature \u2014 agent PR token budget\n\n</details>"
+ },
+ "comments": []
+}

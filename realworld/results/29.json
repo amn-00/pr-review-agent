@@ -1,0 +1,310 @@
+{
+ "k": 29,
+ "upstream": {
+  "repo": "Kludex/starlette",
+  "number": 3585,
+  "replay_sha": "09c447ee20caa485d3c0394ce1709a3f30513b30",
+  "merge_base_sha": "b7901fb908f0c6c3b8b6e495517cea6b2e77e66b"
+ },
+ "fork": {
+  "repo": "amn-00/starlette",
+  "pull": 15,
+  "url": "https://github.com/amn-00/starlette/pull/15",
+  "head_sha": "5d56f7d7c7701a2d8d3178a69c8463dc1af6434a"
+ },
+ "budget_limited": false,
+ "problems": [],
+ "notes": [],
+ "issue_links": [],
+ "run": {
+  "id": 33,
+  "pr_id": 33,
+  "head_sha": "5d56f7d7c7701a2d8d3178a69c8463dc1af6434a",
+  "status": "completed",
+  "started_at": "2026-12-01 15:45:57.327397+00:00",
+  "finished_at": "2026-12-01 15:49:36.272429+00:00",
+  "tokens_in": 31834,
+  "tokens_out": 3047,
+  "cost_usd": "0.005892000",
+  "llm_calls": 19,
+  "cached_calls": 0,
+  "tokens_saved": 0,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true,
+  "github_review_id": 6134769801
+ },
+ "findings": [
+  {
+   "id": 186,
+   "run_id": 33,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "starlette/endpoints.py",
+   "line_start": 38,
+   "line_end": 38,
+   "category": "bug",
+   "severity": "high",
+   "title": "Indentation error causing SyntaxError",
+   "explanation": "The added line 38 is indented inconsistently with the surrounding code, which will raise an IndentationError at import time, preventing the endpoint from functioning.",
+   "suggested_fix": "Align the `if` statement with the surrounding block, e.g.:\n```python\n        if request.method in self._allowed_methods:\n```",
+   "verdict": "dropped",
+   "verdict_reason": "The added if statement aligns with the surrounding code using consistent 4\u2011space indentation, so no IndentationError will occur.",
+   "evidence": [
+    {
+     "why": "line is indented with 4 spaces like surrounding block, no indentation error",
+     "line": 38,
+     "path": "starlette/endpoints.py",
+     "quote": "if request.method in self._allowed_methods:"
+    },
+    {
+     "why": "function block uses same indentation level as if statement",
+     "line": 33,
+     "path": "starlette/endpoints.py",
+     "quote": "async def dispatch(self) -> None:"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 324,
+     "finding_id": 186,
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "starlette/endpoints.py",
+      "line_end": 45,
+      "line_start": 20
+     },
+     "result_chars": 1268,
+     "result_summary": "starlette/endpoints.py, lines 20-45 of 128:\n   20          self.scope = scope\n   21          self.receive = receive\n   22          self.send = send\n   23          self._allowed_methods = [\n   24              method\n   25              for method in (\"GET\", \"HEAD\", \"POST\", \"PUT\", \"PATCH\", \"DELETE\", \"O",
+     "tokens_in": 2314,
+     "tokens_out": 175,
+     "latency_ms": 44546
+    },
+    {
+     "id": 327,
+     "finding_id": 186,
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The added if statement aligns with the surrounding code using consistent 4\u2011space indentation, so no IndentationError will occur.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "line is indented with 4 spaces like surrounding block, no indentation error",
+        "line": 38,
+        "path": "starlette/endpoints.py",
+        "quote": "if request.method in self._allowed_methods:"
+       },
+       {
+        "why": "function block uses same indentation level as if statement",
+        "line": 33,
+        "path": "starlette/endpoints.py",
+        "quote": "async def dispatch(self) -> None:"
+       }
+      ]
+     },
+     "result_chars": 137,
+     "result_summary": "dropped: The added if statement aligns with the surrounding code using consistent 4\u2011space indentation, so no IndentationError will occur.",
+     "tokens_in": 2717,
+     "tokens_out": 190,
+     "latency_ms": 38514
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "run_id": 33,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "starlette/endpoints.py",
+   "line_start": 27,
+   "line_end": 27,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Redundant and confusing HEAD method check",
+   "explanation": "The added OR condition checks for a \"HEAD\" method when a \"GET\" handler exists. This duplicates logic already handled by the mapping of request.method to handler_name and can mislead readers about how HEAD is processed.",
+   "suggested_fix": "Remove the OR clause and rely on the existing mapping or document explicitly that a missing \"head\" method falls back to \"get\".",
+   "verdict": "dropped",
+   "verdict_reason": "The extra OR condition is required to include HEAD in _allowed_methods when only a GET handler is defined, matching the dispatch logic that maps HEAD to GET. It is not redundant.",
+   "evidence": [
+    {
+     "why": "adds HEAD to allowed methods when a GET handler exists",
+     "line": 27,
+     "path": "starlette/endpoints.py",
+     "quote": "or (method == \"HEAD\" and getattr(self, \"get\", None) is not None)"
+    },
+    {
+     "why": "dispatch maps HEAD to GET handler if no explicit head method",
+     "line": 35,
+     "path": "starlette/endpoints.py",
+     "quote": "handler_name = \"get\" if request.method == \"HEAD\" and not hasattr(self, \"head\") else request.method.lower()"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 325,
+     "finding_id": 187,
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "reason": "The extra OR condition is required to include HEAD in _allowed_methods when only a GET handler is defined, matching the dispatch logic that maps HEAD to GET. It is not redundant.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "adds HEAD to allowed methods when a GET handler exists",
+        "line": 27,
+        "path": "starlette/endpoints.py",
+        "quote": "or (method == \"HEAD\" and getattr(self, \"get\", None) is not None)"
+       },
+       {
+        "why": "dispatch maps HEAD to GET handler if no explicit head method",
+        "line": 35,
+        "path": "starlette/endpoints.py",
+        "quote": "handler_name = \"get\" if request.method == \"HEAD\" and not hasattr(self, \"head\") else request.method.lower()"
+       }
+      ]
+     },
+     "result_chars": 187,
+     "result_summary": "dropped: The extra OR condition is required to include HEAD in _allowed_methods when only a GET handler is defined, matching the dispatch logic that maps HEAD to GET. It is not redundant.",
+     "tokens_in": 2301,
+     "tokens_out": 340,
+     "latency_ms": 44954
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "run_id": 33,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tests/test_endpoints.py",
+   "line_start": 52,
+   "line_end": 52,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Assumes exact Allow header formatting",
+   "explanation": "The test asserts that the Allow header equals the exact string \"GET, HEAD, QUERY\". Header ordering or whitespace may differ across frameworks, causing a KeyError or assertion failure even when the endpoint behaves correctly.",
+   "suggested_fix": "Use a more flexible check, e.g.,\n```python\nallow_methods = {m.strip() for m in response.headers.get(\"allow\", \"\").split(\",\")}\nassert allow_methods == {\"GET\", \"HEAD\", \"QUERY\"}\n```",
+   "verdict": "uncertain",
+   "verdict_reason": "agent error: Groq 400: {\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_gener",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "id": 326,
+     "finding_id": 188,
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class HTTPEndpoint"
+     },
+     "result_chars": 85,
+     "result_summary": "Lines containing 'class HTTPEndpoint':\nstarlette/endpoints.py:17: class HTTPEndpoint:",
+     "tokens_in": 2248,
+     "tokens_out": 50,
+     "latency_ms": 489
+    },
+    {
+     "id": 328,
+     "finding_id": 188,
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "starlette/endpoints.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 2445,
+     "result_summary": "starlette/endpoints.py, lines 1-80 of 128:\n    1  from __future__ import annotations\n    2  \n    3  import json\n    4  from collections.abc import Callable, Generator\n    5  from typing import Any, Literal\n    6  \n    7  from starlette import status\n    8  from starlette._utils import is_async_calla",
+     "tokens_in": 2338,
+     "tokens_out": 53,
+     "latency_ms": 55925
+    },
+    {
+     "id": 329,
+     "finding_id": 188,
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"output_parse_failed\",\"failed_generation\":\"We need to see what header name is. In method_not",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 520
+    },
+    {
+     "id": 330,
+     "finding_id": 188,
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 40741
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "run_id": 33,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tests/test_endpoints.py",
+   "line_start": 52,
+   "line_end": 52,
+   "category": "bug",
+   "severity": "low",
+   "title": "Potential KeyError when Allow header is missing",
+   "explanation": "Accessing response.headers[\"allow\"] assumes the header is present; if the server omits it, a KeyError will be raised and the test will crash instead of failing gracefully.",
+   "suggested_fix": "Use response.headers.get(\"allow\") and handle the None case, or assert the header exists before checking its value.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 188,
+   "agent_steps": []
+  },
+  {
+   "id": 190,
+   "run_id": 33,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "starlette/endpoints.py",
+   "line_start": 38,
+   "line_end": 38,
+   "category": "idiom",
+   "severity": "low",
+   "title": "Unnecessary membership test for request.method",
+   "explanation": "Checking `request.method in self._allowed_methods` is redundant because `_allowed_methods` was built based on existing handlers. This adds an extra list lookup that could be avoided by trusting the handler existence check.",
+   "suggested_fix": "Replace the membership test with a simple attribute check: `handler = getattr(self, handler_name, self.method_not_allowed)`",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 186,
+   "agent_steps": []
+  }
+ ],
+ "pr_created_at": "2026-12-01T15:45:53Z",
+ "review": {
+  "id": 6134769801,
+  "url": "https://github.com/amn-00/starlette/pull/15#pullrequestreview-6134769801",
+  "submitted_at": "2026-12-01T15:49:35Z",
+  "body": "<!-- pr-review-agent run:33 -->\n### Automated review of `5d56f7d`\nNo confirmed issues found.\nReviewed 3 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v3): 0 confirmed, 2 dropped, 1 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0059 at list prices (free tier; agent $0.0023); 0 of 12 lane call(s) answered from cache.\n\n<details><summary>Uncertain (not posted): 1</summary>\n\n- `tests/test_endpoints.py:52` **medium** Assumes exact Allow header formatting \u2014 agent error: Groq 400: {\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_gener\n\n</details>"
+ },
+ "comments": []
+}
