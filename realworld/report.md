@@ -1,6 +1,6 @@
 # The bot on real pull requests
 
-Generated 2026-12-01 15:55 UTC from `realworld/`.
+Generated 2026-12-02 15:47 UTC from `realworld/`.
 
 **Read this first.**
 - **A small sample:** 30 real pull requests from 2 projects. Every rate below
@@ -18,8 +18,8 @@ Generated 2026-12-01 15:55 UTC from `realworld/`.
 
 ## Coverage
 
-- Replayed: 29 of 30 sampled PRs; collected: 29.
-- Scored: 29. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
+- Replayed: 30 of 30 sampled PRs; collected: 30.
+- Scored: 30. Left out as budget-limited (a daily token budget cut the review short, or the run didn't complete): 0.
 
 ## A: are the bot's comments right?
 
@@ -28,8 +28,8 @@ Generated 2026-12-01 15:55 UTC from `realworld/`.
 | Repo | PRs | PRs with no inline comment | Inline comments | Real | Wrong | Nit | Precision (real / labelled) | Wrong rate |
 |---|---|---|---|---|---|---|---|---|
 | Kludex/starlette | 15 | 6 | 10 | 0 | 0 | 0 | n/a | n/a |
-| pydantic/pydantic-settings | 14 | 10 | 5 | 0 | 0 | 0 | n/a | n/a |
-| All | 29 | 16 | 15 | 0 | 0 | 0 | n/a | n/a |
+| pydantic/pydantic-settings | 15 | 11 | 5 | 0 | 0 | 0 | n/a | n/a |
+| All | 30 | 17 | 15 | 0 | 0 | 0 | n/a | n/a |
 
 `real`: a genuine problem a maintainer would want to know about. `wrong`: the claim is false or misreads the code. `nit`: true, but not worth a comment. A PR with no inline comment isn't a failure: a quiet bot is right on a clean PR.
 
@@ -42,9 +42,9 @@ Generated 2026-12-01 15:55 UTC from `realworld/`.
 | Added lines | Changed or removed before merge |
 |---|---|
 | Flagged by the bot | 12/26: 29–65% |
-| Not flagged (the base rate) | 336/1975: 15–19% |
+| Not flagged (the base rate) | 336/2181: 14–17% |
 
-If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.0006** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
+If the bot's lines were picked at random, the chance of this many or more changing is **p = 0.00023** (Fisher's exact test, one-sided). Lines in one PR aren't independent, so read p as a rough guide. A changed line isn't proof the bot was right: the hand labels in A say that.
 
 **Did the bot catch what the reviewers caught?** The reviewers left 31 line comment(s) on the replayed versions; 0 are marked as a real code problem (the rest are style, questions or design talk); 31 aren't marked yet. The bot commented within 3 lines of n/a of those problems, and 0 of the matches are confirmed by hand to be the same issue. This isn't recall: reviewers miss things too.
 
@@ -52,10 +52,10 @@ If the bot's lines were picked at random, the chance of this many or more changi
 
 These are the deployed bot's own figures (Render free tier, Groq free tier), one PR at a time.
 
-- **Cost per PR at Groq's list prices:** $0.0086 on average, $0.0174 at most.
-- **Time from the PR being opened to the review:** 5.6 minutes (median), 16.6 at most. Most of it is waiting for the free tier's per-minute token limit.
-- **The agent's verdicts on the candidates:** 51 dropped, 39 confirmed, 26 not verified, 19 uncertain.
-- **Reviews that hit the per-PR token budget or the time limit:** 8 of 29. The bot then reviews source files first and lists what it skipped.
+- **Cost per PR at Groq's list prices:** $0.0087 on average, $0.0174 at most.
+- **Time from the PR being opened to the review:** 5.8 minutes (median), 16.6 at most. Most of it is waiting for the free tier's per-minute token limit.
+- **The agent's verdicts on the candidates:** 53 dropped, 43 confirmed, 26 not verified, 19 uncertain.
+- **Reviews that hit the per-PR token budget or the time limit:** 9 of 30. The bot then reviews source files first and lists what it skipped.
 
 ## Every inline comment
 
