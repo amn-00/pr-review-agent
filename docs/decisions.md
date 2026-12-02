@@ -1776,3 +1776,37 @@ lane calls came from the cache (14 cached calls on the run), and the review was 
 minutes after the PR was opened. It's the path the failure tests covered with fakes, now seen
 on real traffic. The replay script stopped after the failure, as designed, and the run counts
 as scored: it completed, and only the per-PR agent budget limited it (2 findings not verified).
+
+## Real-world eval — results (2026-12-02)
+
+**All 30 sampled PRs were replayed and scored.** Replays ran from 2026-11-11 to 2026-12-02,
+at most 4 a day. No review was cut short by a daily budget, so none was left out. 9 of 30 hit
+the per-PR budget or the time limit; that's the bot's normal behaviour, so they stay in.
+
+**How the labels were made.** Each inline comment was read against the code at the replayed
+commit and the PR's diff. Where a claim was about library behaviour, it was tested: the pydantic
+class keyword, anyio's memory streams (in anyio 3.4.0, Starlette's lowest allowed version) and
+the string concatenation. `labels.csv` has a note per comment, and `reviewer_comments.csv` marks
+each reviewer comment `problem` or not. The 3 bot-reviewer pairs are marked `same_issue`.
+
+**The result: 0 of 15 inline comments are real problems.** 11 are wrong and 4 are nits (0–20%
+precision at 95% confidence). The reviewers raised 7 real problems; the bot flagged none of
+them. Lines the bot flagged changed before merge more often than other added lines (12/26
+against 15%, p = 0.0002), but no bot comment was the reason for a change.
+
+**The failure patterns.**
+- **Wrong facts about libraries and specs,** which the agent can't check: the repo tarball holds
+  the project's code, not its dependencies'.
+- **Comments on lines the PR didn't change.**
+- **Test-only and type-only code read as runtime bugs.**
+
+**What follows.**
+- **The README leads its results with this.** The synthetic numbers stay, labelled as a
+  synthetic benchmark that didn't carry over.
+- **The agent stays frozen.** A fix for these patterns would be judged on the 24 reserved PRs
+  in `prs.json`, never on these 30, since these 30 would have shaped it.
+
+**Resuming after a dropped connection.** Twice, the owner's connection to Neon dropped while
+`replay.py` waited for a review (`WinError 121`). The PR was already saved to `replays.json`
+before the wait, so running the script again waited for that review and carried on. Nothing
+was lost.

@@ -10,13 +10,16 @@ a tool-using agent checks each one against the repo before it's posted.**
 **See a real review:** [pr-agent-playground#6](https://github.com/amn-00/pr-agent-playground/pull/6),
 posted by the deployed bot 2½ minutes after the PR was opened.
 
+- **On 30 real pull requests, 0 of its 15 inline comments were real problems:** 11 were wrong
+  and 4 were nits. Starlette and pydantic-settings PRs, replayed through the deployed bot
+  ([below](#on-real-pull-requests)). The benchmark gains in the next line didn't carry over.
 - **0.48 → 0.22 false positives per PR** with the agent, still catching **14 of 16** planted
   bugs (a small synthetic benchmark; [limits below](#eval-results)).
 - **0 duplicate reviews** across 1,850 load-test webhooks and every failure test: killed workers,
   a Redis restart, GitHub outages and Groq 429 storms.
 - **20 of 20 reviews recovered** after a 3-minute GitHub outage, up from 4 of 20 before the fix.
-- **$0 a month:** one 512 MB Render instance and free tiers only. **$0.0027 per PR** at Groq's
-  list prices.
+- **$0 a month:** one 512 MB Render instance and free tiers only. **$0.0087 per PR** on average
+  on the real PRs, at Groq's list prices.
 
 Python 3.12, FastAPI, arq on Redis, PostgreSQL and Groq. The agent loop is hand-written, with no
 agent framework.
@@ -163,6 +166,63 @@ most severe first.
 The full list of problems found and fixed is in
 [docs/engineering-log.md](docs/engineering-log.md).
 
+## On real pull requests
+
+**The setup:**
+- **The deployed bot, unchanged (agent v3),** reviewed 30 merged PRs: 15 from `Kludex/starlette`
+  and 15 from `pydantic/pydantic-settings`.
+- **Picked before the bot saw any of them,** by a fixed rule and a seeded random draw
+  ([prs.json](realworld/prs.json)).
+- **Each PR was replayed in a fork** at the version its human reviewers first saw, so the bot and
+  the reviewers judged the same code.
+- **Each inline comment was labelled** by reading the code at that commit. Where a claim was
+  about library behaviour, it was tested. Every label has a note
+  ([labels.csv](realworld/labels.csv)).
+
+Full report: [realworld/report.md](realworld/report.md). Plan:
+[docs/plans/real-world-eval.md](docs/plans/real-world-eval.md).
+
+| 30 real PRs | Result |
+|---|---|
+| PRs with no inline comment | 17 |
+| Inline comments | 15 |
+| Real problems | **0** (0–20% at 95% confidence) |
+| Wrong | 11 |
+| Nits (true, but not worth a comment) | 4 |
+| Problems the reviewers raised that the bot also flagged | 0 of 7 |
+| Cost per PR (Groq list prices) | $0.0087 average, $0.0174 at most |
+| Time from PR opened to review | 5.8 min median, 16.6 at most |
+
+**What went wrong:**
+- **Wrong facts about libraries and specs.** It claimed that `class S(BaseSettings, strict=True)`
+  raises a `TypeError`, that anyio memory streams need `async with`, that ASGI's `client` must be
+  a tuple, and that a string concatenation was a unary plus. All four are false. The agent checks
+  a claim against the repo's code, which doesn't include how its dependencies behave, so it
+  confirmed them.
+- **Comments on lines the PR didn't change.** For example, Python 3.14 in a CI matrix that the PR
+  only removed 3.9 from.
+- **Test-only and type-only code read as runtime bugs.** Handlers that exist only for the type
+  checker, and a test that sets a state on purpose to cover a branch.
+- **Near a real problem, but naming the wrong one.** In one PR, a reviewer found the real problem
+  2 lines from the bot's comment: a docs example that never passes the option it documents. In
+  another, the bot flagged the test client's `client` field, while the real gap, an HTTP scope
+  that still hard-codes the old value, went unmentioned. The lines the bot flagged changed before
+  merge more often than other added lines (12/26 against 15%, p = 0.0002), but none of its
+  comments was the reason.
+
+**Why this differs from the benchmark:**
+- **The setting:** the synthetic cases are small and self-contained, so every fact the agent
+  needs is in the repo. Real PRs depend on library behaviour and project history.
+- **The tuning:** the agent's prompts were tuned on the synthetic set.
+
+**The limits:**
+- **A small sample:** 30 PRs from 2 libraries, and only PRs that drew a reviewer's line comment.
+- **No recall:** nobody knows every problem in real code.
+- **One reading of the code:** the labels are a single reading, with the reasoning in each note.
+
+**What's next:** a fix for these patterns would be judged on the 24 reserved PRs in
+`prs.json`, never on these 30.
+
 ## Eval results
 
 **The dataset:**
@@ -219,7 +279,7 @@ for v3, summed over parallel calls.
 - **It's a synthetic benchmark.** 23 small synthetic Python cases: benchmark designed and
   reviewed by me (bug types, traps, clean PRs, prompt injection, held-out split), cases generated
   with an LLM. It shows how the parts compare with each other, not how the reviewer does on
-  real-world PRs.
+  real-world PRs ([that's above](#on-real-pull-requests)).
 - **v2 and v3 were tuned on these same 23 cases.** Each prompt was written after reading the
   previous run's results, so v3's scores here are optimistic.
 - **The held-out cases can't show what the agent adds.** The pipeline alone already caught both
