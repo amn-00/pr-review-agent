@@ -313,7 +313,7 @@ def test_a_host_the_local_dns_refuses_is_looked_up_over_https(monkeypatch):
 
 
 def test_a_clipboard_that_held_something_else_is_named_without_echoing_it(monkeypatch):
-    pasted = '$env:Path += ";C:\GitHub CLI\bin" secret-looking-text'
+    pasted = r'$env:Path += ";C:\GitHub CLI\bin" secret-looking-text'
     monkeypatch.setenv("PROD_DATABASE_URL", pasted)
     with pytest.raises(SystemExit) as stopped:
         common.prod_database_url()
