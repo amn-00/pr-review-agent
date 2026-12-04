@@ -50,7 +50,13 @@ How the agent reached "confirmed" for its posted comments:
      drop it;
    - a claim about how a library or Python behaves needs evidence in the repo. If the same
      construct is already used in unchanged code, drop it; otherwise it's uncertain at best;
-   - for code in tests, check that it's actually called before claiming it fails at runtime.
+   - for code in tests, check that it's actually called before claiming it fails at runtime;
+   - *(added 2026-12-05, while writing it)* make at least one tool call before a bug,
+     performance or security verdict: 3 of the 15 bad comments were confirmed in the first
+     step, with no investigation.
+   - Basic Python rules (a mutable default is shared, a missing `await`, a late-binding
+     closure) are named as not in question, so the library rule can't cost the synthetic
+     catches that depend on them.
 
 The commit before any change is tagged `agent-v3`, so the current bot can always be rebuilt
 and redeployed.

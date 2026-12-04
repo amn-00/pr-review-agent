@@ -41,8 +41,10 @@ from app.pipeline.lanes import Candidate
 
 # v2: no callers found is not evidence of safety; "dropped" needs a guard. v3: that rule only
 # for bug, performance and security findings; style findings are confirmed only if the lines
-# literally show the claim. v1 (the Phase 5 baseline) and v2 are kept for comparison.
-AGENT_PROMPT_VERSION = "v3"
+# literally show the claim. v4 (docs/plans/agent-v4.md): confirm only what the PR introduced;
+# library-API claims need repository evidence; test code must actually run to be a bug; one
+# tool call before a behaviour verdict. v1 (the Phase 5 baseline), v2 and v3 are kept.
+AGENT_PROMPT_VERSION = "v4"
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts" / "agent"
 
 MAX_AGENT_STEPS = 6
