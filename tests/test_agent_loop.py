@@ -524,23 +524,29 @@ async def test_a_rejected_forced_verdict_is_retried_once_forcing_it_again():
     assert result.tokens_in == 6 * TOKENS[0]  # the rejected call cost nothing
 
 
-async def test_when_the_retry_fails_too_a_json_verdict_without_tools_is_used():
+async def test_when_the_retries_fail_too_a_json_verdict_without_tools_is_used():
     callers = ToolResult("app/report.py:7: average([])", {("app/report.py", 7): "average([])"})
     evidence = [{"path": "app/report.py", "line": 7, "quote": "average([])", "why": "passes []"}]
     groq = ScriptedGroq(
         reply(tool_call("find_callers", {"symbol": "average"})),
         *five_searches()[:4],
-        WRONG_TOOL,
-        WRONG_TOOL,
-        json_verdict("confirmed", evidence, "a caller passes []"),
+        WRONG_TOOL,  # the forced step 6
+        WRONG_TOOL,  # its retry (STEP_RETRIES)
+        WRONG_TOOL,  # one more call forcing the verdict
+        json_verdict("dropped", evidence, "a caller passes []"),
     )
 
     result, steps = await verify(groq, FakeTools({"find_callers": callers}))
 
-    assert (result.verdict, result.reason) == ("confirmed", "a caller passes []")
+    assert (result.verdict, result.reason) == ("dropped", "a caller passes []")
     assert result.evidence == evidence
-    assert [(s.step_no, s.tool) for s in steps[5:]] == [(6, None), (7, None), (8, VERDICT_JSON)]
-    assert steps[-1].args_json["verdict"] == "confirmed"
+    assert [(s.step_no, s.tool) for s in steps[5:]] == [
+        (6, None),
+        (7, None),
+        (8, None),
+        (9, VERDICT_JSON),
+    ]
+    assert steps[-1].args_json["verdict"] == "dropped"
     # Strict JSON in submit_verdict's shape, from a conversation with no tool messages left.
     json_call = groq.calls[-1]
     assert json_call["schema"] == VERDICT_SCHEMA
@@ -552,9 +558,33 @@ async def test_when_the_retry_fails_too_a_json_verdict_without_tools_is_used():
     assert "app/report.py:7: average([])" in texts
 
 
+async def test_the_json_fallback_cant_confirm():
+    # On real PRs, 7 of the 15 posted comments came from a fallback "confirmed", and none was
+    # a real problem. It stays a verdict, but an uncertain one: never an inline comment.
+    evidence = [
+        {
+            "path": BUGGY_FILE,
+            "line": 3,
+            "quote": "return total / len(values)",
+            "why": "divides by len(values)",
+        }
+    ]
+    groq = ScriptedGroq(
+        *five_searches(), *[WRONG_TOOL] * 3, json_verdict("confirmed", evidence, "it divides")
+    )
+
+    result, steps = await verify(groq)
+
+    assert result.verdict == "uncertain"
+    assert result.reason == f"{loop.FALLBACK_CONFIRMED}: it divides"
+    assert result.evidence == evidence
+    assert steps[-1].tool == VERDICT_JSON
+    assert steps[-1].result_summary.startswith("uncertain: ")
+
+
 async def test_a_json_verdict_needs_evidence_the_agent_saw():
     unseen = [{"path": "app/guard.py", "line": 3, "quote": "if values:", "why": "made up"}]
-    groq = ScriptedGroq(*five_searches(), WRONG_TOOL, WRONG_TOOL, json_verdict("dropped", unseen))
+    groq = ScriptedGroq(*five_searches(), *[WRONG_TOOL] * 3, json_verdict("dropped", unseen))
 
     result, _ = await verify(groq)
 
@@ -574,16 +604,18 @@ async def test_a_forced_step_that_calls_another_tool_is_retried():
 
 
 async def test_a_failed_json_verdict_ends_uncertain():
-    groq = ScriptedGroq(*five_searches(), WRONG_TOOL, WRONG_TOOL, LLMError("Groq 400: bad json"))
+    groq = ScriptedGroq(*five_searches(), *[WRONG_TOOL] * 3, LLMError("Groq 400: bad json"))
 
     result, _ = await verify(groq)
 
-    assert (result.verdict, len(groq.calls)) == ("uncertain", 8)
+    assert (result.verdict, len(groq.calls)) == ("uncertain", 9)
+    assert "schema" in groq.calls[-1]  # it was the JSON call that failed
     assert result.reason.startswith("agent error")
 
 
 async def test_an_early_forced_step_that_fails_goes_straight_to_the_retries(monkeypatch):
-    # Forced on step 1 by the token limit and rejected: one retry, then JSON, not more steps.
+    # Forced on step 1 by the time limit and rejected: the step's retry, one more forced call,
+    # then JSON, not more steps.
     monkeypatch.setattr(loop, "FINDING_TOKEN_LIMIT", 50_000)
     monkeypatch.setattr(loop, "FINDING_TIME_LIMIT_SECONDS", -1)  # forces every step
     evidence = [
@@ -594,12 +626,112 @@ async def test_an_early_forced_step_that_fails_goes_straight_to_the_retries(monk
             "why": "divides by len(values)",
         }
     ]
-    groq = ScriptedGroq(WRONG_TOOL, WRONG_TOOL, json_verdict("confirmed", evidence))
+    groq = ScriptedGroq(*[WRONG_TOOL] * 3, json_verdict("dropped", evidence))
 
     result, _ = await verify(groq)
 
-    assert [c.get("tool_choice") for c in groq.calls] == [FORCE_VERDICT, FORCE_VERDICT, None]
-    assert result.verdict == "confirmed"
+    assert [c.get("tool_choice") for c in groq.calls] == [FORCE_VERDICT] * 3 + [None]
+    assert result.verdict == "dropped"
+
+
+# What Groq answers when the model writes prose instead of a tool call (real PRs, replay 3).
+PROSE = ToolCallFailed(
+    'Groq 400: {"error":{"message":"Parsing failed.","code":"output_parse_failed"}}',
+    "We see started set True later. Need lines around 120.",
+)
+
+
+async def test_a_rejected_step_is_asked_again_without_using_up_a_step():
+    groq = ScriptedGroq(PROSE)  # then searches forever
+    tools = FakeTools()
+
+    _, steps = await verify(groq, tools)
+
+    # Step 1 was rejected and its retry searched: still 5 searches before the forced step.
+    assert [c["tool_choice"] for c in groq.calls[:7]] == ["required"] * 6 + [FORCE_VERDICT]
+    assert [(s.step_no, s.tool) for s in steps[:2]] == [(1, None), (2, "search_repo")]
+    assert len(tools.runs) >= 6  # five searches, plus the one the forced step ignored
+    assert [s.step_no for s in steps] == list(range(1, len(steps) + 1))  # all unique
+
+
+async def test_a_step_rejected_twice_is_lost():
+    groq = ScriptedGroq(PROSE, PROSE)  # then searches forever
+
+    _, steps = await verify(groq)
+
+    # Step 1 and its one retry were both rejected: that step is gone, 4 searches remain.
+    assert [c["tool_choice"] for c in groq.calls[:7]] == ["required"] * 6 + [FORCE_VERDICT]
+    assert [(s.step_no, s.tool) for s in steps[:3]] == [(1, None), (2, None), (3, "search_repo")]
+
+
+class RejectingSlowGroq(ScriptedGroq):
+    """Each call takes 100 s on a fake clock, all of it a rate-limit wait. The first `rejected`
+    calls are rejected after their wait, as the real client reports it."""
+
+    def __init__(self, clock: list[float], rejected: int):
+        super().__init__()
+        self.clock = clock
+        self.rejected = rejected
+
+    async def complete_tools(self, model, messages, tools, tool_choice, deadline):
+        self.clock[0] += 100
+        if self.rejected:
+            self.rejected -= 1
+            self.calls.append({"messages": list(messages), "tool_choice": tool_choice})
+            raise ToolCallFailed("Groq 400: output_parse_failed", None, waited_seconds=100)
+        completion = await super().complete_tools(model, messages, tools, tool_choice, deadline)
+        completion.waited_seconds = 100
+        return completion
+
+
+async def test_a_rejected_calls_rate_limit_wait_isnt_working_time():
+    now = [0.0]
+    groq = RejectingSlowGroq(now, rejected=2)
+
+    async def on_step(step):
+        pass
+
+    await verify_finding(
+        groq, "m", FakeTools(), candidate(), make_chunk(), 1e12, on_step, clock=lambda: now[0]
+    )
+
+    # 200 s went by in the two rejected calls, all of it waiting: the 120 s working-time limit
+    # isn't reached, so only the step limit forces the verdict (step 1 lost, then 4 searches).
+    assert [c["tool_choice"] for c in groq.calls[:7]] == ["required"] * 6 + [FORCE_VERDICT]
+
+
+# --- removed lines in the excerpt ---
+
+
+def chunk_with_removed_line():
+    chunk = make_chunk()
+    chunk.removed = {3: ["    return total / max(len(values), 1)"]}
+    return chunk
+
+
+def test_the_excerpt_shows_removed_lines_before_the_line_that_replaced_them():
+    _, _, text = excerpt(candidate(), chunk_with_removed_line())
+
+    assert text.splitlines()[-2:] == [
+        "      -     return total / max(len(values), 1)",
+        "    3 +     return total / len(values)",
+    ]
+    assert 'Lines marked "-"' in task_message(candidate(), chunk_with_removed_line(), "b")
+
+
+async def test_a_removed_line_cant_be_cited_as_evidence():
+    removed = {
+        "path": BUGGY_FILE,
+        "line": 3,
+        "quote": "max(len(values), 1)",
+        "why": "the old guard",
+    }
+    groq = ScriptedGroq(verdict("dropped", [removed]))
+
+    result, _ = await verify(groq, chunk=chunk_with_removed_line())
+
+    assert result.verdict == "uncertain"
+    assert "isn't on that line" in result.reason
 
 
 async def test_no_retry_when_it_wouldnt_fit_the_token_limit(monkeypatch):

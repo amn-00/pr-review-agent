@@ -25,6 +25,10 @@ class Chunk:
     added: int  # how many lines this PR added in the chunk (more = reviewed earlier)
     # Static-tool findings on this chunk's added lines, by the lane that sees them.
     hints: dict[str, list[ToolFinding]] = field(default_factory=dict)
+    # Lines the PR removed, by the new-file line in this chunk they stood before. Only the
+    # agent's excerpt shows them: they're not in text or body, so lane requests and lane cache
+    # keys don't change.
+    removed: dict[int, list[str]] = field(default_factory=dict)
 
 
 def estimate_tokens(text: str) -> int:
@@ -80,6 +84,10 @@ def build_chunks(path: str, hunks: list[Hunk], content: str) -> list[Chunk]:
     for start, end in windows:
         marked = [("+" if n in added else " ", lines[n - 1]) for n in range(start, end + 1)]
         chunks.extend(_split(path, start, marked))
+    # Removed lines at the very end of the file stand before no line, so no chunk shows them.
+    removed = {n: old for hunk in hunks for n, old in hunk.removed.items()}
+    for chunk in chunks:
+        chunk.removed = {n: removed[n] for n in range(chunk.start, chunk.end + 1) if n in removed}
     return chunks
 
 

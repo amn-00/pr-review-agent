@@ -1,0 +1,115 @@
+# Plan: agent v4, fewer wrong comments on real pull requests
+
+Proposed and approved 2026-12-04, with the two decisions at the bottom.
+
+**Goal:** fewer wrong inline comments on real PRs, without losing the synthetic benchmark's
+catches. Judged on the 24 PRs reserved in `realworld/prs.json`, which no version of the bot has
+seen.
+
+**Done when:**
+- Stage A and B have run and their results are written down.
+- v4 is deployed and has reviewed the 24 reserved PRs (Stage C).
+- Every inline comment is labelled, `realworld/` reports v4 beside v3, and the README says
+  what changed.
+
+## Why the bot was wrong (from the 30 replays)
+
+How the agent reached "confirmed" for its posted comments:
+
+| | Real PRs (15 posted, 0 real) | Synthetic v3 (23 posted) |
+|---|---|---|
+| A normal investigation | 5 | 18 |
+| The no-tools JSON fallback, after Groq rejected steps | 7 | 2 |
+| No investigation (first step was the verdict) | 3 | 3 |
+
+- **10 of the 15 weren't really checked.** Groq rejects many steps with
+  `output_parse_failed`: the model wrote prose instead of a tool call. Each rejection loses a
+  step, and its rate-limit wait counts as working time, so the 120 s limit arrives early. Then
+  the last-resort JSON call, with no tools, answers "confirmed".
+- **The agent can't see what a PR replaced.** The excerpt marks added lines with `+` and never
+  shows removed ones, so "this was already there" is invisible (e.g. Python 3.14 was already
+  in the CI matrix that the PR only removed 3.9 from).
+- **The other 5 are reasoning errors:** wrong facts about libraries or the language, and
+  test-only or type-only code read as runtime bugs.
+- **The risk:** 5 of the synthetic catches also came through these shortcuts, 4 of them planted
+  bugs. Closing the shortcuts could lose catches, so Stage B checks it.
+
+## The changes (agent only; lanes, their prompts and the lane cache stay as they are)
+
+1. **A rejected step is retried once** before it counts as lost. The retry gets its own step
+   number (they're unique per finding) but doesn't use up one of the 6 steps. A rejected
+   call's rate-limit wait no longer counts as working time.
+2. **The JSON fallback can't confirm.** A `confirmed` from the no-tools call becomes
+   `uncertain`: listed in the collapsed summary, never an inline comment. `dropped` and
+   `uncertain` are kept.
+3. **The excerpt shows removed lines** (`-`, without a line number) where the PR removed them.
+   They're for reading only: evidence must still cite a numbered line. The lanes never see
+   them, and `chunk.text` and `chunk.body` don't change, so lane cache keys don't either.
+4. **Agent prompt v4,** three new rules:
+   - confirm only a problem this PR introduces. If the removed lines show it was already there,
+     drop it;
+   - a claim about how a library or Python behaves needs evidence in the repo. If the same
+     construct is already used in unchanged code, drop it; otherwise it's uncertain at best;
+   - for code in tests, check that it's actually called before claiming it fails at runtime.
+
+The commit before any change is tagged `agent-v3`, so the current bot can always be rebuilt
+and redeployed.
+
+## Stage A: the dev check (offline, agent tokens only)
+
+`realworld/reverify.py` re-runs only the agent on the candidates already stored from the 30
+replays: the bug, performance and security ones that v3 judged (about 60). It rebuilds each
+chunk from the fork PR's diff and reads the repo at the replayed commit. There's no database
+and nothing is posted. The 15 posted ones and the uncertain ones go first, the dropped ones
+after (does v4 confirm something v3 dropped?).
+
+- **Expected:** v4 posts at most 4 of the 15 comments v3 posted.
+- **The bias, stated:** these 30 PRs shaped v4, so Stage A shows that the changes work as meant,
+  not that they generalize. Its numbers never go in the README as results.
+- **Needs:** `GROQ_API_KEY` in the local environment (the local `.env` is still the template).
+  About 400K tokens, a few days of the free quota. No evals or replays on the same days.
+
+## Stage B: no lost catches (the synthetic benchmark)
+
+`evals.run` on the 23 cases and the 4 held-out cases, agent v4. To pass, all of these:
+- at least 13 of 16 planted bugs caught (v3: 14);
+- 0 of 3 traps posted (v3: 0);
+- both held-out bugs caught (v3: 2 of 2).
+
+If it fails, the change responsible is found and fixed before Stage C, and the failure is
+written down.
+
+## Stage C: the real test (the 24 reserved PRs)
+
+- **The run:** deploy v4 (`AGENT_PROMPT_VERSION = "v4"` plus changes 1–3), then replay the 24
+  reserved PRs with `realworld/replay.py`, same safeguards, up to 4 a day. About 8 days.
+- **The labels:** every inline comment is labelled `real`, `wrong` or `nit` with a note, by
+  reading the code at the replayed commit, the same way as for v3. Reviewer comments are marked
+  `problem` and `same_issue`.
+- **Fixed now, before any v4 replay:**
+  - **Main measure:** wrong inline comments per PR. v3: 11 wrong comments on 30 PRs, 0.37 per
+    PR. **v4's target: at most 0.10.**
+  - Precision, the wrong rate and the nit rate, with Wilson intervals, as for v3.
+  - **The known risk:** v4 may post very few comments. Then precision has a very wide interval,
+    and the report says so instead of claiming a rate.
+  - v3 and v4 ran on different PRs (same rule, same repos, same draw), so the comparison isn't
+    paired. The report says that too.
+
+## Files
+```
+app/llm/groq.py           a rejected call reports its rate-limit wait
+app/agent/loop.py         retry a rejected step; fallback can't confirm; removed lines shown
+app/github/diff.py        hunks keep their removed lines
+app/pipeline/chunking.py  chunks carry removed lines (text and body unchanged)
+prompts/agent/v4.md       the three rules
+realworld/reverify.py     Stage A
+realworld/results-v4/     Stage C results (v3's stay where they are)
+tests/                    each change has a test that fails without it
+README.md, docs/decisions.md
+```
+
+## Decisions (made 2026-12-04)
+1. **The agent only.** The three lanes, their prompts and the lane cache are frozen, so v3 and
+   v4 judge the same candidates and the lanes' quota isn't spent again.
+2. **Claude labels Stage C,** with a note per comment, and the owner spot-checks 3 or 4. The v4
+   report states who labelled.

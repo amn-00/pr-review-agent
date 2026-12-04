@@ -24,6 +24,21 @@ def test_chunk_shows_context_around_the_hunk_with_numbers_and_markers():
     assert "   51 + line 51" in rendered
 
 
+def test_removed_lines_go_to_the_chunk_that_shows_them_and_change_nothing_else():
+    hunks = [
+        Hunk(50, 52, added={51}, removed={51: ["old 51"]}),
+        Hunk(150, 150, added={150}, removed={150: ["old 150a", "old 150b"]}),
+    ]
+    plain = [Hunk(50, 52, added={51}), Hunk(150, 150, added={150})]
+    without = build_chunks("a.py", plain, file_with(200))
+
+    chunks = build_chunks("a.py", hunks, file_with(200))
+
+    assert [c.removed for c in chunks] == [{51: ["old 51"]}, {150: ["old 150a", "old 150b"]}]
+    # The lanes see text and body, and the lane cache key uses body: neither may change.
+    assert [(c.text, c.body) for c in chunks] == [(c.text, c.body) for c in without]
+
+
 def test_context_is_clipped_at_file_edges():
     [chunk] = build_chunks("a.py", [Hunk(2, 3, added={2})], file_with(10))
 

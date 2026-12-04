@@ -44,11 +44,17 @@ class ToolCallFailed(LLMError):
     It's an LLMError, so callers that don't retry treat it as any failed call.
 
     `failed_generation` is what the model wrote, whole, as Groq reports it (the message is cut
-    short). The agent uses it to recover a verdict sent under a wrong tool name."""
+    short). The agent uses it to recover a verdict sent under a wrong tool name.
 
-    def __init__(self, message: str, failed_generation: str | None = None):
+    `waited_seconds` is the time this call spent waiting for rate limits or backoff before it
+    was rejected, so the agent doesn't count quota waits as its own working time."""
+
+    def __init__(
+        self, message: str, failed_generation: str | None = None, waited_seconds: float = 0.0
+    ):
         super().__init__(message)
         self.failed_generation = failed_generation
+        self.waited_seconds = waited_seconds
 
 
 # Groq error codes that mean "this generation was unusable", not "this request is wrong".
@@ -220,7 +226,7 @@ class GroqClient:
             elif response.status_code in (401, 403):
                 raise NonRetryableError(message)  # bad API key: every call would fail
             elif any(code in response.text for code in FAILED_GENERATION_CODES):
-                raise ToolCallFailed(message, _failed_generation(response))
+                raise ToolCallFailed(message, _failed_generation(response), waited)
             else:
                 raise LLMError(message)  # e.g. 400 json_validate_failed
 

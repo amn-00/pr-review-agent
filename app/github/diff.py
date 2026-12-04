@@ -18,6 +18,9 @@ class Hunk:
     start: int
     end: int
     added: set[int] = field(default_factory=set)
+    # Lines the PR removed, by the new-file line they stood before. Only the agent's excerpt
+    # shows them; GitHub doesn't accept comments on them.
+    removed: dict[int, list[str]] = field(default_factory=dict)
 
     def contains(self, line: int) -> bool:
         return self.start <= line <= self.end
@@ -43,7 +46,9 @@ def parse_patch(patch: str) -> list[Hunk]:
         if line.startswith("+"):
             current.added.add(line_no)
             line_no += 1
-        elif line.startswith("-") or line.startswith("\\"):  # removed, or "\ No newline..."
+        elif line.startswith("-"):  # removed: no new-file line of its own
+            current.removed.setdefault(line_no, []).append(line[1:])
+        elif line.startswith("\\"):  # "\ No newline at end of file"
             continue
         else:  # unchanged context line
             line_no += 1

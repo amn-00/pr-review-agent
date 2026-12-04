@@ -12,6 +12,19 @@ def test_added_and_context_lines_get_new_file_numbers():
     assert hunk.added == {11, 12}
 
 
+def test_removed_lines_are_kept_by_the_new_line_they_stood_before():
+    patch = (
+        "@@ -10,4 +10,4 @@ def f():\n     a = 1\n-    b = 2\n-    c = 2\n+    b = 3\n     return a"
+        "\n-    dead = 0\n     end"
+    )
+
+    [hunk] = parse_patch(patch)
+
+    # "b = 3" (line 11) replaced two lines; "dead = 0" stood before "end" (line 13).
+    assert hunk.removed == {11: ["    b = 2", "    c = 2"], 13: ["    dead = 0"]}
+    assert hunk.added == {11}
+
+
 def test_multiple_hunks():
     patch = "@@ -1,2 +1,3 @@\n a\n+b\n c\n@@ -20,2 +21,2 @@\n x\n-y\n+z"
 

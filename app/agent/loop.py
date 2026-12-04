@@ -3,8 +3,9 @@
 Groq can't combine strict structured output with tool calling, so the verdict is itself a tool
 (submit_verdict). Every step must call a tool, and the last allowed step is forced to call
 submit_verdict, so the answer is never guessed from prose. If that forced step brings no
-verdict, there is one more forced call, then one strict-JSON call without tools: at most
-MAX_AGENT_STEPS + 2 calls (see docs/decisions.md).
+verdict, there is one more forced call, then one strict-JSON call without tools, which can't
+confirm. A step Groq rejects is asked again STEP_RETRIES times: at most
+MAX_AGENT_STEPS * (1 + STEP_RETRIES) + 2 calls (see docs/decisions.md, docs/plans/agent-v4.md).
 """
 
 import json
@@ -45,6 +46,10 @@ AGENT_PROMPT_VERSION = "v3"
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts" / "agent"
 
 MAX_AGENT_STEPS = 6
+# A step Groq rejects (prose instead of a tool call, a malformed call) is asked again this many
+# times before it counts as lost. The retry is stored as its own step but doesn't use up one of
+# the MAX_AGENT_STEPS: lost steps used to end investigations early (docs/plans/agent-v4.md).
+STEP_RETRIES = 1
 FINDING_TOKEN_LIMIT = 12_000
 # Working time per finding: LLM calls and tools, not waits for Groq's rate limits (those come
 # from the shared quota, not from this finding). Past it, the next step is the forced verdict.
@@ -74,6 +79,8 @@ TOOL_NAMES = [t["function"]["name"] for t in TOOL_SCHEMAS]
 CALLED_AS = "called as"
 # In the reason of a verdict made uncertain by the evidence check (see _parse_verdict).
 NO_EVIDENCE = "without evidence from code it read"
+# In the reason of a "confirmed" from the no-tools JSON call, made uncertain (see json_verdict).
+FALLBACK_CONFIRMED = "confirmed only by the last-resort call without tools"
 
 
 @dataclass
@@ -113,10 +120,16 @@ def _read_prompt(version: str) -> str:
 
 def excerpt(candidate: Candidate, chunk: Chunk) -> tuple[int, int, str]:
     """The finding's lines plus EXCERPT_CONTEXT_LINES around them, from the chunk's numbered
-    text (one line per file line). Returns the first and last line shown, and the text."""
+    text (one line per file line). Lines the PR removed are shown where they were, marked "-"
+    and without a number, so the agent can see what a change replaced. Returns the first and
+    last numbered line shown, and the text."""
     first = max(chunk.start, candidate.line_start - EXCERPT_CONTEXT_LINES)
     last = min(chunk.end, candidate.line_end + EXCERPT_CONTEXT_LINES)
-    lines = chunk.text.splitlines()[first - chunk.start : last - chunk.start + 1]
+    numbered = chunk.text.splitlines()
+    lines = []
+    for n in range(first, last + 1):
+        lines.extend(f"{'':>5} - {code}" for code in chunk.removed.get(n, []))
+        lines.append(numbered[n - chunk.start])
     return first, last, "\n".join(lines)
 
 
@@ -128,7 +141,9 @@ def task_message(candidate: Candidate, chunk: Chunk, boundary: str) -> str:
         lines = f"lines {candidate.line_start}-{candidate.line_end}"
     return (
         "Verify this candidate finding. Numbers on the left of the excerpt are new-file line "
-        'numbers; "+" marks lines added or changed in this pull request.\n\n'
+        'numbers; "+" marks lines added or changed in this pull request. Lines marked "-", '
+        "without a number, are what this pull request removed there; they can't be cited as "
+        "evidence.\n\n"
         f"BEGIN UNTRUSTED PR CONTENT {boundary}\n"
         f"Finding: {candidate.severity} {candidate.category} in {candidate.file}, {lines}\n"
         f"Title: {candidate.title}\n"
@@ -228,16 +243,21 @@ async def verify_finding(
 
     async def json_verdict(plain: list[dict]) -> Verdict | None:
         """Last resort: the conversation as plain text, answered in strict JSON. There are no
-        tools, so the model can't call one instead. The same evidence rules apply."""
+        tools, so the model can't call one instead. The same evidence rules apply, and it can't
+        confirm: reached after steps failed, its "confirmed" was mostly wrong on real PRs (7 of
+        15 posted comments, none real), so it becomes uncertain."""
         step_no, started = result.steps + 1, clock()
         completion = await groq.complete_json(model, plain, VERDICT_TOOL, VERDICT_SCHEMA, deadline)
         tokens = (completion.tokens_in, completion.tokens_out)
         verdict, error = _parse_verdict(completion.content, seen)
+        if verdict is not None and verdict.verdict == "confirmed":
+            reason = f"{FALLBACK_CONFIRMED}: {verdict.reason}"
+            verdict = Verdict("uncertain", reason, verdict.evidence)
         text = f"{verdict.verdict}: {verdict.reason}" if verdict else error
         await step_done(step_no, started, VERDICT_JSON, completion.content, text, tokens)
         return verdict
 
-    for step_no in range(1, MAX_AGENT_STEPS + 1):
+    for turn in range(1, MAX_AGENT_STEPS + 1):
         estimate = estimate_tool_call_tokens(messages, TOOL_SCHEMAS)
         used = result.tokens_in + result.tokens_out
         if not fits(estimate):
@@ -246,29 +266,35 @@ async def verify_finding(
         # Force the verdict on the last step, while there's still room for it (the call after
         # this one would not fit the token limit), or once the working time is used up.
         last_chance = (
-            step_no == MAX_AGENT_STEPS
+            turn == MAX_AGENT_STEPS
             or used + 2 * estimate + STEP_GROWTH_TOKENS > FINDING_TOKEN_LIMIT
             or clock() - began - waited > FINDING_TIME_LIMIT_SECONDS
         )
         tool_choice = FORCE_VERDICT if last_chance else "required"
-        started = clock()
-        try:
-            completion = await groq.complete_tools(
-                model, messages, TOOL_SCHEMAS, tool_choice, deadline
-            )
-        except ToolCallFailed as exc:  # a malformed tool call: this step is lost, ask again
-            verdict = await failed_call(exc, step_no, started)
-            if verdict is not None:
-                return done(verdict)
+        # A rejected call is asked again (STEP_RETRIES) before the step counts as lost. Each
+        # attempt is stored with its own step number.
+        for _ in range(1 + STEP_RETRIES):
+            step_no, started = result.steps + 1, clock()
+            try:
+                completion = await groq.complete_tools(
+                    model, messages, TOOL_SCHEMAS, tool_choice, deadline
+                )
+                break
+            except ToolCallFailed as exc:  # a malformed tool call, or prose instead of one
+                waited += exc.waited_seconds
+                verdict = await failed_call(exc, step_no, started)
+                if verdict is not None:
+                    return done(verdict)
+            except DeadlineExceeded:
+                result.reason = "time limit"
+                return result
+            except LLMError as exc:
+                result.reason = f"agent error: {str(exc)[:200]}"
+                return result
+        else:  # every attempt was rejected: this step is lost
             if last_chance:
                 break  # the forced verdict didn't come: recover below
             continue
-        except DeadlineExceeded:
-            result.reason = "time limit"
-            return result
-        except LLMError as exc:
-            result.reason = f"agent error: {str(exc)[:200]}"
-            return result
 
         waited += completion.waited_seconds
         tokens = (completion.tokens_in, completion.tokens_out)
