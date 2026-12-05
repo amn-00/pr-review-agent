@@ -28,7 +28,7 @@ from app.github.webhooks import PullRequestPayload
 from app.llm.groq import GroqClient
 from app.log import bind_log_context, set_log_context, setup_logging
 from app.pipeline.aggregate import aggregate
-from app.pipeline.chunking import Chunk, build_chunks, skip_reason
+from app.pipeline.chunking import Chunk, build_chunks, is_test_path, skip_reason
 from app.pipeline.lanes import SUGGESTION_CATEGORIES, lane_models
 from app.pipeline.orchestrator import nothing_reviewed_for_daily_budget, run_lanes
 from app.pipeline.review import inline_comment, summary
@@ -242,6 +242,11 @@ async def _review(
     # aren't marked posted: inline comments are for behaviour findings only.
     suggestions = [c for _, c, _ in to_post if c.category in SUGGESTION_CATEGORIES]
     to_post = [item for item in to_post if item[1].category not in SUGGESTION_CATEGORIES]
+    # Findings in test files also go in a collapsed section: tests break things on purpose,
+    # and all 4 of v3's real-world inline comments on test files were wrong
+    # (docs/plans/agent-v4.md).
+    in_tests = [c for _, c, _ in to_post if is_test_path(c.file)]
+    to_post = [item for item in to_post if not is_test_path(item[1].file)]
 
     # A new commit may have arrived while the lanes and the agent ran; don't post a stale
     # review. The findings and verdicts are already saved.
@@ -250,7 +255,16 @@ async def _review(
 
     posted = [c for _, c, _ in to_post]
     body = summary(
-        marker, sha, models, posted, list(hunks_by_file), skipped_files, lanes, agent, suggestions
+        marker,
+        sha,
+        models,
+        posted,
+        list(hunks_by_file),
+        skipped_files,
+        lanes,
+        agent,
+        suggestions,
+        in_tests,
     )
     comments = [inline_comment(c, evidence) for _, c, evidence in to_post]
     review = await github.create_review(installation_id, repo, number, sha, body, comments)

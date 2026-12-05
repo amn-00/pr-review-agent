@@ -119,3 +119,23 @@ README.md, docs/decisions.md
    v4 judge the same candidates and the lanes' quota isn't spent again.
 2. **Claude labels Stage C,** with a note per comment, and the owner spot-checks 3 or 4. The v4
    report states who labelled.
+
+## Stage A, try 1 (2026-12-05): prompt rules alone weren't enough
+
+Changes 1–3 plus prompt v4, re-run on v3's 15 posted findings (`realworld/reverify/v4-try1.json`):
+**8 of 15 no longer confirmed** (4 dropped, 4 uncertain), **7 still confirmed**: 5 labelled
+wrong, 2 nits. The 7 show the model ignoring the new written rules: 2 were confirmed in the first
+step anyway, 2 rested on library behaviour with no evidence from the repo, 1 was test code. So
+the rules that held were the ones enforced in code. Three more are now enforced in code:
+
+5. **A behaviour finding can't be confirmed before a repository tool has run.** The verdict is
+   sent back with "check the code first"; on the last allowed step it becomes uncertain.
+6. **`basis` is a required verdict field:** `repository_code`, `python_basics` or `library_api`.
+   A confirmed behaviour finding resting on `library_api` becomes uncertain: the agent can't
+   read the library's code. Basic Python rules are named in the prompt, so the synthetic bugs
+   that depend on them are unaffected.
+7. **Behaviour findings in test files go in a collapsed summary section, not inline.** All 4 of
+   v3's inline comments on test files were wrong; tests break things on purpose. A real bug in a
+   test file is easier to miss: that's the trade-off.
+
+These were chosen from the dev set (the 30 PRs), so the reserved 24 still decide.

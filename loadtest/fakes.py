@@ -443,13 +443,23 @@ def lane_reply(body: dict) -> dict:
 
 
 def agent_reply(body: dict) -> dict:
-    """Confirm on the first step, citing and quoting the finding's own line: it's in the
-    excerpt the agent was shown, so the evidence check accepts it."""
+    """Read the finding's line, then confirm on the next step, citing and quoting that line:
+    it's in the excerpt the agent was shown, so the evidence check accepts it. (A confirmed
+    verdict before any tool call is refused.)"""
     task = body["messages"][1]["content"]
     path, line = re.search(r"^Finding: \S+ \S+ in (\S+), lines? (\d+)", task, re.MULTILINE).groups()
+    if not any(m["role"] == "tool" for m in body["messages"]):
+        read = {"path": path, "line_start": int(line), "line_end": int(line)}
+        call = {
+            "id": "call_0",
+            "type": "function",
+            "function": {"name": "read_file", "arguments": json.dumps(read)},
+        }
+        return {"role": "assistant", "content": None, "tool_calls": [call]}
     quote = re.search(rf"^\s*{line} [+ ] (.*)$", task, re.MULTILINE).group(1)
     arguments = {
         "verdict": "confirmed",
+        "basis": "repository_code",
         "reason": "the list can be empty",
         "evidence": [{"path": path, "line": int(line), "quote": quote, "why": "the division"}],
     }

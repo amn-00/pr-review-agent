@@ -32,6 +32,7 @@ from app.agent.tools import AgentTools
 from app.agent.verify import _chunk_for
 from app.config import get_settings
 from app.llm.groq import GroqClient
+from app.pipeline.chunking import is_test_path
 from app.pipeline.lanes import Candidate
 from app.worker import load_chunks
 from realworld.collect import RESULTS_DIR
@@ -44,8 +45,20 @@ GROUPS = ("posted", "uncertain", "dropped")
 # Generous: the agent's own limits (6 steps, 12K tokens, 120 s of work) still apply, and this
 # leaves room to wait out Groq's per-minute limit.
 FINDING_DEADLINE_SECONDS = 600
-# Verdict reasons that mean the run, not the agent, failed: not recorded, and the run stops.
-RUN_FAILURES = ("time limit", "agent error")
+
+
+def run_failed(reason: str) -> bool:
+    """The run failed, not the agent: out of time (e.g. the daily quota) or Groq unreachable.
+    Not recorded, and the run stops. A Groq 400 is the model's own bad output, which prod also
+    ends as "uncertain", so it's recorded like any verdict."""
+    if reason.startswith("time limit"):
+        return True
+    return reason.startswith("agent error") and "Groq 400" not in reason
+
+
+def posts_inline(finding: dict) -> bool:
+    """What prod would post as an inline comment: confirmed, and not in a test file."""
+    return finding["v4"]["verdict"] == "confirmed" and not is_test_path(finding["file"])
 
 
 def group(finding: dict) -> str | None:
@@ -138,7 +151,8 @@ def summary(done: dict) -> str:
         }
         lines.append(
             f"v3 {name} ({len(rows)}): v4 confirmed {counts['confirmed']}, dropped "
-            f"{counts['dropped']}, uncertain {counts['uncertain']}"
+            f"{counts['dropped']}, uncertain {counts['uncertain']}; would post inline "
+            f"{sum(posts_inline(f) for f in rows)}"
         )
     return "\n".join(lines)
 
@@ -195,7 +209,7 @@ async def run(budget: int) -> None:
                     on_step,
                 )
                 spent += verdict.tokens_in + verdict.tokens_out
-                if verdict.reason.startswith(RUN_FAILURES):
+                if run_failed(verdict.reason):
                     print(f"Stopping at finding {finding['id']}: {verdict.reason}. Not recorded.")
                     break
                 done["findings"][str(finding["id"])] = {

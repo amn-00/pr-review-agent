@@ -54,7 +54,14 @@ def priority(path: str) -> int:
     name = parts[-1]
     if PurePosixPath(name).suffix in DOC_SUFFIXES or "docs" in parts:
         return 2
-    is_test = (
+    return 1 if is_test_path(path) else 0
+
+
+def is_test_path(path: str) -> bool:
+    """A test file, by its folder or its name."""
+    parts = PurePosixPath(path.lower()).parts
+    name = parts[-1]
+    return (
         "tests" in parts
         or "test" in parts
         or name.startswith("test_")
@@ -62,7 +69,6 @@ def priority(path: str) -> int:
         or ".test." in name
         or ".spec." in name
     )
-    return 1 if is_test else 0
 
 
 def build_chunks(path: str, hunks: list[Hunk], content: str) -> list[Chunk]:

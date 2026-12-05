@@ -19,6 +19,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from app.agent.tools import (
+    LIBRARY_API,
     MAX_RESULT_CHARS,
     TOOL_SCHEMAS,
     VERDICT_TOOL,
@@ -83,6 +84,18 @@ CALLED_AS = "called as"
 NO_EVIDENCE = "without evidence from code it read"
 # In the reason of a "confirmed" from the no-tools JSON call, made uncertain (see json_verdict).
 FALLBACK_CONFIRMED = "confirmed only by the last-resort call without tools"
+# Behaviour findings: only these can become inline comments, so only these are held to the two
+# rules below (docs/plans/agent-v4.md). Style findings are judged from their own lines.
+BEHAVIOUR_CATEGORIES = ("bug", "performance", "security")
+# Sent back when a behaviour finding is confirmed before any tool call: 3 of v3's 15 posted
+# real-world comments were confirmed that way, none of them real.
+LOOK_FIRST = (
+    "Not accepted: a bug, performance or security finding can't be confirmed before you check "
+    "the code. Call search_repo, read_file or find_callers first, then submit_verdict."
+)
+# In the reason of a "confirmed" made uncertain by those rules.
+NOT_CHECKED = "confirmed without checking the code"
+LIBRARY_CLAIM = "confirmed from how a library behaves, which the agent can't read"
 
 
 @dataclass
@@ -104,6 +117,7 @@ class Verdict:
     verdict: str  # confirmed | dropped | uncertain
     reason: str
     evidence: list[dict] = field(default_factory=list)
+    basis: str | None = None  # repository_code | python_basics | library_api
     steps: int = 0
     tokens_in: int = 0
     tokens_out: int = 0
@@ -186,6 +200,8 @@ async def verify_finding(
     code = chunk.body.splitlines()  # "<marker> <code>" per line, from chunk.start
     seen = {(chunk.path, n): code[n - chunk.start][2:] for n in range(first, last + 1)}
     already_called: set[str] = set()
+    investigated = False  # a repository tool has run for this finding
+    behaviour = candidate.category in BEHAVIOUR_CATEGORIES
     result = Verdict("uncertain", f"no verdict within {MAX_AGENT_STEPS} steps")
 
     async def step_done(step_no, started, tool=None, arguments=None, text="", tokens=(0, 0)):
@@ -197,7 +213,17 @@ async def verify_finding(
         latency_ms = round((clock() - started) * 1000)
         await on_step(AgentStep(step_no, tool, args, len(text), summary, *tokens, latency_ms))
 
+    def unchecked(verdict: Verdict) -> bool:
+        """A behaviour finding confirmed before any repository tool ran."""
+        return behaviour and verdict.verdict == "confirmed" and not investigated
+
     def done(verdict: Verdict) -> Verdict:
+        """The final verdict. Whatever path it came by, a behaviour finding can't be confirmed
+        without checking the code, or from a library's behaviour the agent can't read."""
+        if unchecked(verdict):
+            verdict = Verdict("uncertain", f"{NOT_CHECKED}: {verdict.reason}", verdict.evidence)
+        elif behaviour and verdict.verdict == "confirmed" and verdict.basis == LIBRARY_API:
+            verdict = Verdict("uncertain", f"{LIBRARY_CLAIM}: {verdict.reason}", verdict.evidence)
         verdict.steps = result.steps
         verdict.tokens_in, verdict.tokens_out = result.tokens_in, result.tokens_out
         return verdict
@@ -318,17 +344,21 @@ async def verify_finding(
 
         if name == VERDICT_TOOL:
             verdict, error = _parse_verdict(arguments, seen)
-            if verdict is not None:
+            if verdict is not None and unchecked(verdict) and not last_chance:
+                tool_result = ToolResult(LOOK_FIRST)  # sent back; the step counts
+            elif verdict is not None:
                 text = f"{verdict.verdict}: {verdict.reason}"
                 await step_done(step_no, started, name, arguments, text, tokens)
                 return done(verdict)
-            tool_result = ToolResult(error)
+            else:
+                tool_result = ToolResult(error)
         elif tool_call_key(name, arguments) in already_called:
             tool_result = ToolResult("Already called with these arguments; the result is above.")
         else:
             already_called.add(tool_call_key(name, arguments))
             tool_result = await tools.run(name, arguments)
             seen |= tool_result.seen
+            investigated = True
 
         messages.append(
             {"role": "tool", "tool_call_id": call["id"], "content": wrap_result(tool_result.text)}
@@ -395,8 +425,8 @@ def _parse_verdict(arguments: str, seen: dict[tuple[str, int], str]) -> tuple[Ve
     if args.verdict != "uncertain" and (problems or not evidence):
         problem = f" ({problems[0]})" if problems else ""
         reason = f"{args.verdict} {NO_EVIDENCE}{problem}: {args.reason}"
-        return Verdict("uncertain", reason), ""
-    return Verdict(args.verdict, args.reason, evidence), ""
+        return Verdict("uncertain", reason, basis=args.basis), ""
+    return Verdict(args.verdict, args.reason, evidence, basis=args.basis), ""
 
 
 def _quoted(quote: str, line: str) -> bool:

@@ -128,8 +128,9 @@ class FakeGroq:
     """Stands in for GroqClient: returns canned findings per lane and records every call,
     so tests can check exactly what the model would have been sent.
 
-    As the verification agent, it gives its verdict on the first step, citing the finding's
-    own line (which is in the excerpt, so it counts as evidence). The verdict comes from
+    As the verification agent, it reads the finding's line, then gives its verdict on the
+    second step, citing that line (which is in the excerpt, so it counts as evidence). The
+    verdict comes from
     `verdicts_by_title`; "confirmed" by default."""
 
     def __init__(self):
@@ -151,9 +152,20 @@ class FakeGroq:
         # The finding's line as the excerpt shows it: "    3 +     return total / len(values)".
         quote = re.search(rf"^\s*{line} [+ ] (.*)$", task, re.MULTILINE).group(1)
         self.agent_calls.append({"model": model, "title": title, "messages": messages})
+        if not any(m["role"] == "tool" for m in messages):
+            # Look at the code first: a confirmed verdict before any tool call is refused.
+            read = {"path": path, "line_start": int(line), "line_end": int(line)}
+            call = {
+                "id": "call_0",
+                "type": "function",
+                "function": {"name": "read_file", "arguments": json.dumps(read)},
+            }
+            message = {"role": "assistant", "content": None, "tool_calls": [call]}
+            return ToolCompletion(message=message, tokens_in=200, tokens_out=30)
         evidence = {"path": path, "line": int(line), "quote": quote, "why": "the finding's line"}
         arguments = {
             "verdict": self.verdicts_by_title.get(title, "confirmed"),
+            "basis": "repository_code",
             "reason": f"checked: {title}",
             "evidence": [evidence],
         }

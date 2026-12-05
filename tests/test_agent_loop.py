@@ -43,7 +43,9 @@ def reply(*calls: dict, content=None, tokens=TOKENS) -> ToolCompletion:
     return ToolCompletion(message=message, tokens_in=tokens[0], tokens_out=tokens[1])
 
 
-def verdict(verdict="confirmed", evidence=None, reason="r") -> ToolCompletion:
+def verdict(
+    verdict="confirmed", evidence=None, reason="r", basis="repository_code"
+) -> ToolCompletion:
     if evidence is None:
         evidence = [
             {
@@ -53,12 +55,15 @@ def verdict(verdict="confirmed", evidence=None, reason="r") -> ToolCompletion:
                 "why": "divides by len(values)",
             }
         ]
-    args = {"verdict": verdict, "reason": reason, "evidence": evidence}
+    args = {"verdict": verdict, "basis": basis, "reason": reason, "evidence": evidence}
     return reply(tool_call("submit_verdict", args))
 
 
-def json_verdict(verdict="uncertain", evidence=(), reason="cannot tell") -> Completion:
-    content = json.dumps({"verdict": verdict, "reason": reason, "evidence": list(evidence)})
+def json_verdict(
+    verdict="uncertain", evidence=(), reason="cannot tell", basis="repository_code"
+) -> Completion:
+    args = {"verdict": verdict, "basis": basis, "reason": reason, "evidence": list(evidence)}
+    content = json.dumps(args)
     return Completion(content=content, tokens_in=TOKENS[0], tokens_out=TOKENS[1])
 
 
@@ -286,11 +291,11 @@ async def test_quotes_are_checked_against_what_a_tool_showed():
 
 
 async def test_a_malformed_tool_call_costs_a_step_and_the_loop_goes_on():
-    groq = ScriptedGroq(ToolCallFailed("Groq 400: tool_use_failed"), verdict())
+    groq = ScriptedGroq(ToolCallFailed("Groq 400: tool_use_failed"), verdict("dropped"))
 
     result, steps = await verify(groq)
 
-    assert result.verdict == "confirmed"
+    assert result.verdict == "dropped"
     assert [(s.step_no, s.tool) for s in steps] == [(1, None), (2, "submit_verdict")]
     assert "tool_use_failed" in steps[0].result_summary
 
@@ -334,12 +339,12 @@ async def test_no_call_is_made_when_even_the_first_one_wont_fit(monkeypatch):
 async def test_the_verdict_is_forced_while_it_still_fits_the_token_limit(monkeypatch):
     # Room for this call, but not for another one after it.
     monkeypatch.setattr(loop, "FINDING_TOKEN_LIMIT", first_estimate() + 1)
-    groq = ScriptedGroq(verdict())
+    groq = ScriptedGroq(verdict("dropped"))
 
     result, _ = await verify(groq)
 
     assert groq.calls[0]["tool_choice"] == FORCE_VERDICT
-    assert result.verdict == "confirmed"
+    assert result.verdict == "dropped"
 
 
 async def test_spending_the_token_limit_stops_the_loop(monkeypatch):
@@ -790,23 +795,23 @@ def rejected(name: str, arguments) -> ToolCallFailed:
 
 
 def verdict_args(verdict="confirmed", evidence=SEEN, reason="divides by zero") -> dict:
-    return {"verdict": verdict, "reason": reason, "evidence": evidence}
+    return {"verdict": verdict, "basis": "repository_code", "reason": reason, "evidence": evidence}
 
 
 async def test_a_verdict_sent_under_a_wrong_tool_name_is_used():
-    groq = ScriptedGroq(rejected("json", verdict_args()))
+    groq = ScriptedGroq(rejected("json", verdict_args("dropped")))
 
     result, steps = await verify(groq)
 
     assert (result.verdict, result.reason, result.evidence) == (
-        "confirmed",
+        "dropped",
         "divides by zero",
         SEEN,
     )
     assert len(groq.calls) == 1
     assert [(s.step_no, s.tool) for s in steps] == [(1, "submit_verdict")]
-    assert steps[0].result_summary.startswith("called as 'json': confirmed")
-    assert steps[0].args_json["verdict"] == "confirmed"
+    assert steps[0].result_summary.startswith("called as 'json': dropped")
+    assert steps[0].args_json["verdict"] == "dropped"
 
 
 async def test_a_misnamed_verdict_still_needs_evidence_the_agent_saw():
@@ -837,11 +842,13 @@ async def test_a_misnamed_verdict_on_the_forced_retry_is_used():
 
 
 async def test_a_call_to_an_unknown_tool_lists_the_real_ones():
-    groq = ScriptedGroq(rejected("commentary", {"text": "Let me check the callers."}), verdict())
+    groq = ScriptedGroq(
+        rejected("commentary", {"text": "Let me check the callers."}), verdict("dropped")
+    )
 
     result, steps = await verify(groq)
 
-    assert result.verdict == "confirmed"
+    assert result.verdict == "dropped"
     assert [(s.step_no, s.tool) for s in steps] == [(1, None), (2, "submit_verdict")]
     hint = groq.calls[1]["messages"][-1]
     assert hint["role"] == "user"
@@ -863,7 +870,7 @@ async def test_a_call_to_an_unknown_tool_lists_the_real_ones():
 )
 async def test_other_rejected_calls_are_lost_steps_as_before(generation):
     failed = ToolCallFailed("Groq 400: tool_use_failed", generation)
-    groq = ScriptedGroq(failed, verdict())
+    groq = ScriptedGroq(failed, verdict("dropped"))
 
     result, steps = await verify(groq)
 
@@ -880,3 +887,73 @@ def test_misnamed_call_reads_arguments_as_an_object_or_a_string():
     assert misnamed_call(as_string) == ("json", '{"verdict": "dropped"}')
     assert misnamed_call(json.dumps(["json"])) is None
     assert misnamed_call(json.dumps({"name": "json", "arguments": 3})) is None
+
+
+# --- v4: check before confirming; library claims; (test files: see test_review_format) ---
+
+
+def candidate_of(category: str) -> Candidate:
+    c = candidate()
+    c.category = category
+    return c
+
+
+async def test_a_bug_confirmed_before_any_tool_call_is_sent_back():
+    groq = ScriptedGroq(
+        verdict(),
+        reply(tool_call("read_file", {"path": BUGGY_FILE, "line_start": 1, "line_end": 3})),
+        verdict(),
+    )
+
+    result, steps = await verify(groq)
+
+    assert result.verdict == "confirmed"
+    assert [(s.step_no, s.tool) for s in steps] == [
+        (1, "submit_verdict"),
+        (2, "read_file"),
+        (3, "submit_verdict"),
+    ]
+    assert steps[0].result_summary == loop.LOOK_FIRST[: loop.RESULT_SUMMARY_CHARS]
+    assert loop.LOOK_FIRST in tool_messages(groq)[0]
+
+
+async def test_a_bug_confirmed_unchecked_on_the_last_step_is_uncertain(monkeypatch):
+    monkeypatch.setattr(loop, "FINDING_TIME_LIMIT_SECONDS", -1)  # every step is the last chance
+    groq = ScriptedGroq(verdict(reason="it divides"))
+
+    result, _ = await verify(groq)
+
+    assert (result.verdict, result.reason) == ("uncertain", f"{loop.NOT_CHECKED}: it divides")
+
+
+async def test_style_findings_and_drops_need_no_tool_call_first():
+    for category, said in (("readability", "confirmed"), ("bug", "dropped")):
+        result, _ = await verify(ScriptedGroq(verdict(said)), cand=candidate_of(category))
+        assert result.verdict == said
+
+
+async def test_a_bug_confirmed_from_a_library_api_is_uncertain():
+    look = reply(tool_call("search_repo", {"query": "len("}))
+    groq = ScriptedGroq(look, verdict(basis="library_api", reason="anyio needs async with"))
+
+    result, _ = await verify(groq)
+
+    assert result.verdict == "uncertain"
+    assert result.reason == f"{loop.LIBRARY_CLAIM}: anyio needs async with"
+
+
+async def test_python_basics_and_repository_code_can_be_confirmed():
+    for basis in ("python_basics", "repository_code"):
+        look = reply(tool_call("search_repo", {"query": "len("}))
+        result, _ = await verify(ScriptedGroq(look, verdict(basis=basis)))
+        assert (basis, result.verdict) == (basis, "confirmed")
+
+
+async def test_a_verdict_without_a_basis_goes_back_to_the_model():
+    args = {"verdict": "dropped", "reason": "r", "evidence": []}
+    groq = ScriptedGroq(reply(tool_call("submit_verdict", args)), verdict("dropped"))
+
+    result, steps = await verify(groq)
+
+    assert result.verdict == "dropped"
+    assert "basis" in steps[0].result_summary

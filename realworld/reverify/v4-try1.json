@@ -1,0 +1,506 @@
+{
+ "prompt_version": "v4",
+ "findings": {
+  "10": {
+   "k": 2,
+   "file": "pydantic_settings/sources/providers/env.py",
+   "line_start": 370,
+   "title": "Swallows JSON decoding errors silently",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "The PR adds json.JSONDecodeError to the caught exceptions and then passes, which suppresses decoding errors and causes the function to return the original string instead of raising, introducing a bug.",
+    "evidence": [
+     {
+      "path": "pydantic_settings/sources/providers/env.py",
+      "line": 370,
+      "quote": "except (ValidationError, json.JSONDecodeError):",
+      "why": "Added exception handler now catches JSONDecodeError"
+     },
+     {
+      "path": "pydantic_settings/sources/providers/env.py",
+      "line": 371,
+      "quote": "# Allow validation error to be raised at time of instantiation",
+      "why": "Comment indicates intention, but pass follows"
+     },
+     {
+      "path": "pydantic_settings/sources/providers/env.py",
+      "line": 372,
+      "quote": "pass",
+      "why": "Swallows the JSON decode error, leading to returning original string"
+     }
+    ],
+    "steps": [
+     "submit_verdict"
+    ],
+    "tokens": 3150
+   }
+  },
+  "11": {
+   "k": 2,
+   "file": "tests/test_settings.py",
+   "line_start": 3970,
+   "title": "Invalid usage of strict parameter in BaseSettings subclass",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "BaseSettings does not define a strict parameter for class inheritance, so using strict=True causes a TypeError at class creation, confirming the bug introduced by the PR.",
+    "evidence": [
+     {
+      "path": "tests/test_settings.py",
+      "line": 3970,
+      "quote": "class StrictSettings(BaseSettings, strict=True):",
+      "why": "Class inherits BaseSettings with strict=True argument"
+     },
+     {
+      "path": "pydantic_settings/main.py",
+      "line": 132,
+      "quote": "class BaseSettings(BaseModel):",
+      "why": "BaseSettings definition does not accept a strict argument"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "read_file",
+     "submit_verdict"
+    ],
+    "tokens": 9679
+   }
+  },
+  "14": {
+   "k": 3,
+   "file": "starlette/middleware/gzip.py",
+   "line_start": 181,
+   "title": "Missing update of started flag may cause duplicate initial messages",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "The code sets self.started only in other branches; the new pathsend handling sends the initial_message when not started but never updates the flag, allowing duplicate sends on later pathsend messages.",
+    "evidence": [
+     {
+      "path": "starlette/middleware/gzip.py",
+      "line": 126,
+      "quote": "self.started = True",
+      "why": "sets flag for normal responses but not in pathsend branch"
+     },
+     {
+      "path": "starlette/middleware/gzip.py",
+      "line": 181,
+      "quote": "if not self.started:",
+      "why": "checks flag before sending initial_message in pathsend"
+     },
+     {
+      "path": "starlette/middleware/gzip.py",
+      "line": 182,
+      "quote": "await self.send(self.initial_message)",
+      "why": "sends initial_message without setting started, so subsequent pathsend could resend"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "read_file",
+     null,
+     "submit_verdict"
+    ],
+    "tokens": 9713
+   }
+  },
+  "27": {
+   "k": 5,
+   "file": "starlette/routing.py",
+   "line_start": 401,
+   "title": "Potential UnboundLocalError for non-HTTP/WebSocket scopes",
+   "v3": "posted",
+   "v4": {
+    "verdict": "uncertain",
+    "reason": "confirmed without evidence from code it read (the quote for starlette/routing.py:400 isn't on that line): The added line does not add any guard for non‑http/websocket scopes, so if such a scope reaches this function, the variable `path_params` is never assigned before it is later used when constructing `child_scope`. This can raise an UnboundLocalError at runtime, and the change does not prevent it, confirming the bug.",
+    "evidence": [],
+    "steps": [
+     "search_repo",
+     null,
+     null,
+     null,
+     "verdict_json"
+    ],
+    "tokens": 6380
+   }
+  },
+  "37": {
+   "k": 7,
+   "file": ".github/workflows/main.yml",
+   "line_start": 17,
+   "title": "Unsupported Python version may cause workflow failures",
+   "v3": "posted",
+   "v4": {
+    "verdict": "uncertain",
+    "reason": "Whether GitHub Actions runners support Python 3.14 cannot be determined from the repository code, so the impact is uncertain.",
+    "evidence": [
+     {
+      "path": ".github/workflows/main.yml",
+      "line": 17,
+      "quote": "python-version: [\"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\"]",
+      "why": "Pull request adds Python 3.14 to the test matrix"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 6620
+   }
+  },
+  "49": {
+   "k": 8,
+   "file": "pydantic_settings/main.py",
+   "line_start": 176,
+   "title": "New constructor argument `_env_prefix_target` not validated or stored",
+   "v3": "posted",
+   "v4": {
+    "verdict": "dropped",
+    "reason": "The new constructor argument is forwarded and later used in the class, so it is validated or stored elsewhere; the finding is incorrect.",
+    "evidence": [
+     {
+      "path": "pydantic_settings/main.py",
+      "line": 208,
+      "quote": "_env_prefix_target=_env_prefix_target,",
+      "why": "argument forwarded to internal method that likely handles it"
+     },
+     {
+      "path": "pydantic_settings/main.py",
+      "line": 294,
+      "quote": "_env_prefix_target if _env_prefix_target is not None else self.model_config.get('env_prefix_target')",
+      "why": "class uses the argument later, providing default handling"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 6672
+   }
+  },
+  "73": {
+   "k": 11,
+   "file": "starlette/middleware/exceptions.py",
+   "line_start": 22,
+   "title": "Unvalidated exception handlers may allow execution of attacker-controlled code",
+   "v3": "posted",
+   "v4": {
+    "verdict": "dropped",
+    "reason": "The pull request only modifies type annotations, not the logic that accepts handlers, so it does not introduce a security risk.",
+    "evidence": [
+     {
+      "path": "starlette/middleware/exceptions.py",
+      "line": 22,
+      "quote": "handlers: Mapping[Any, ExceptionHandler] | None = None,",
+      "why": "Only the type hint changed; runtime behavior unchanged, no new validation added."
+     },
+     {
+      "path": "starlette/middleware/exceptions.py",
+      "line": 34,
+      "quote": "self.add_exception_handler(key, value)",
+      "why": "Handlers are still added directly without validation, same as before."
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 9279
+   }
+  },
+  "75": {
+   "k": 11,
+   "file": "tests/test_exceptions.py",
+   "line_start": 51,
+   "title": "Catch-all handlers raise NotImplementedError instead of returning a response",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "The newly added catch-all handlers are registered for Exception but raise NotImplementedError, so when an exception occurs the middleware will invoke them and raise a new error, causing a 500 response instead of proper handling. This is a real bug introduced by the PR.",
+    "evidence": [
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 51,
+      "quote": "async def async_catch_all_handler(request: Request, exc: Exception) -> JSONResponse:",
+      "why": "Defines async catch-all handler added in PR"
+     },
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 52,
+      "quote": "raise NotImplementedError",
+      "why": "Handler raises NotImplementedError instead of returning response"
+     },
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 55,
+      "quote": "def sync_catch_all_handler(request: Request, exc: Exception) -> JSONResponse:",
+      "why": "Defines sync catch-all handler added in PR"
+     },
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 56,
+      "quote": "raise NotImplementedError",
+      "why": "Handler raises NotImplementedError instead of returning response"
+     },
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 86,
+      "quote": "async_catch_all = ExceptionMiddleware(router, handlers={Exception: async_catch_all_handler})",
+      "why": "Registers async handler as catch-all for Exception"
+     },
+     {
+      "path": "tests/test_exceptions.py",
+      "line": 85,
+      "quote": "sync_catch_all = ExceptionMiddleware(router, handlers={Exception: sync_catch_all_handler})",
+      "why": "Registers sync handler as catch-all for Exception"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "read_file",
+     null,
+     "submit_verdict"
+    ],
+    "tokens": 9709
+   }
+  },
+  "85": {
+   "k": 14,
+   "file": "pydantic_settings/sources/providers/aws.py",
+   "line_start": 70,
+   "title": "Assumes 'SecretString' key always present in AWS Secrets Manager response",
+   "v3": "posted",
+   "v4": {
+    "verdict": "uncertain",
+    "reason": "dropped without evidence from code it read (the quote for pydantic_settings/sources/providers/aws.py:62 isn't on that line): The risk of a KeyError when 'SecretString' is missing was already present before the pull request; the change only modifies request construction, not the access pattern, so the bug is not introduced by this PR.",
+    "evidence": [],
+    "steps": [
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 6213
+   }
+  },
+  "95": {
+   "k": 17,
+   "file": "starlette/testclient.py",
+   "line_start": 292,
+   "title": "ASGI `client` field should be a tuple, not a list",
+   "v3": "posted",
+   "v4": {
+    "verdict": "uncertain",
+    "reason": "The code sets the ASGI client field as a list in both websocket and http scopes. Without external evidence that Starlette or downstream expects a tuple, we cannot confirm this is a bug; the repository already uses lists, suggesting intentional behavior. Verdict is uncertain.",
+    "evidence": [
+     {
+      "path": "starlette/testclient.py",
+      "line": 292,
+      "quote": "\"client\": [self.client, self.port],",
+      "why": "code sets client as list, matching earlier http scope also uses list"
+     },
+     {
+      "path": "starlette/testclient.py",
+      "line": 311,
+      "quote": "\"client\": [\"testclient\", 50000],",
+      "why": "http scope also uses list, indicating design choice"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 6196
+   }
+  },
+  "111": {
+   "k": 19,
+   "file": "starlette/middleware/base.py",
+   "line_start": 176,
+   "title": "Using synchronous context manager on async streams",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "anyio.create_memory_object_stream returns objects that are async context managers; using a regular with statement will raise a runtime error, and the change introduced this misuse.",
+    "evidence": [
+     {
+      "path": "starlette/middleware/base.py",
+      "line": 175,
+      "quote": "send_stream, recv_stream = anyio.create_memory_object_stream[Message]()",
+      "why": "creates async streams that require async with"
+     },
+     {
+      "path": "starlette/middleware/base.py",
+      "line": 176,
+      "quote": "with recv_stream, send_stream:",
+      "why": "uses synchronous context manager on async streams"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "submit_verdict"
+    ],
+    "tokens": 6536
+   }
+  },
+  "129": {
+   "k": 21,
+   "file": "tests/test_formparsers.py",
+   "line_start": 732,
+   "title": "Unary plus before string literal causes TypeError in second test",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "The added '+' operators before string literals cause a TypeError when the test constructs multipart_data, matching the finding's claim.",
+    "evidence": [
+     {
+      "path": "tests/test_formparsers.py",
+      "line": 732,
+      "quote": "+ (\"x\" * 1024 * 10 + \"x\")  # 1MB + 1 byte of data",
+      "why": "Unary plus applied to a string expression will raise TypeError"
+     },
+     {
+      "path": "tests/test_formparsers.py",
+      "line": 733,
+      "quote": "+ \"\\r\\n\"",
+      "why": "Unary plus applied to a string literal raises TypeError"
+     }
+    ],
+    "steps": [
+     "submit_verdict"
+    ],
+    "tokens": 3167
+   }
+  },
+  "152": {
+   "k": 23,
+   "file": "starlette/responses.py",
+   "line_start": 142,
+   "title": "delete_cookie may raise ValueError on unsupported Python versions",
+   "v3": "posted",
+   "v4": {
+    "verdict": "confirmed",
+    "reason": "delete_cookie now forwards the partitioned flag to set_cookie, which raises a ValueError on Python <3.14, so calling delete_cookie with partitioned=True will raise unexpectedly. This bug is introduced by the added lines.",
+    "evidence": [
+     {
+      "path": "starlette/responses.py",
+      "line": 142,
+      "quote": "partitioned: bool = False,",
+      "why": "adds partitioned parameter to delete_cookie"
+     },
+     {
+      "path": "starlette/responses.py",
+      "line": 153,
+      "quote": "partitioned=partitioned,",
+      "why": "passes partitioned flag to set_cookie"
+     },
+     {
+      "path": "starlette/responses.py",
+      "line": 126,
+      "quote": "if partitioned:",
+      "why": "set_cookie checks partitioned flag"
+     },
+     {
+      "path": "starlette/responses.py",
+      "line": 127,
+      "quote": "if sys.version_info < (3, 14):",
+      "why": "raises ValueError on older Python versions"
+     }
+    ],
+    "steps": [
+     "read_file",
+     "read_file",
+     "submit_verdict"
+    ],
+    "tokens": 10282
+   }
+  },
+  "156": {
+   "k": 24,
+   "file": "docs/index.md",
+   "line_start": 1926,
+   "title": "Unprotected access to environment variable may raise KeyError in example class",
+   "v3": "posted",
+   "v4": {
+    "verdict": "dropped",
+    "reason": "The finding concerns a documentation snippet; the example code is not executed as part of the library, so the potential KeyError does not constitute a bug in the package.",
+    "evidence": [
+     {
+      "path": "docs/index.md",
+      "line": 1926,
+      "quote": "os.environ['AZURE_KEY_VAULT_URL'],",
+      "why": "This line is part of a documentation example, not executable library code, so the KeyError would only occur if the example is run, not affect the package itself."
+     }
+    ],
+    "steps": [
+     "submit_verdict"
+    ],
+    "tokens": 3121
+   }
+  },
+  "164": {
+   "k": 25,
+   "file": "tests/test_websockets.py",
+   "line_start": 619,
+   "title": "Calling accept() on a WebSocket already in CONNECTED state",
+   "v3": "posted",
+   "v4": {
+    "verdict": "dropped",
+    "reason": "The accept() implementation only conditionally waits for a connect message when the client state is CONNECTING; it does not raise an error when the state is already CONNECTED, so the test's call will not raise RuntimeError. Therefore the reported bug is unfounded.",
+    "evidence": [
+     {
+      "path": "starlette/websockets.py",
+      "line": 106,
+      "quote": "if self.client_state == WebSocketState.CONNECTING:",
+      "why": "accept() only checks for CONNECTING and does not raise when state is already CONNECTED"
+     },
+     {
+      "path": "starlette/websockets.py",
+      "line": 108,
+      "quote": "await self.receive()",
+      "why": "branch only executed for CONNECTING, otherwise just sends accept without error"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     "read_file",
+     "submit_verdict"
+    ],
+    "tokens": 9503
+   }
+  },
+  "13": {
+   "k": 3,
+   "file": "tests/middleware/test_gzip.py",
+   "line_start": 522,
+   "title": "Missing import for anyio primitives",
+   "v3": "uncertain",
+   "v4": {
+    "verdict": "uncertain",
+    "reason": "The excerpt shows usage of anyio.Event and anyio.fail_after but the file's import section is not shown, so it cannot be determined whether the required imports are present.",
+    "evidence": [
+     {
+      "path": "tests/middleware/test_gzip.py",
+      "line": 522,
+      "quote": "body_released = anyio.Event()",
+      "why": "uses anyio.Event"
+     },
+     {
+      "path": "tests/middleware/test_gzip.py",
+      "line": 549,
+      "quote": "with anyio.fail_after(1):",
+      "why": "uses anyio.fail_after"
+     }
+    ],
+    "steps": [
+     "search_repo",
+     null,
+     null,
+     null,
+     "verdict_json"
+    ],
+    "tokens": 7152
+   }
+  }
+ }
+}

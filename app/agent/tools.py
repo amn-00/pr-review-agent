@@ -60,8 +60,15 @@ class Evidence(BaseModel):
     why: str
 
 
+# What a verdict rests on. A confirmed finding that rests on a library's API is made uncertain
+# (app/agent/loop.py): the agent can't read the library's code (docs/plans/agent-v4.md).
+BASES = ("repository_code", "python_basics", "library_api")
+LIBRARY_API = "library_api"
+
+
 class VerdictArgs(BaseModel):
     verdict: Literal["confirmed", "dropped", "uncertain"]
+    basis: Literal["repository_code", "python_basics", "library_api"]
     reason: str
     evidence: list[Evidence]
 
@@ -118,6 +125,13 @@ TOOL_SCHEMAS = [
         "Finish: give your verdict on the candidate finding, with evidence.",
         {
             "verdict": {"type": "string", "enum": ["confirmed", "dropped", "uncertain"]},
+            "basis": {
+                "type": "string",
+                "enum": list(BASES),
+                "description": "What the verdict rests on: repository_code (the code you read "
+                "shows it), python_basics (a rule every Python program relies on), or "
+                "library_api (how a specific library's function, class or parameter behaves).",
+            },
             "reason": {"type": "string", "description": "One or two sentences."},
             "evidence": {
                 "type": "array",

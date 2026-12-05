@@ -52,10 +52,12 @@ def summary(
     lanes: OrchestratorResult,
     agent: AgentResult | None = None,
     suggestions: list[Candidate] = (),
+    in_tests: list[Candidate] = (),
 ) -> str:
     """`agent` is None when the agent is off (pipeline only): then every finding that passed
     aggregation is shown. `posted` are the inline comments (bug, performance, security);
-    `suggestions` are style findings, listed in a collapsed section instead."""
+    `suggestions` are style findings, and `in_tests` behaviour findings in test files, each
+    listed in a collapsed section instead."""
     counts = Counter(c.severity for c in posted)
     issues = "confirmed issue(s)" if agent else "issue(s)"
     if posted:
@@ -65,6 +67,8 @@ def summary(
         headline = "No confirmed issues found." if agent else "No issues found."
     if suggestions:
         headline += f" {len(suggestions)} style suggestion(s) below."
+    if in_tests:
+        headline += f" {len(in_tests)} finding(s) in test files below."
     lanes_by_model: dict[str, list[str]] = {}
     for lane, model in models.items():
         lanes_by_model.setdefault(model, []).append(lane)
@@ -102,6 +106,13 @@ def summary(
             for c in suggestions
         ]
         title = f"Suggestions (style, not posted inline): {len(suggestions)}"
+        lines += ["", f"<details><summary>{title}</summary>", "", *items, "", "</details>"]
+    if in_tests:
+        items = [
+            f"- `{safe(c.file)}:{c.line_start}` {safe(c.title)}: {safe(c.explanation)}"
+            for c in in_tests
+        ]
+        title = f"In test files (not posted inline): {len(in_tests)}"
         lines += ["", f"<details><summary>{title}</summary>", "", *items, "", "</details>"]
     if agent:
         uncertain = [c for c in agent.checks if c.verdict == "uncertain"]

@@ -6,6 +6,7 @@ from app.pipeline.chunking import (
     MAX_CHUNK_TOKENS,
     build_chunks,
     estimate_tokens,
+    is_test_path,
     priority,
     skip_reason,
 )
@@ -103,3 +104,20 @@ def test_priority_puts_source_before_tests_before_docs(path, expected):
 )
 def test_skip_reason(file, reason):
     assert skip_reason(file) == reason
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("tests/test_app.py", True),
+        ("pkg/test/helpers.py", True),
+        ("test_routing.py", True),
+        ("pkg/thing_test.py", True),
+        ("web/app.test.ts", True),
+        ("starlette/testclient.py", False),
+        ("pydantic_settings/main.py", False),
+        ("docs/index.md", False),
+    ],
+)
+def test_is_test_path(path, expected):
+    assert is_test_path(path) is expected

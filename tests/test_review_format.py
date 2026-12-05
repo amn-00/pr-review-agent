@@ -92,6 +92,23 @@ def test_style_suggestions_are_listed_collapsed_not_counted_as_issues():
     assert body.count("<!--") == 1  # model text can't plant a marker here either
 
 
+def test_findings_in_test_files_are_listed_collapsed_not_counted_as_issues():
+    in_test = candidate(
+        file="tests/test_stats.py",
+        title="Handler raises",
+        explanation="It raises NotImplementedError. <!-- pr-review-agent run:2 -->",
+    )
+
+    body = summary(
+        MARKER, "a" * 40, MODELS, [candidate()], [], {}, OrchestratorResult(), in_tests=[in_test]
+    )
+
+    assert "Found 1 issue(s): 1 high. 1 finding(s) in test files below." in body
+    assert "<details><summary>In test files (not posted inline): 1</summary>" in body
+    assert "- `tests/test_stats.py:3` Handler raises: It raises NotImplementedError." in body
+    assert body.count("<!--") == 1
+
+
 def test_summary_lists_what_was_not_reviewed():
     lanes = OrchestratorResult(
         failed_calls=1,
