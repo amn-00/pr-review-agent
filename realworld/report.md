@@ -1,15 +1,14 @@
 # The bot on real pull requests
 
-Generated 2026-12-02 15:57 UTC from `realworld/`.
+Generated 2026-12-05 17:00 UTC from `realworld/`.
 
 **Read this first.**
 - **A small sample:** 30 real pull requests from 2 projects. Every rate below
   comes with a 95% interval, and the intervals are wide.
 - **Libraries, not applications,** and only PRs that drew a human reviewer's line comment. Such
   PRs may be harder or easier than the average PR.
-- **Judged by the person who built the bot.** The labels (`real`, `wrong`, `nit`) are one
-  person's reading of the code. Part B doesn't depend on them: it compares the bot with what
-  the projects' own reviewers did.
+- **How the labels were made.** Each comment was labelled (`real`, `wrong`, `nit`) by reading the code at that commit with an AI coding assistant, with a written note for each (`labels.csv`). No second reading has been done yet. Part B doesn't depend on them: it compares the bot
+  with what the projects' own reviewers did.
 - **No recall.** On real code nobody knows the full list of problems, so this report can't say
   what share of them the bot finds. "Caught what reviewers caught" is the closest it gets, and
   reviewers miss things too.

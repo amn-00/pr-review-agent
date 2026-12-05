@@ -46,8 +46,9 @@ To find out whether it works on real code, I built a replay benchmark:
 2. **Replay them.** Each PR is recreated in my fork, as it looked when its reviewers first saw
    it, and the live bot reviews it like any other PR.
 3. **Judge every comment.** Each one is labelled `real`, `wrong` or `nit` (true, but not worth
-   saying) by reading the code at that commit. Claims about library behaviour were tested by
-   running the code, and every label has a written note.
+   saying) by reading the code at that commit, with an AI coding assistant. Claims about library
+   behaviour were tested by running the code, and every label has a written note. A blind second
+   reading of 8 of them is in [the report](../realworld/report.md).
 4. **Compare with the humans.** The projects' own reviewers left 31 comments on those versions,
    7 of them about real problems.
 
@@ -113,6 +114,15 @@ were still confirmed. The model had ignored the rules.
 
 **Second try:** the same rules, enforced in code. The bot now refuses a verdict given before
 any tool call, and the verdict must state its basis.
+
+```mermaid
+%%{init: {"xyChart": {"showDataLabel": true}, "themeVariables": {"xyChart": {"plotColorPalette": "#257de0"}}}}%%
+xychart-beta
+    title "Wrong inline comments, re-checking v3's 15 real-world comments"
+    x-axis ["v3 (deployed)", "v4: rules in the prompt", "v4: rules in code"]
+    y-axis "Wrong comments posted" 0 --> 12
+    bar [11, 5, 0]
+```
 
 | v3's 15 real-world comments | v3 | v4, rules in the prompt | v4, rules in code |
 |---|---|---|---|

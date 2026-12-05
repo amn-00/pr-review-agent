@@ -282,3 +282,21 @@ async def test_an_eval_run_can_pick_an_older_agent_prompt(tmp_path, sessionmaker
         AGENT_PROMPT_VERSION,
         False,
     )
+
+
+def test_a_wait_past_a_minute_is_the_daily_quota_and_makes_the_result_incomplete():
+    from evals.run import quota_waits
+
+    calls = [
+        {
+            "kind": "agent",
+            "error": "DeadlineExceeded('waiting 858.0s would pass the review deadline')",
+        },
+        {
+            "kind": "agent",
+            "error": "DeadlineExceeded('waiting 42.0s would pass the review deadline')",
+        },
+        {"kind": "correctness", "error": None},
+    ]
+
+    assert quota_waits(calls) == ["agent call stopped: Groq asked to wait 858.0 s (daily quota)"]

@@ -20,6 +20,7 @@ from realworld.common import read_rows
 from realworld.outcomes import NEAR_LINES, OUTCOMES_FILE, REVIEWER_FILE
 from realworld.replay import read_replays
 from realworld.select import PRS_FILE
+from realworld.spotcheck import SPOT_FILE, agreement
 
 REPORT_FILE = Path(__file__).parent / "report.md"
 LABELS = ("real", "wrong", "nit")
@@ -30,14 +31,28 @@ LIMITS = """\
   comes with a 95% interval, and the intervals are wide.
 - **Libraries, not applications,** and only PRs that drew a human reviewer's line comment. Such
   PRs may be harder or easier than the average PR.
-- **Judged by the person who built the bot.** The labels (`real`, `wrong`, `nit`) are one
-  person's reading of the code. Part B doesn't depend on them: it compares the bot with what
-  the projects' own reviewers did.
+- **How the labels were made.** {labels} Part B doesn't depend on them: it compares the bot
+  with what the projects' own reviewers did.
 - **No recall.** On real code nobody knows the full list of problems, so this report can't say
   what share of them the bot finds. "Caught what reviewers caught" is the closest it gets, and
   reviewers miss things too.
 - **The bot was not changed for this evaluation,** and it had never seen these PRs. They were
   chosen by a fixed rule and a seeded random draw before the first replay (`prs.json`)."""
+
+
+def labelling(labels: list[dict], spot_rows: list[dict]) -> str:
+    """Who labelled the comments, and how a blind second reading agreed, if there is one."""
+    text = (
+        "Each comment was labelled (`real`, `wrong`, `nit`) by reading the code at that commit "
+        "with an AI coding assistant, with a written note for each (`labels.csv`)."
+    )
+    done, agreed, _ = agreement(labels, list(spot_rows))
+    if not done:
+        return text + " No second reading has been done yet."
+    return (
+        text + f" The bot's author re-labelled {done} of them independently, without seeing the "
+        f"first labels (`spotcheck.csv`): the two readings agreed on {agreed} of {done}."
+    )
 
 
 def yes(value: str) -> bool:
@@ -56,6 +71,7 @@ def render(
     labels: list[dict],
     outcomes: dict,
     reviewer_rows: list[dict],
+    spot_rows: list[dict] = (),
 ) -> str:
     scored = [result for result in results if not result["budget_limited"]]
     scored_ks = {str(result["k"]) for result in scored}
@@ -65,7 +81,7 @@ def render(
         "",
         f"Generated {datetime.now(UTC):%Y-%m-%d %H:%M} UTC from `realworld/`.",
         "",
-        LIMITS.format(sample=len(sample), repos=len(repos)),
+        LIMITS.format(sample=len(sample), repos=len(repos), labels=labelling(labels, spot_rows)),
         "",
         "## Coverage",
         "",
@@ -261,7 +277,13 @@ def main() -> None:
     if OUTCOMES_FILE.exists():
         outcomes = json.loads(OUTCOMES_FILE.read_text(encoding="utf-8"))
     text = render(
-        sample, read_replays(), results, read_rows(LABELS_FILE), outcomes, read_rows(REVIEWER_FILE)
+        sample,
+        read_replays(),
+        results,
+        read_rows(LABELS_FILE),
+        outcomes,
+        read_rows(REVIEWER_FILE),
+        read_rows(SPOT_FILE),
     )
     REPORT_FILE.write_text(text + "\n", encoding="utf-8")
     print(f"Wrote {REPORT_FILE}")

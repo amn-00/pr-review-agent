@@ -297,6 +297,7 @@ async def run_one(
     run, findings = await _load_run(sessionmaker, case, number, sha)
     review = github.reviews[-1] if github.reviews else None
     problems, notes = completeness(run, findings, review, deferred)
+    problems += quota_waits(groq.calls)
     return {
         "case": case.id,
         "mode": mode,
@@ -356,6 +357,25 @@ async def _load_run(
 
 def _columns(row, skip: set[str]) -> dict:
     return {c.key: getattr(row, c.key) for c in row.__table__.columns if c.key not in skip}
+
+
+# Groq's per-minute limits ask for waits of a minute at most. A longer wait means the day's
+# quota is gone (2026-12-05: "waiting 858.0s would pass the review deadline"), and the agent's
+# "time limit" verdicts then measure the quota, not the agent.
+QUOTA_WAIT_SECONDS = 60
+WAIT_PATTERN = re.compile(r"waiting ([\d.]+)s would pass the review deadline")
+
+
+def quota_waits(calls: list[dict]) -> list[str]:
+    """A problem for every call that stopped because Groq asked for a wait past a minute."""
+    problems = []
+    for call in calls:
+        match = WAIT_PATTERN.search(call.get("error") or "")
+        if match and float(match.group(1)) > QUOTA_WAIT_SECONDS:
+            problems.append(
+                f"{call['kind']} call stopped: Groq asked to wait {match.group(1)} s (daily quota)"
+            )
+    return problems
 
 
 def completeness(

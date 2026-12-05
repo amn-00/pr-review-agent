@@ -270,6 +270,17 @@ we changed, and what the numbers were before and after. Details and reasoning ar
 - **Result:** across the 23 v3 cases, the quote check cost 0 real bugs ("Bugs lost to an
   uncertain verdict: 0") and turned 3 correct drops into `uncertain`.
 
+### A run that hit the daily quota was scored as complete
+- **Problem:** when Groq's daily token quota runs out, it asks the client to wait many minutes.
+  The client gives up with "waiting N s would pass the review deadline", the agent falls back to
+  `uncertain`, and the runner counted the case as complete. The score looked real but wasn't.
+- **How we found it:** the first agent-v4 Stage B run (2026-12-05). All 10 agent results it
+  wrote had calls stopped this way (one was asked to wait 858 s).
+- **Fix:** `quota_waits()` in `evals/run.py`: a call stopped by a wait over 60 s is a problem, so
+  the case is marked incomplete and reruns next time (tested).
+- **Result:** all 10 agent results from that run were deleted, unscored. Stage B reruns on a
+  fresh quota day.
+
 ## Tests and tooling
 
 ### The load-test fakes broke when evidence had to quote its line
