@@ -2,37 +2,30 @@
 
 [![CI](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml)
 
-**A GitHub App that reviews pull requests with an LLM pipeline and a tool-using agent, built to
-run reliably in production and then tested honestly on real pull requests.**
+**An LLM agent that reviews GitHub pull requests: built to run reliably in production, tested
+on real pull requests, and fixed using what that test found.**
 
-This repo is three things:
-1. **A production-grade LLM agent service.** Webhooks, a job queue, a hand-written agent loop,
-   budgets and recovery, deployed for $0 a month and tested against failure on purpose.
-2. **A real-PR replay benchmark.** It replays merged pull requests through the live bot and
-   scores its comments against what the projects' own reviewers did, on a sample drawn before
-   the bot saw any of it.
-3. **What that benchmark found, and the fix.** The reviewer looked good on a synthetic benchmark
-   and wasn't on real code. The [case study](docs/case-study.md) tells that story.
+1. **Built for production.** A hand-written tool-using agent, a job queue, token budgets and
+   recovery. 0 duplicate or lost reviews across 1,850 load-test webhooks and every failure test:
+   killed workers, a Redis restart, GitHub outages and Groq 429 storms. $0 a month to run.
+2. **Tested on real code.** A replay benchmark re-runs 30 merged Starlette and pydantic-settings
+   PRs through the live bot, picked before it saw any of them. Every comment is judged, and
+   compared with what the projects' own reviewers found.
+3. **It found what my own benchmark hid.** 78% of the bot's comments were right on my synthetic
+   benchmark. On the real PRs, **0 of its 15 comments were real problems** (11 wrong, 4 nits;
+   [details](#on-real-pull-requests)).
+4. **The agent's logs showed why.** 10 of the 15 were never really checked: Groq rejected the
+   agent's tool calls and a last-resort call with no tools still said "confirmed" (7), or the
+   agent confirmed without looking (3).
+5. **Rules in code fixed it; rules in the prompt didn't.** Written into the prompt, the fixes
+   still let 7 of the 15 through. Enforced in code (agent v4, branch `agent-v4`), they cut it to
+   1 inline comment, a true but minor one: **11 wrong → 0**
+   ([case study](docs/case-study.md)).
 
-**It is not a reviewer you should turn on for your team yet.** Read the numbers below first.
-
-- **Reliable:** 0 duplicate or lost reviews across 1,850 load-test webhooks and every failure
-  test: killed workers, a Redis restart, GitHub outages and Groq 429 storms. After a 3-minute
-  GitHub outage, 20 of 20 reviews recovered, up from 4 of 20 before the fix.
-- **Wrong on real code:** on 30 real Starlette and pydantic-settings PRs,
-  **0 of its 15 inline comments were real problems** (11 wrong, 4 nits), where the synthetic
-  benchmark said 78% precision ([details](#on-real-pull-requests)).
-- **Why:** 10 of the 15 were never really checked. Groq rejected the agent's steps, and a
-  last-resort call with no tools still said "confirmed". The rest were wrong claims about how
-  libraries behave, blame for lines the PR didn't change, and test code read as runtime bugs.
-- **Not even "where to look":** a rule with no AI (source files first, biggest changes first)
-  points at reviewers' comments at least as well as the bot's findings
-  ([baselines](realworld/baselines.md)).
-- **The fix, agent v4 (branch `agent-v4`):** on those same 15 comments, v4 posts 1 inline (a
-  true, minor one) and 0 wrong. These PRs shaped v4, so this shows the fix works as meant, not
-  that it generalizes ([Stage A](docs/plans/agent-v4.md)).
-- **$0 a month:** one 512 MB Render instance and free tiers only; $0.0087 per real PR at Groq's
-  list prices.
+**Status: a research prototype.** v4 was fixed using these same 30 PRs, so this shows the fixes
+do what they were meant to, not that v4 is good on new code. Two checks are next: that it still
+catches the benchmark's planted bugs, and a run on 24 held-back PRs, already picked and saved
+([plan](docs/plans/agent-v4.md)).
 
 **See a real review:** [pr-agent-playground#6](https://github.com/amn-00/pr-agent-playground/pull/6),
 posted by the deployed bot 2½ minutes after the PR was opened.

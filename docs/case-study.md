@@ -1,4 +1,4 @@
-# What I learned testing an AI code reviewer on real pull requests
+# My LLM agent passed my benchmark and failed on real code: why, and the fix
 
 **Short version:** I built a GitHub App that reviews pull requests with an LLM pipeline and a
 tool-using agent. On a benchmark I designed, it looked good. On 30 real pull requests, chosen
