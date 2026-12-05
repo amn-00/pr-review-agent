@@ -99,8 +99,9 @@ async def test_each_finding_gets_a_verdict_and_every_step_is_stored(
         ("dropped", "checked: Guarded"),
     ]
     steps = await rows(sessionmaker, AgentStep)
+    # The fake reads the finding's line first: a confirmed verdict needs a tool call before it.
     assert sorted((s.finding_id, s.tool) for s in steps) == sorted(
-        (finding_id, "submit_verdict") for finding_id, _ in findings
+        (finding_id, tool) for finding_id, _ in findings for tool in ("read_file", "submit_verdict")
     )
 
 
@@ -111,13 +112,14 @@ async def test_agent_usage_goes_to_the_run_and_the_agents_daily_budget(
 
     result = await run_agent(sessionmaker, github, groq, run_id, findings)
 
-    assert (result.usage.tokens_in, result.usage.tokens_out, result.usage.llm_calls) == (200, 30, 1)
+    # Two agent calls: read the line, then the verdict.
+    assert (result.usage.tokens_in, result.usage.tokens_out, result.usage.llm_calls) == (400, 60, 2)
     [run] = await rows(sessionmaker, ReviewRun)
-    assert (run.tokens_in, run.tokens_out, run.llm_calls) == (200, 30, 1)
+    assert (run.tokens_in, run.tokens_out, run.llm_calls) == (400, 60, 2)
     assert run.cost_usd > 0
     async with sessionmaker() as session:
         today = utc_today()
-        assert await daily_tokens_used(session, MODEL, today, BudgetPurpose.AGENT) == 230
+        assert await daily_tokens_used(session, MODEL, today, BudgetPurpose.AGENT) == 460
         assert await daily_tokens_used(session, MODEL, today, BudgetPurpose.PIPELINE) == 0
 
 

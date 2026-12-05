@@ -96,8 +96,8 @@ async def test_planted_bug_gets_an_inline_comment_on_the_right_line(ctx, github_
     run = await get_run(ctx["sessionmaker"])
     assert run_marker(run.id) in review["body"]
     assert (run.status, run.github_review_id) == (RunStatus.COMPLETED, 777)
-    # Three lane calls, plus one agent step (the fake decides on its first step).
-    assert (run.tokens_in, run.tokens_out) == (100 * len(LANES) + 200, 20 * len(LANES) + 30)
+    # Three lane calls, plus two agent steps (the fake reads the line, then decides).
+    assert (run.tokens_in, run.tokens_out) == (100 * len(LANES) + 400, 20 * len(LANES) + 60)
     [finding] = await get_findings(ctx["sessionmaker"])
     assert (finding.lane, finding.line_start, finding.posted) == ("correctness", 3, True)
     assert finding.verdict == "confirmed"

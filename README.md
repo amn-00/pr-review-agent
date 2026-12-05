@@ -2,24 +2,40 @@
 
 [![CI](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml)
 
-**A GitHub App that reviews pull requests: a parallel LLM pipeline finds candidate issues, and
-a tool-using agent checks each one against the repo before it's posted.**
+**A GitHub App that reviews pull requests with an LLM pipeline and a tool-using agent, built to
+run reliably in production and then tested honestly on real pull requests.**
 
-<!-- TBD: add the demo GIF here (a PR getting its review), as docs/demo.gif. -->
+This repo is three things:
+1. **A production-grade LLM agent service.** Webhooks, a job queue, a hand-written agent loop,
+   budgets and recovery, deployed for $0 a month and tested against failure on purpose.
+2. **A real-PR replay benchmark.** It replays merged pull requests through the live bot and
+   scores its comments against what the projects' own reviewers did, on a sample drawn before
+   the bot saw any of it.
+3. **What that benchmark found, and the fix.** The reviewer looked good on a synthetic benchmark
+   and wasn't on real code. The [case study](docs/case-study.md) tells that story.
+
+**It is not a reviewer you should turn on for your team yet.** Read the numbers below first.
+
+- **Reliable:** 0 duplicate or lost reviews across 1,850 load-test webhooks and every failure
+  test: killed workers, a Redis restart, GitHub outages and Groq 429 storms. After a 3-minute
+  GitHub outage, 20 of 20 reviews recovered, up from 4 of 20 before the fix.
+- **Wrong on real code:** on 30 real Starlette and pydantic-settings PRs,
+  **0 of its 15 inline comments were real problems** (11 wrong, 4 nits), where the synthetic
+  benchmark said 78% precision ([details](#on-real-pull-requests)).
+- **Why:** 10 of the 15 were never really checked. Groq rejected the agent's steps, and a
+  last-resort call with no tools still said "confirmed". The rest were wrong claims about how
+  libraries behave, blame for lines the PR didn't change, and test code read as runtime bugs.
+- **Not even "where to look":** a rule with no AI (source files first, biggest changes first)
+  points at reviewers' comments at least as well as the bot's findings
+  ([baselines](realworld/baselines.md)).
+- **The fix, agent v4 (branch `agent-v4`):** on those same 15 comments, v4 posts 1 inline (a
+  true, minor one) and 0 wrong. These PRs shaped v4, so this shows the fix works as meant, not
+  that it generalizes ([Stage A](docs/plans/agent-v4.md)).
+- **$0 a month:** one 512 MB Render instance and free tiers only; $0.0087 per real PR at Groq's
+  list prices.
 
 **See a real review:** [pr-agent-playground#6](https://github.com/amn-00/pr-agent-playground/pull/6),
 posted by the deployed bot 2½ minutes after the PR was opened.
-
-- **On 30 real pull requests, 0 of its 15 inline comments were real problems:** 11 were wrong
-  and 4 were nits. Starlette and pydantic-settings PRs, replayed through the deployed bot
-  ([below](#on-real-pull-requests)). The benchmark gains in the next line didn't carry over.
-- **0.48 → 0.22 false positives per PR** with the agent, still catching **14 of 16** planted
-  bugs (a small synthetic benchmark; [limits below](#eval-results)).
-- **0 duplicate reviews** across 1,850 load-test webhooks and every failure test: killed workers,
-  a Redis restart, GitHub outages and Groq 429 storms.
-- **20 of 20 reviews recovered** after a 3-minute GitHub outage, up from 4 of 20 before the fix.
-- **$0 a month:** one 512 MB Render instance and free tiers only. **$0.0087 per PR** on average
-  on the real PRs, at Groq's list prices.
 
 Python 3.12, FastAPI, arq on Redis, PostgreSQL and Groq. The agent loop is hand-written, with no
 agent framework.
@@ -160,8 +176,10 @@ most severe first.
 - **Unreadable tool calls.** The model often sent its verdict under a made-up tool name (`json`,
   `commentary`), which Groq rejects. The verdict is now recovered from Groq's error when its
   arguments are valid. Failed steps went from 32 of 158 to 5 of 96.
-- **Frozen after v3.** The agent hasn't changed since, and 4 held-out cases, written after v3,
-  test whether the tuning generalizes.
+- **Frozen after v3** for the held-out cases and the real-world eval. 4 held-out cases, written
+  after v3, test whether the tuning generalizes.
+- **v4 came from the real-world failures,** not from the synthetic cases: see
+  [On real pull requests](#on-real-pull-requests).
 
 The full list of problems found and fixed is in
 [docs/engineering-log.md](docs/engineering-log.md).
@@ -206,9 +224,16 @@ Full report: [realworld/report.md](realworld/report.md). Plan:
 - **Near a real problem, but naming the wrong one.** In one PR, a reviewer found the real problem
   2 lines from the bot's comment: a docs example that never passes the option it documents. In
   another, the bot flagged the test client's `client` field, while the real gap, an HTTP scope
-  that still hard-codes the old value, went unmentioned. The lines the bot flagged changed before
-  merge more often than other added lines (12/26 against 15%, p = 0.0002), but none of its
-  comments was the reason.
+  that still hard-codes the old value, went unmentioned.
+- **Mostly unchecked.** The stored agent steps show that 7 of the 15 were "confirmed" by the
+  last-resort call with no tools, after Groq had rejected the agent's real steps, and 3 more in
+  the agent's first step, before it read anything. Only 5 came from a normal investigation.
+
+**Does it at least know where to look?** Not better than a simple rule. The lines the bot
+flagged did change before merge more often than other added lines (12/26 against 15%), but that
+comparison mixes PRs. At equal coverage, PR by PR, the lanes' findings mark 55% of the reviewers'
+comments, random blocks of the diff 48%, and "source files first, biggest changes first", with
+no AI, 65% ([realworld/baselines.md](realworld/baselines.md)).
 
 **Why this differs from the benchmark:**
 - **The setting:** the synthetic cases are small and self-contained, so every fact the agent
@@ -220,8 +245,47 @@ Full report: [realworld/report.md](realworld/report.md). Plan:
 - **No recall:** nobody knows every problem in real code.
 - **One reading of the code:** the labels are a single reading, with the reasoning in each note.
 
-**What's next:** a fix for these patterns would be judged on the 24 reserved PRs in
-`prs.json`, never on these 30.
+**What changed: agent v4** (branch `agent-v4`, [plan and results](docs/plans/agent-v4.md)).
+Each change answers one of the failure patterns above:
+- A step Groq rejects is retried instead of lost, and its rate-limit wait no longer counts as the
+  agent's working time.
+- The last-resort call without tools can't confirm anything.
+- The agent sees the lines the PR removed, so it can tell what was already there.
+- A bug can't be confirmed before a repository tool has run.
+- Every verdict states its basis; a claim that rests on a library's behaviour can't be confirmed,
+  because the agent can't read the library's code.
+- Findings in test files go in a collapsed summary section, not inline.
+
+The first try used prompt rules for the last three, and the model ignored them: 7 of the 15 were
+still confirmed. Enforced in code, on the same 15 of v3's inline comments:
+
+| v3's 15 real-world inline comments | v3 | v4 |
+|---|---|---|
+| Posted inline | 15 | 1 |
+| Of those, labelled wrong | 11 | 0 |
+
+**The catch:** these 30 PRs shaped v4, so this shows the fixes do what they were meant to, not
+that v4 is good on new code. Whether v4 still catches the synthetic benchmark's planted bugs is
+Stage B; a test on the 24 PRs reserved in `prs.json`, which no version has seen, is what would
+show it generalizes.
+
+### The replay benchmark, step by step
+
+Each step is a script in [realworld/](realworld/), and each can be run again safely:
+
+| Step | Script | What it does |
+|---|---|---|
+| Select | `select.py` | Draws merged PRs by a fixed rule and a seeded random sample; writes `prs.json` before any replay |
+| Replay | `replay.py` | Pushes the version reviewers first saw to a fork and opens a PR there, so the bot reviews it like any PR. Forks only, no links back upstream, a few a day within the bot's budget |
+| Collect | `collect.py` | The bot's posted review and inline comments from GitHub, plus its run, findings and agent steps from its database |
+| Label | `labels.csv` | Each inline comment marked `real`, `wrong` or `nit`, with a note |
+| Outcomes | `outcomes.py` | Which flagged lines changed before merge, and which reviewer comments sit near a bot comment |
+| Report | `report.py`, `baselines.py` | Precision with intervals, reviewer agreement, and the comparison with simple rules |
+| Re-check | `reverify.py` | Re-runs only the agent on the stored findings, for a changed agent |
+
+**To score another review bot:** selection, labels, outcomes and the baselines only need its
+inline comments on GitHub. Two steps read this bot's own database and would need adapting:
+waiting for a review to finish (`replay.py`) and the run details (`collect.py`).
 
 ## Eval results
 
@@ -378,6 +442,10 @@ Opening the service's URL shows a read-only page of its latest reviews. For one 
 
 ## Known limits
 
+- **Its comments aren't reliable on real code.** v3, the deployed agent, was wrong on 11 of 15
+  real-world comments. v4 fixes the measured causes but hasn't been tested on new PRs yet.
+- **The agent can't read the code of the libraries a project uses,** so it can't check claims
+  about how they behave. v4 refuses to confirm such claims rather than guess.
 - **Throughput is set by Groq's free tier:** 8K tokens a minute, and about 5 agent-checked PRs a
   day under the daily budgets. In the eval, a review took 52 s on average (181 s at most), mostly
   waiting for the per-minute limit.
