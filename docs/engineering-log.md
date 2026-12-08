@@ -281,6 +281,19 @@ we changed, and what the numbers were before and after. Details and reasoning ar
 - **Result:** all 10 agent results from that run were deleted, unscored. Stage B reruns on a
   fresh quota day.
 
+### Groq's daily limit is a rolling 24 hours, not a reset at midnight UTC
+- **Problem:** the budgets count tokens per UTC day, on the assumption that Groq's daily window
+  resets at midnight UTC ([decisions](decisions.md)). It doesn't: tokens come back 24 hours
+  after they were used. Two heavy runs less than 24 hours apart can hit Groq's limit while the
+  budget still shows room.
+- **How we found it:** the 2026-12-05 Stage B run started at 16:37 UTC and Groq asked it to wait
+  858 s. A reset at midnight UTC would have meant a wait of about 7 hours.
+- **Fix:** none in the code. An eval run that uses most of a day's limit is started 24 hours or
+  more after the one before it. A run that still hits the limit is marked incomplete (the entry
+  above) and reruns.
+- **Result:** Stage B's first 14 cases used 164K tokens on 2026-12-08, 16:08–16:45 UTC; the
+  other 9 were left until 24 hours later.
+
 ## Tests and tooling
 
 ### The load-test fakes broke when evidence had to quote its line
