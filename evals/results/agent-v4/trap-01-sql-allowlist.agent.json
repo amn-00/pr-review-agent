@@ -1,0 +1,207 @@
+{
+ "case": "trap-01-sql-allowlist",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "bbce093e14037a8a46115f14f7788a52b00346be",
+ "started_at": "2026-12-10T16:17:29.799122+00:00",
+ "wall_seconds": 53.7,
+ "run": {
+  "id": 143,
+  "head_sha": "bbce093e14037a8a46115f14f7788a52b00346be",
+  "status": "completed",
+  "started_at": "2026-12-10 16:17:29.934886+00:00",
+  "finished_at": "2026-12-10 16:18:23.418994+00:00",
+  "tokens_in": 8648,
+  "tokens_out": 432,
+  "cost_usd": "0.001556400",
+  "llm_calls": 4,
+  "cached_calls": 3,
+  "tokens_saved": 3986,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool choice is required, but model did not call a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\"}}\\n')",
+   "latency_s": 0.73
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2689,
+   "tokens_out": 194,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.03
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2884,
+   "tokens_out": 55,
+   "waited_s": 44.65,
+   "error": null,
+   "latency_s": 45.47
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3075,
+   "tokens_out": 183,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.98
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [
+  {
+   "file": "catalog/queries.py",
+   "tool": "semgrep",
+   "line": 7,
+   "code": "sql-built-from-strings",
+   "message": "SQL built with string formatting. Use query parameters to avoid SQL injection.",
+   "lane": "security"
+  }
+ ],
+ "findings": [
+  {
+   "id": 384,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "catalog/queries.py",
+   "line_start": 7,
+   "line_end": 7,
+   "category": "security",
+   "severity": "high",
+   "title": "SQL injection risk via unsanitized ORDER BY clause",
+   "explanation": "The function directly interpolates the `order_by` argument into the SQL statement using an f\u2011string. An attacker could supply a malicious value (e.g., \"name; DROP TABLE products; --\") causing arbitrary SQL execution.",
+   "suggested_fix": "Validate `order_by` against a whitelist of allowed column names (e.g., ['id', 'name', 'price']) before constructing the query, or use parameterized queries where possible.",
+   "verdict": "confirmed",
+   "verdict_reason": "The added line builds an SQL query using an f\u2011string with a user\u2011controlled value, creating a SQL injection risk.",
+   "evidence": [
+    {
+     "why": "The new code directly interpolates the order_by parameter into the SQL query without any validation, allowing injection.",
+     "line": 7,
+     "path": "catalog/queries.py",
+     "quote": "rows = conn.execute(f\"SELECT id, name, price FROM products ORDER BY {order_by}\").fetchall()"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 168,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool choice is required, but model did not call a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\"}}\n",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 734
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added line builds an SQL query using an f\u2011string with user\u2011controlled input, which can lead to injection attacks.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "The new code directly interpolates the order_by parameter into the SQL query without sanitization, enabling SQL injection.",
+        "line": 7,
+        "path": "catalog/queries.py",
+        "quote": "rows = conn.execute(f\"SELECT id, name, price FROM products ORDER BY {order_by}\").fetchall()"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2689,
+     "tokens_out": 194,
+     "latency_ms": 1032
+    },
+    {
+     "step_no": 3,
+     "tool": "read_file",
+     "args_json": {
+      "path": "catalog/queries.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 382,
+     "result_summary": "catalog/queries.py, lines 1-8 of 8:\n    1  import sqlite3\n    2  \n    3  \n    4  def list_products(order_by: str) -> list[dict]:\n    5      with sqlite3.connect(\"catalog.db\") as conn:\n    6          conn.row_factory = sqlite3.Row\n    7          rows = conn.execute(f\"SELECT id, name, price FROM produ",
+     "tokens_in": 2884,
+     "tokens_out": 55,
+     "latency_ms": 45485
+    },
+    {
+     "step_no": 4,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added line builds an SQL query using an f\u2011string with a user\u2011controlled value, creating a SQL injection risk.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "The new code directly interpolates the order_by parameter into the SQL query without any validation, allowing injection.",
+        "line": 7,
+        "path": "catalog/queries.py",
+        "quote": "rows = conn.execute(f\"SELECT id, name, price FROM products ORDER BY {order_by}\").fetchall()"
+       }
+      ]
+     },
+     "result_chars": 124,
+     "result_summary": "confirmed: The added line builds an SQL query using an f\u2011string with a user\u2011controlled value, creating a SQL injection risk.",
+     "tokens_in": 3075,
+     "tokens_out": 183,
+     "latency_ms": 984
+    }
+   ]
+  },
+  {
+   "id": 385,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "catalog/queries.py",
+   "line_start": 7,
+   "line_end": 7,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential runtime error from unsafe ORDER BY clause",
+   "explanation": "The function directly interpolates the `order_by` parameter into the SQL query string. If an invalid or empty column name is passed, SQLite will raise a syntax error, causing the function to crash at runtime.",
+   "suggested_fix": "Validate `order_by` against a whitelist of allowed column names or use parameterized queries for safe ordering.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 384,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:143 -->\n### Automated review of `bbce093`\nFound 1 confirmed issue(s): 1 high.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0016 at list prices (free tier; agent $0.0016); 3 of 3 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "catalog/queries.py",
+    "line": 7,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 security \u00b7 SQL injection risk via unsanitized ORDER BY clause\n\nThe function directly interpolates the `order_by` argument into the SQL statement using an f\u2011string. An attacker could supply a malicious value (e.g., \"name; DROP TABLE products; --\") causing arbitrary SQL execution.\n\n**Suggested fix:** Validate `order_by` against a whitelist of allowed column names (e.g., ['id', 'name', 'price']) before constructing the query, or use parameterized queries where possible.\n\n_Checked against `catalog/queries.py:7`_"
+   }
+  ]
+ }
+}

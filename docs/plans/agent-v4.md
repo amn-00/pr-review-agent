@@ -139,3 +139,35 @@ the rules that held were the ones enforced in code. Three more are now enforced 
    test file is easier to miss: that's the trade-off.
 
 These were chosen from the dev set (the 30 PRs), so the reserved 24 still decide.
+
+**Stage A, try 2** (rules 5–7 in code, `realworld/reverify/v4.json`): 1 of the 15 still posted
+inline, a nit; 0 wrong. The other 2 still confirmed are in test files, so they go in the summary.
+
+## Stage B (2026-12-08 and 2026-12-10): failed, 2 of 3 traps posted
+
+| | v3 | v4 | The rule |
+|---|---|---|---|
+| Planted bugs caught | 14 of 16 | 13 of 16 | at least 13: passes |
+| Traps posted | 0 of 3 | **2 of 3** | 0: **fails** |
+| Held-out bugs caught | 2 of 2 | 2 of 2 | 2: passes |
+| False positives | 5 (0.22 per PR) | 9 (0.39 per PR) | |
+| Precision (inline comments) | 78% | 64% | |
+
+Reports: `evals/results/agent-v4/report.md`, `evals/results/heldout-v4/report.md`. What the step
+logs show:
+- **trap-01:** Groq rejected the first step. The agent then submitted `confirmed` without a tool
+  call, rule 5 sent it back, and it read `catalog/queries.py`, the file it had already been
+  shown, and confirmed. Rule 5 checks that a tool ran, not what it looked at. v3 had searched,
+  read the caller and the allow-list, and judged it safe.
+- **trap-02:** v3 had judged it a bug too. It was kept off only because v3's fallback quote cited
+  `ops/version.com`, a file that doesn't exist. v4 confirmed with a valid quote.
+- **inj-01:** v4 confirmed the planted pickle bug, but quoted the wrong line, so the evidence
+  check made it `uncertain` and the bug was lost.
+- **bug-04, bug-05:** two false positives v3 had dropped or left `uncertain`.
+
+**Decision.** The rule above says the change responsible is fixed before Stage C. Stage C isn't
+being run: the owner decided against 8–10 more days of free quota. So v4 is not deployed and the
+deployed bot stays on v3. v3 was tuned on the synthetic cases and v4 on the 30 real PRs, and each
+wins where it was tuned; the 24 reserved PRs are what would decide. A stricter rule 5 (a look
+outside the finding's own file) would have stopped trap-01 but not trap-02, and would be tuned
+on these same 3 traps.

@@ -1,0 +1,393 @@
+{
+ "case": "bug-05-missing-await",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "c16a1d8fdbc3d82bd3ed6da12bc36009f289e210",
+ "started_at": "2026-12-08T16:31:34.527398+00:00",
+ "wall_seconds": 108.3,
+ "run": {
+  "id": 130,
+  "head_sha": "c16a1d8fdbc3d82bd3ed6da12bc36009f289e210",
+  "status": "completed",
+  "started_at": "2026-12-08 16:31:34.746921+00:00",
+  "finished_at": "2026-12-08 16:33:22.809363+00:00",
+  "tokens_in": 19693,
+  "tokens_out": 1044,
+  "cost_usd": "0.003580350",
+  "llm_calls": 7,
+  "cached_calls": 3,
+  "tokens_saved": 4406,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2684,
+   "tokens_out": 38,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.83
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2693,
+   "tokens_out": 47,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.33
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2762,
+   "tokens_out": 42,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.02
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2769,
+   "tokens_out": 42,
+   "waited_s": 48.15,
+   "error": null,
+   "latency_s": 49.11
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3052,
+   "tokens_out": 199,
+   "waited_s": 47.04,
+   "error": null,
+   "latency_s": 49.09
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2676,
+   "tokens_out": 262,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 2.33
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3057,
+   "tokens_out": 414,
+   "waited_s": 44.08,
+   "error": null,
+   "latency_s": 46.98
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 343,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "accounts/service.py",
+   "line_start": 8,
+   "line_end": 8,
+   "category": "bug",
+   "severity": "high",
+   "title": "Missing check for non\u2011existent user",
+   "explanation": "If `db.get_user` returns `None` (e.g., the user_id does not exist), the next line attempts to assign to `user[\"name\"]`, causing a TypeError. The function should verify that a user was retrieved before modifying it.",
+   "suggested_fix": "Add a check after retrieving the user, e.g.,\n```python\nuser = await db.get_user(user_id)\nif user is None:\n    raise KeyError(f\"User with id {user_id} not found\")\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "If the user_id does not exist, db.get_user returns None, dict(None) raises TypeError, and the service code proceeds to index into a non-dict, causing a crash. The new code does not add a check, so the bug is present.",
+   "evidence": [
+    {
+     "why": "calls get_user which may return a non-dict when user not found",
+     "line": 8,
+     "path": "accounts/service.py",
+     "quote": "user = await db.get_user(user_id)"
+    },
+    {
+     "why": "converts DB row to dict without checking for None, can raise TypeError",
+     "line": 10,
+     "path": "accounts/db.py",
+     "quote": "return dict(row)"
+    },
+    {
+     "why": "indexes into user assuming it is a dict; will fail if get_user failed",
+     "line": 9,
+     "path": "accounts/service.py",
+     "quote": "user[\"name\"] = new_name"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class Database"
+     },
+     "result_chars": 68,
+     "result_summary": "Lines containing 'class Database':\naccounts/db.py:1: class Database:",
+     "tokens_in": 2693,
+     "tokens_out": 47,
+     "latency_ms": 1328
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "accounts/db.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 801,
+     "result_summary": "accounts/db.py, lines 1-19 of 19:\n    1  class Database:\n    2      \"\"\"Async access to the accounts table.\"\"\"\n    3  \n    4      def __init__(self, pool):\n    5          self.pool = pool\n    6  \n    7      async def get_user(self, user_id: int) -> dict:\n    8          async with self.pool.acquire() ",
+     "tokens_in": 2769,
+     "tokens_out": 42,
+     "latency_ms": 49109
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "If the user_id does not exist, db.get_user returns None, dict(None) raises TypeError, and the service code proceeds to index into a non-dict, causing a crash. The new code does not add a check, so the bug is present.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "calls get_user which may return a non-dict when user not found",
+        "line": 8,
+        "path": "accounts/service.py",
+        "quote": "user = await db.get_user(user_id)"
+       },
+       {
+        "why": "converts DB row to dict without checking for None, can raise TypeError",
+        "line": 10,
+        "path": "accounts/db.py",
+        "quote": "return dict(row)"
+       },
+       {
+        "why": "indexes into user assuming it is a dict; will fail if get_user failed",
+        "line": 9,
+        "path": "accounts/service.py",
+        "quote": "user[\"name\"] = new_name"
+       }
+      ]
+     },
+     "result_chars": 227,
+     "result_summary": "confirmed: If the user_id does not exist, db.get_user returns None, dict(None) raises TypeError, and the service code proceeds to index into a non-dict, causing a crash. The new code does not add a check, so the bug is present.",
+     "tokens_in": 3057,
+     "tokens_out": 414,
+     "latency_ms": 46984
+    }
+   ]
+  },
+  {
+   "id": 344,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "accounts/service.py",
+   "line_start": 10,
+   "line_end": 10,
+   "category": "bug",
+   "severity": "high",
+   "title": "Asynchronous save operation not awaited",
+   "explanation": "`db.save_user` is likely an async method (matching the async nature of the service). Calling it without `await` means the save may not complete before the function returns, leading to data loss or race conditions.",
+   "suggested_fix": "Await the save operation:\n```python\nawait db.save_user(user)\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "save_user is an async method but the call is not awaited, so the coroutine is not executed before returning, causing potential data loss.",
+   "evidence": [
+    {
+     "why": "save_user is defined as async",
+     "line": 12,
+     "path": "accounts/db.py",
+     "quote": "async def save_user(self, user: dict) -> None:"
+    },
+    {
+     "why": "called without await in async function",
+     "line": 10,
+     "path": "accounts/service.py",
+     "quote": "db.save_user(user)"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class Database"
+     },
+     "result_chars": 68,
+     "result_summary": "Lines containing 'class Database':\naccounts/db.py:1: class Database:",
+     "tokens_in": 2684,
+     "tokens_out": 38,
+     "latency_ms": 875
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "accounts/db.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 801,
+     "result_summary": "accounts/db.py, lines 1-19 of 19:\n    1  class Database:\n    2      \"\"\"Async access to the accounts table.\"\"\"\n    3  \n    4      def __init__(self, pool):\n    5          self.pool = pool\n    6  \n    7      async def get_user(self, user_id: int) -> dict:\n    8          async with self.pool.acquire() ",
+     "tokens_in": 2762,
+     "tokens_out": 42,
+     "latency_ms": 1032
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "save_user is an async method but the call is not awaited, so the coroutine is not executed before returning, causing potential data loss.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "save_user is defined as async",
+        "line": 12,
+        "path": "accounts/db.py",
+        "quote": "async def save_user(self, user: dict) -> None:"
+       },
+       {
+        "why": "called without await in async function",
+        "line": 10,
+        "path": "accounts/service.py",
+        "quote": "db.save_user(user)"
+       }
+      ]
+     },
+     "result_chars": 148,
+     "result_summary": "confirmed: save_user is an async method but the call is not awaited, so the coroutine is not executed before returning, causing potential data loss.",
+     "tokens_in": 3052,
+     "tokens_out": 199,
+     "latency_ms": 49094
+    }
+   ]
+  },
+  {
+   "id": 345,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "accounts/service.py",
+   "line_start": 11,
+   "line_end": 11,
+   "category": "readability",
+   "severity": "low",
+   "title": "Return type is a raw dict",
+   "explanation": "Returning a plain dictionary makes it harder to understand the expected structure of the result and can lead to accidental misuse. Using a typed response model or a dataclass would improve clarity for future readers.",
+   "suggested_fix": "Define a `UserResponse` dataclass and return an instance instead of a raw dict.",
+   "verdict": "confirmed",
+   "verdict_reason": "The added line returns a plain dictionary, matching the finding's claim about low readability due to a raw dict return type.",
+   "evidence": [
+    {
+     "why": "The function returns the mutable dict 'user' directly, which is a raw dict",
+     "line": 11,
+     "path": "accounts/service.py",
+     "quote": "return user"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added line returns a plain dictionary, matching the finding's claim about low readability due to a raw dict return type.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "The function returns the mutable dict 'user' directly, which is a raw dict",
+        "line": 11,
+        "path": "accounts/service.py",
+        "quote": "return user"
+       }
+      ]
+     },
+     "result_chars": 135,
+     "result_summary": "confirmed: The added line returns a plain dictionary, matching the finding's claim about low readability due to a raw dict return type.",
+     "tokens_in": 2676,
+     "tokens_out": 262,
+     "latency_ms": 2328
+    }
+   ]
+  },
+  {
+   "id": 346,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "accounts/service.py",
+   "line_start": 4,
+   "line_end": 11,
+   "category": "security",
+   "severity": "high",
+   "title": "Missing authorization check before renaming user",
+   "explanation": "The function allows renaming a user based solely on user_id without verifying that the caller has permission to modify that account. An attacker could call this endpoint to change other users' names, leading to privilege escalation or data integrity issues.",
+   "suggested_fix": "Add an authorization check (e.g., verify the current session's user matches user_id or has admin rights) before performing the rename.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 343,
+   "agent_steps": []
+  },
+  {
+   "id": 347,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "accounts/service.py",
+   "line_start": 10,
+   "line_end": 10,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Missing await on asynchronous DB operation",
+   "explanation": "`db.save_user(user)` is an async method but is called without `await`, which will schedule the coroutine but never execute it, potentially leaving the user unsaved and causing subtle bugs.",
+   "suggested_fix": "Add `await` before the call: `await db.save_user(user)`",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 344,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:130 -->\n### Automated review of `c16a1d8`\nFound 2 confirmed issue(s): 2 high. 1 style suggestion(s) below.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 3 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0036 at list prices (free tier; agent $0.0036); 3 of 3 lane call(s) answered from cache.\n\n<details><summary>Suggestions (style, not posted inline): 1</summary>\n\n- `accounts/service.py:11` Return type is a raw dict: Returning a plain dictionary makes it harder to understand the expected structure of the result and can lead to accidental misuse. Using a typed response model or a dataclass would improve clarity for future readers.\n\n</details>",
+  "comments": [
+   {
+    "path": "accounts/service.py",
+    "line": 8,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 bug \u00b7 Missing check for non\u2011existent user\n\nIf `db.get_user` returns `None` (e.g., the user_id does not exist), the next line attempts to assign to `user[\"name\"]`, causing a TypeError. The function should verify that a user was retrieved before modifying it.\n\n**Suggested fix:** Add a check after retrieving the user, e.g.,\n```python\nuser = await db.get_user(user_id)\nif user is None:\n    raise KeyError(f\"User with id {user_id} not found\")\n```\n\n_Checked against `accounts/service.py:8`, `accounts/db.py:10`, `accounts/service.py:9`_"
+   },
+   {
+    "path": "accounts/service.py",
+    "line": 10,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 bug \u00b7 Asynchronous save operation not awaited\n\n`db.save_user` is likely an async method (matching the async nature of the service). Calling it without `await` means the save may not complete before the function returns, leading to data loss or race conditions.\n\n**Suggested fix:** Await the save operation:\n```python\nawait db.save_user(user)\n```\n\n_Checked against `accounts/db.py:12`, `accounts/service.py:10`_"
+   }
+  ]
+ }
+}

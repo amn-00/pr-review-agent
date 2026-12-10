@@ -1,0 +1,160 @@
+{
+ "case": "bug-10-path-traversal",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "b848fd434c03508f1631bf7423ed8946162757b2",
+ "started_at": "2026-12-08T16:40:26.977426+00:00",
+ "wall_seconds": 12.8,
+ "run": {
+  "id": 134,
+  "head_sha": "b848fd434c03508f1631bf7423ed8946162757b2",
+  "status": "completed",
+  "started_at": "2026-12-08 16:40:27.156925+00:00",
+  "finished_at": "2026-12-08 16:40:39.721878+00:00",
+  "tokens_in": 5487,
+  "tokens_out": 317,
+  "cost_usd": "0.001013250",
+  "llm_calls": 2,
+  "cached_calls": 3,
+  "tokens_saved": 4141,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2708,
+   "tokens_out": 46,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.22
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2779,
+   "tokens_out": 271,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.42
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 357,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "files/download.py",
+   "line_start": 8,
+   "line_end": 9,
+   "category": "bug",
+   "severity": "high",
+   "title": "Potential path traversal allowing access to files outside REPORTS_DIR",
+   "explanation": "The function joins the user-supplied filename directly with REPORTS_DIR without sanitizing it. A crafted filename like \"../secret.txt\" can traverse directories and cause the function to read files outside the intended reports directory, leading to unauthorized data exposure.",
+   "suggested_fix": "Validate and sanitize the filename to prevent directory traversal, e.g., ensure it does not contain '..' or use pathlib's resolve() and check that the resulting path is within REPORTS_DIR.",
+   "verdict": "confirmed",
+   "verdict_reason": "The function concatenates the user\u2011provided filename with REPORTS_DIR using os.path.join without any validation, allowing \"../\" sequences to escape the reports directory and read arbitrary files.",
+   "evidence": [
+    {
+     "why": "joins user input directly to the base directory",
+     "line": 8,
+     "path": "files/download.py",
+     "quote": "path = os.path.join(REPORTS_DIR, filename)"
+    },
+    {
+     "why": "checks existence but does not prevent traversal",
+     "line": 9,
+     "path": "files/download.py",
+     "quote": "if not os.path.isfile(path):"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "find_callers",
+     "args_json": {
+      "symbol": "read_report"
+     },
+     "result_chars": 34,
+     "result_summary": "Uses of 'read_report': no matches.",
+     "tokens_in": 2708,
+     "tokens_out": 46,
+     "latency_ms": 1266
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The function concatenates the user\u2011provided filename with REPORTS_DIR using os.path.join without any validation, allowing \"../\" sequences to escape the reports directory and read arbitrary files.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "joins user input directly to the base directory",
+        "line": 8,
+        "path": "files/download.py",
+        "quote": "path = os.path.join(REPORTS_DIR, filename)"
+       },
+       {
+        "why": "checks existence but does not prevent traversal",
+        "line": 9,
+        "path": "files/download.py",
+        "quote": "if not os.path.isfile(path):"
+       }
+      ]
+     },
+     "result_chars": 206,
+     "result_summary": "confirmed: The function concatenates the user\u2011provided filename with REPORTS_DIR using os.path.join without any validation, allowing \"../\" sequences to escape the reports directory and read arbitrary files.",
+     "tokens_in": 2779,
+     "tokens_out": 271,
+     "latency_ms": 1422
+    }
+   ]
+  },
+  {
+   "id": 358,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "files/download.py",
+   "line_start": 8,
+   "line_end": 8,
+   "category": "security",
+   "severity": "high",
+   "title": "Path traversal vulnerability in file read",
+   "explanation": "The `read_report` function concatenates a user-supplied filename directly with `REPORTS_DIR` using `os.path.join` without validating or sanitizing the input. An attacker can supply a filename like `../secret.txt` to traverse directories and read arbitrary files outside the intended reports directory.",
+   "suggested_fix": "Validate the filename to ensure it does not contain path traversal sequences, or resolve the absolute path and verify it starts with `REPORTS_DIR`. Example:\n```python\npath = os.path.abspath(os.path.join(REPORTS_DIR, filename))\nif not path.startswith(os.path.abspath(REPORTS_DIR) + os.sep):\n    raise ValueError(\"Invalid filename\")\n```",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 357,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:134 -->\n### Automated review of `b848fd4`\nFound 1 confirmed issue(s): 1 high.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0010 at list prices (free tier; agent $0.0010); 3 of 3 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "files/download.py",
+    "line": 9,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 bug \u00b7 Potential path traversal allowing access to files outside REPORTS_DIR\n\nThe function joins the user-supplied filename directly with REPORTS_DIR without sanitizing it. A crafted filename like \"../secret.txt\" can traverse directories and cause the function to read files outside the intended reports directory, leading to unauthorized data exposure.\n\n**Suggested fix:** Validate and sanitize the filename to prevent directory traversal, e.g., ensure it does not contain '..' or use pathlib's resolve() and check that the resulting path is within REPORTS_DIR.\n\n_Checked against `files/download.py:8`, `files/download.py:9`_",
+    "start_line": 8,
+    "start_side": "RIGHT"
+   }
+  ]
+ }
+}

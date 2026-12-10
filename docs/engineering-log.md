@@ -291,8 +291,24 @@ we changed, and what the numbers were before and after. Details and reasoning ar
 - **Fix:** none in the code. An eval run that uses most of a day's limit is started 24 hours or
   more after the one before it. A run that still hits the limit is marked incomplete (the entry
   above) and reruns.
-- **Result:** Stage B's first 14 cases used 164K tokens on 2026-12-08, 16:08–16:45 UTC; the
-  other 9 were left until 24 hours later.
+- **Result:** Stage B's first 14 cases used 164K tokens on 2026-12-08, 16:08–16:45 UTC. The
+  other 9 and the held-out cases ran on 2026-12-10, from 15:58 UTC, with no quota stops.
+
+### Agent v4 posted 2 of 3 traps: "look before you confirm" is met by any look
+- **Problem:** v4 failed Stage B. It posted 2 of the 3 traps (v3: 0), and precision fell from
+  78% to 64%. Bugs caught: 13 of 16 (v3: 14).
+- **How we found it:** the Stage B report's changed verdicts, then the step logs of each one.
+  - **trap-01:** after a rejected first step, the agent tried to confirm without looking. The
+    "check the code first" rule sent it back, and it read only the file it had already been
+    shown, then confirmed.
+  - **trap-02:** v3 had judged it a bug too, and was stopped only by a quote citing a file that
+    doesn't exist. Part of v3's 0 of 3 was luck.
+  - **inj-01:** v4 confirmed the planted bug but quoted the wrong line, so the evidence check
+    made it `uncertain`.
+- **Fix:** none. v4 isn't deployed ([plan, Stage B](plans/agent-v4.md)). A stricter rule would
+  be tuned on these same 3 traps.
+- **Result:** v3 stays deployed. v3 was tuned on the synthetic cases and v4 on the 30 real PRs,
+  and each wins where it was tuned.
 
 ## Tests and tooling
 

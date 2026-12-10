@@ -1,0 +1,225 @@
+{
+ "case": "bug-08-sql-injection",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "5e82ac8da1923a375a5a6b0c157a514e25bd2195",
+ "started_at": "2026-12-08T16:21:39.140728+00:00",
+ "wall_seconds": 17.0,
+ "run": {
+  "id": 126,
+  "head_sha": "5e82ac8da1923a375a5a6b0c157a514e25bd2195",
+  "status": "completed",
+  "started_at": "2026-12-08 16:21:39.296842+00:00",
+  "finished_at": "2026-12-08 16:21:56.148592+00:00",
+  "tokens_in": 8583,
+  "tokens_out": 425,
+  "cost_usd": "0.001542450",
+  "llm_calls": 4,
+  "cached_calls": 3,
+  "tokens_saved": 4283,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2707,
+   "tokens_out": 192,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.41
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2896,
+   "tokens_out": 39,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.22
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See \\'failed_generation\\' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"output_parse_failed\",\"failed_generation\":\"We need verify if injection ris",
+   "latency_s": 1.91
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2980,
+   "tokens_out": 194,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.2
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [
+  {
+   "file": "orders/api.py",
+   "tool": "semgrep",
+   "line": 12,
+   "code": "sql-built-from-strings",
+   "message": "SQL built with string formatting. Use query parameters to avoid SQL injection.",
+   "lane": "security"
+  }
+ ],
+ "findings": [
+  {
+   "id": 336,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "orders/api.py",
+   "line_start": 12,
+   "line_end": 12,
+   "category": "security",
+   "severity": "high",
+   "title": "SQL injection risk due to string interpolation in query",
+   "explanation": "The function builds an SQL statement by directly interpolating the `order_ref` parameter into the query string. An attacker can craft a malicious `order_ref` value to execute arbitrary SQL, leading to data leakage or modification.",
+   "suggested_fix": "Use parameterized queries, e.g., `conn.execute(\"SELECT total FROM orders WHERE ref = ?\", (order_ref,))`.",
+   "verdict": "confirmed",
+   "verdict_reason": "The added order_total function builds an SQL statement by directly inserting the unescaped order_ref value, creating a SQL injection vulnerability.",
+   "evidence": [
+    {
+     "why": "SQL query interpolates order_ref directly via f-string, no parameterization, allowing injection",
+     "line": 12,
+     "path": "orders/api.py",
+     "quote": "return conn.execute(f\"SELECT total FROM orders WHERE ref = '{order_ref}'\").fetchone()[0]"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The newly added function builds an SQL statement by directly inserting the unescaped order_ref value, creating a SQL injection vulnerability.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "SQL query uses f-string interpolation of order_ref without parameterization, allowing injection",
+        "line": 12,
+        "path": "orders/api.py",
+        "quote": "return conn.execute(f\"SELECT total FROM orders WHERE ref = '{order_ref}'\").fetchone()[0]"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2707,
+     "tokens_out": 192,
+     "latency_ms": 1406
+    },
+    {
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def order_total"
+     },
+     "result_chars": 94,
+     "result_summary": "Lines containing 'def order_total':\norders/api.py:9: def order_total(order_ref: str) -> float:",
+     "tokens_in": 2896,
+     "tokens_out": 39,
+     "latency_ms": 1266
+    },
+    {
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"output_parse_failed\",\"failed_generation\":\"We need verify if injection risk is real. Check u",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 1906
+    },
+    {
+     "step_no": 4,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added order_total function builds an SQL statement by directly inserting the unescaped order_ref value, creating a SQL injection vulnerability.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "SQL query interpolates order_ref directly via f-string, no parameterization, allowing injection",
+        "line": 12,
+        "path": "orders/api.py",
+        "quote": "return conn.execute(f\"SELECT total FROM orders WHERE ref = '{order_ref}'\").fetchone()[0]"
+       }
+      ]
+     },
+     "result_chars": 158,
+     "result_summary": "confirmed: The added order_total function builds an SQL statement by directly inserting the unescaped order_ref value, creating a SQL injection vulnerability.",
+     "tokens_in": 2980,
+     "tokens_out": 194,
+     "latency_ms": 1204
+    }
+   ]
+  },
+  {
+   "id": 337,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "orders/api.py",
+   "line_start": 12,
+   "line_end": 12,
+   "category": "idiom",
+   "severity": "high",
+   "title": "Use of f-string in SQL query",
+   "explanation": "The code constructs an SQL statement with an f-string, directly interpolating the `order_ref` parameter. This is not idiomatic Python for database access and can lead to SQL injection vulnerabilities. The standard approach is to use parameterized queries provided by the database API.",
+   "suggested_fix": "Replace the f-string with a parameterized query, e.g. `conn.execute(\"SELECT total FROM orders WHERE ref = ?\", (order_ref,)).fetchone()[0]`.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 336,
+   "agent_steps": []
+  },
+  {
+   "id": 338,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "orders/api.py",
+   "line_start": 12,
+   "line_end": 12,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential NoneType error when order reference is not found",
+   "explanation": "If the given `order_ref` does not exist in the database, `fetchone()` returns `None`. Attempting to index `[0]` on `None` raises a `TypeError`, causing the request to crash.",
+   "suggested_fix": "Check for a `None` result before indexing, e.g.,\n```python\nrow = conn.execute(...).fetchone()\nif row is None:\n    return 0.0  # or raise a custom NotFound error\nreturn row[0]\n```",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 336,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:126 -->\n### Automated review of `5e82ac8`\nFound 1 confirmed issue(s): 1 high.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0015 at list prices (free tier; agent $0.0015); 3 of 3 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "orders/api.py",
+    "line": 12,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 security \u00b7 SQL injection risk due to string interpolation in query\n\nThe function builds an SQL statement by directly interpolating the `order_ref` parameter into the query string. An attacker can craft a malicious `order_ref` value to execute arbitrary SQL, leading to data leakage or modification.\n\n**Suggested fix:** Use parameterized queries, e.g., `conn.execute(\"SELECT total FROM orders WHERE ref = ?\", (order_ref,))`.\n\n_Checked against `orders/api.py:12`_"
+   }
+  ]
+ }
+}

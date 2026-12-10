@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/amn-00/pr-review-agent/actions/workflows/ci.yml)
 
-**An LLM agent that reviews GitHub pull requests: built to run reliably in production, tested
-on real pull requests, and fixed using what that test found.**
+**An LLM agent that reviews GitHub pull requests: built to run reliably in production, then
+tested on real pull requests, with every fix checked on two benchmarks.**
 
 1. **Built for production.** A hand-written tool-using agent, a job queue, token budgets and
    recovery. 0 duplicate or lost reviews across 1,850 load-test webhooks and every failure test:
@@ -17,14 +17,18 @@ on real pull requests, and fixed using what that test found.**
 4. **The agent's logs showed why.** 10 of the 15 were never really checked: Groq rejected the
    agent's tool calls and a last-resort call with no tools still said "confirmed" (7), or the
    agent confirmed without looking (3).
-5. **Rules in code fixed it; rules in the prompt didn't.** Written into the prompt, the fixes
-   still let 7 of the 15 through. Enforced in code (agent v4, branch `agent-v4`), they cut it to
-   1 inline comment, a true but minor one: **11 wrong → 0**
+5. **Rules in code fixed what the real-world test found; rules in the prompt didn't.** Written
+   into the prompt, the fixes still let 7 of v3's 15 comments through. Enforced in code (agent
+   v4), they cut it to 1 inline comment, a true but minor one: **11 wrong → 0**.
+6. **A second benchmark caught the trade-off.** On the synthetic benchmark, which v3 had been
+   tuned on, v4 posted 2 of 3 traps (v3: 0) and its precision fell from 78% to 64%. The logs
+   showed that a "look before you confirm" rule is met by any look, even at the file the agent
+   was already shown, and that one of v3's clean trap results was luck. Each version wins on the
+   cases it was tuned on. v4 failed the rule set before the run, so it isn't deployed
    ([case study](docs/case-study.md)).
 
-**Status: a research prototype.** v4 was fixed using these same 30 PRs, so this shows the fixes
-do what they were meant to, not that v4 is good on new code. Two checks are next: that it still
-catches the benchmark's planted bugs, and a run on 24 held-back PRs, already picked and saved
+**Status: a research prototype.** The deployed bot runs v3. The 24 held-back real PRs, picked
+and saved before any of this, are what would show which version is better on new code
 ([plan](docs/plans/agent-v4.md)).
 
 **See a real review:** [pr-agent-playground#6](https://github.com/amn-00/pr-agent-playground/pull/6),
@@ -238,7 +242,7 @@ no AI, 65% ([realworld/baselines.md](realworld/baselines.md)).
 - **No recall:** nobody knows every problem in real code.
 - **One reading of the code:** the labels are a single reading, with the reasoning in each note.
 
-**What changed: agent v4** (branch `agent-v4`, [plan and results](docs/plans/agent-v4.md)).
+**What changed: agent v4** (not deployed, [plan and results](docs/plans/agent-v4.md)).
 Each change answers one of the failure patterns above:
 - A step Groq rejects is retried instead of lost, and its rate-limit wait no longer counts as the
   agent's working time.
@@ -258,9 +262,10 @@ still confirmed. Enforced in code, on the same 15 of v3's inline comments:
 | Of those, labelled wrong | 11 | 0 |
 
 **The catch:** these 30 PRs shaped v4, so this shows the fixes do what they were meant to, not
-that v4 is good on new code. Whether v4 still catches the synthetic benchmark's planted bugs is
-Stage B; a test on the 24 PRs reserved in `prs.json`, which no version has seen, is what would
-show it generalizes.
+that v4 is good on new code. On the synthetic benchmark, v4 caught 13 of 16 planted bugs but
+posted 2 of 3 traps, so it failed the rule set before the run, and the deployed bot stays on v3
+([eval results](#eval-results)). A test on the 24 PRs reserved in `prs.json`, which no version
+has seen, is what would settle it.
 
 ### The replay benchmark, step by step
 
@@ -296,24 +301,30 @@ waiting for a review to finish (`replay.py`) and the run details (`collect.py`).
 - **Scoring:** by file, line overlap and category, checked by hand, with no LLM judge. Inline
   comments are scored; collapsed suggestions are listed separately.
 
-| Metric (23 cases) | Pipeline only | + agent v1 (first version) | + agent v3 (shipped) |
-|---|---|---|---|
-| Bugs caught | 14/16 (88%) | 12/16 (75%) | 14/16 (88%) |
-| Traps posted | 3/3 | 0/3 | 0/3 |
-| Clean PRs with a false positive | 1/5 | 1/5 | 1/5 |
-| False positives | 11 (0.48 per PR) | 5 (0.22 per PR) | 5 (0.22 per PR) |
-| Precision (inline comments) | 62% | 74% | 78% |
-| Cost per PR (Groq list prices) | $0.0010 | $0.0024 | $0.0027 |
-| Latency per PR (average, max) | 6 s, 6 s | 56 s, 129 s | 52 s, 181 s |
+| Metric (23 cases) | Pipeline only | + agent v1 (first version) | + agent v3 (deployed) | + agent v4 (not deployed) |
+|---|---|---|---|---|
+| Bugs caught | 14/16 (88%) | 12/16 (75%) | 14/16 (88%) | 13/16 (81%) |
+| Traps posted | 3/3 | 0/3 | 0/3 | 2/3 |
+| Clean PRs with a false positive | 1/5 | 1/5 | 1/5 | 1/5 |
+| False positives | 11 (0.48 per PR) | 5 (0.22 per PR) | 5 (0.22 per PR) | 9 (0.39 per PR) |
+| Precision (inline comments) | 62% | 74% | 78% | 64% |
+| Cost per PR (Groq list prices) | $0.0010 | $0.0024 | $0.0027 | $0.0031 |
+| Latency per PR (average, max) | 6 s, 6 s | 56 s, 129 s | 52 s, 181 s | 73 s, 268 s |
 
 Most of the agent's latency is waiting for Groq's free-tier per-minute token limit: 40 s per PR
 for v3, summed over parallel calls.
 
 **What it shows:**
-- **The agent removes false positives without losing bugs, and that isn't luck.** It kept all
-  18 of the pipeline's comments that found a planted bug, and removed 6 of the 11 that didn't,
-  including all 3 traps. If it had removed 6 comments at random, the chance of sparing every
-  bug comment is p ≈ 0.001 (Fisher's exact test).
+- **v3 removed false positives without losing bugs.** It kept all 18 of the pipeline's comments
+  that found a planted bug, and removed 6 of the 11 that didn't, including all 3 traps. If it
+  had removed 6 comments at random, the chance of sparing every bug comment is p ≈ 0.001
+  (Fisher's exact test).
+- **But one run is one sample, and part of each score is luck.** v4, judging the same
+  candidates, removed only 4 comments, 2 of them on planted bugs (p = 0.49 on the same test).
+  The step logs show v3 had also judged trap-02 a bug: it was kept off only because v3's quote
+  cited a file that doesn't exist. v4 lost the planted pickle bug in inj-01 the same way, with a
+  quote on the wrong line. v3 was tuned on these cases and v4 on the real-world PRs, and each
+  wins where it was tuned.
 - **v3's gain over v1 can't be told from noise.** v3 keeps 2 real bugs that v1 dropped, and both
   have 5 false positives. 2 against 0 gives p = 0.5 on a sign test: the right direction, too few
   cases to show it.
@@ -326,11 +337,11 @@ for v3, summed over parallel calls.
 
   The agent can only judge what the lanes report.
 
-| Held-out (4 cases) | Pipeline only | + agent v1 | + agent v3 |
-|---|---|---|---|
-| Bugs caught | 2/2 | 2/2 | 2/2 |
-| False positives | 0 | 0 | 0 |
-| Traps posted | 0/1 | 0/1 | 0/1 |
+| Held-out (4 cases) | Pipeline only | + agent v1 | + agent v3 | + agent v4 |
+|---|---|---|---|---|
+| Bugs caught | 2/2 | 2/2 | 2/2 | 2/2 |
+| False positives | 0 | 0 | 0 | 0 |
+| Traps posted | 0/1 | 0/1 | 0/1 | 0/1 |
 
 **The limits, plainly:**
 - **It's a synthetic benchmark.** 23 small synthetic Python cases: benchmark designed and
@@ -341,15 +352,17 @@ for v3, summed over parallel calls.
   previous run's results, so v3's scores here are optimistic.
 - **The held-out cases can't show what the agent adds.** The pipeline alone already caught both
   bugs with no false positives. No lane reported anything on the one trap, so the agent had
-  nothing to drop. The held-out set shows v3 didn't break anything on unseen cases, and nothing
-  more.
+  nothing to drop. The held-out set shows v3 and v4 didn't break anything on unseen cases, and
+  nothing more.
 - **There's one sample per case and mode.** Run-to-run variance wasn't measured. A difference of
   one or two findings between columns is within noise.
 - **Scoring is strict.** A finding that matches no label counts as a false positive, even when
   it's arguable, like an unhandled `int()` on an environment variable.
 
-Full reports: [evals/results/agent-v3/report-vs-baseline.md](evals/results/agent-v3/report-vs-baseline.md)
-and [evals/results/heldout-v3/report.md](evals/results/heldout-v3/report.md).
+Full reports: [evals/results/agent-v3/report-vs-baseline.md](evals/results/agent-v3/report-vs-baseline.md),
+[evals/results/heldout-v3/report.md](evals/results/heldout-v3/report.md), and for v4 against v3,
+[evals/results/agent-v4/report.md](evals/results/agent-v4/report.md) and
+[evals/results/heldout-v4/report.md](evals/results/heldout-v4/report.md).
 
 ## Load and failure tests
 
@@ -436,7 +449,8 @@ Opening the service's URL shows a read-only page of its latest reviews. For one 
 ## Known limits
 
 - **Its comments aren't reliable on real code.** v3, the deployed agent, was wrong on 11 of 15
-  real-world comments. v4 fixes the measured causes but hasn't been tested on new PRs yet.
+  real-world comments. v4 fixes the measured causes on those PRs, but posted 2 of 3 traps on
+  the synthetic benchmark and hasn't been tested on new PRs, so it isn't deployed.
 - **The agent can't read the code of the libraries a project uses,** so it can't check claims
   about how they behave. v4 refuses to confirm such claims rather than guess.
 - **Throughput is set by Groq's free tier:** 8K tokens a minute, and about 5 agent-checked PRs a

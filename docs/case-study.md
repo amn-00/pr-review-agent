@@ -3,8 +3,8 @@
 **Short version:** I built a GitHub App that reviews pull requests with an LLM pipeline and a
 tool-using agent. On a benchmark I designed, it looked good. On 30 real pull requests, chosen
 before it saw them, **0 of its 15 comments were real problems**. Reading the agent's own logs
-showed why, and the fixes that worked were the ones enforced in code, not the ones written into
-the prompt.
+showed why. The fixes that worked were the ones enforced in code, not the ones written into the
+prompt, and a second benchmark showed what they traded away.
 
 ## 1. What I built
 
@@ -31,8 +31,8 @@ wrong but is safe). With the agent checking each finding:
 | Precision of comments | 62% | 78% |
 
 The agent removed 6 comments and all 6 were false alarms. Picking 6 at random and sparing every
-real one has about a 0.1% chance, so this wasn't luck. But I had written these cases, and I had
-tuned the agent on them.
+real one has about a 0.1% chance, so it wasn't random. But I had written these cases, and I had
+tuned the agent on them (and section 7 shows one of the 6 was luck after all).
 
 ## 3. The real test
 
@@ -132,9 +132,29 @@ xychart-beta
 The one left is true, but minor.
 
 **What this does and doesn't show:** these are the same PRs that shaped v4. It shows the fixes
-do what they were meant to, not that v4 is good on new code. Two checks remain: that v4 still
-catches the benchmark's planted bugs, so it's careful rather than silent, and a run on the 24
-held-back PRs.
+do what they were meant to, not that v4 is good on new code.
+
+**The second check, my synthetic benchmark.** Before running it, I wrote down what v4 had to
+do: catch at least 13 of the 16 planted bugs, and post none of the 3 traps.
+
+| My benchmark (23 cases) | v3 | v4 |
+|---|---|---|
+| Planted bugs caught | 14 of 16 | 13 of 16 |
+| Traps posted | 0 of 3 | **2 of 3** |
+| Precision of comments | 78% | 64% |
+
+v4 failed. The step logs showed two things:
+- **A rule checks only what it says.** On one trap, Groq rejected v4's first step and it tried
+  to confirm without looking. The "look first" rule made it look, and it read the file it had
+  already been shown, then confirmed.
+- **Part of v3's clean score was luck.** On another trap, v3 had also judged the safe code a
+  bug. It was kept off only because its quote cited a file that doesn't exist. v4 lost one
+  planted bug the same way, with a quote on the wrong line.
+
+So **each version wins on the cases it was tuned on:** v3 on my benchmark, v4 on these 30 PRs.
+On the 4 held-out cases they tie, but those are too easy to tell agents apart. By the rule I
+set before the run, v4 isn't deployed. The 24 held-back real PRs, chosen before any of this,
+are what would decide between them.
 
 ## 8. What I'd tell someone building one
 
@@ -145,10 +165,14 @@ held-back PRs.
 3. **A fallback has to fail safe.** "When in doubt, still answer" turned into "when in doubt,
    confirm".
 4. **Enforce rules in code.** The model skipped rules written into its prompt. The same rules
-   enforced by the code held.
-5. **Compare with a dumb baseline.** "Three times more likely than other lines" sounded like
+   enforced by the code held, but only to the letter: "look before you confirm" was met by a
+   look at the file it already had.
+5. **Check every fix on a second benchmark, and set the pass rule first.** The fix for real
+   code made my synthetic results worse. Each version won only where it was tuned, and the rule
+   written before the run decided: not deployed.
+6. **Compare with a dumb baseline.** "Three times more likely than other lines" sounded like
    skill. A one-line rule did better.
-6. **Infrastructure is the part that worked.** Exactly-once processing, recovery and budgets
+7. **Infrastructure is the part that worked.** Exactly-once processing, recovery and budgets
    held up under every failure test. That part transfers to any LLM agent.
 
 The code, the data and every label are in this repository: [README](../README.md),

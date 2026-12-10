@@ -1,0 +1,271 @@
+{
+ "case": "bug-07-inverted-permission",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "86139188a154a6bfb5019d1efb334e9ee7b47b31",
+ "started_at": "2026-12-08T16:36:51.134113+00:00",
+ "wall_seconds": 59.0,
+ "run": {
+  "id": 132,
+  "head_sha": "86139188a154a6bfb5019d1efb334e9ee7b47b31",
+  "status": "completed",
+  "started_at": "2026-12-08 16:36:51.299778+00:00",
+  "finished_at": "2026-12-08 16:37:50.075125+00:00",
+  "tokens_in": 10877,
+  "tokens_out": 752,
+  "cost_usd": "0.002082750",
+  "llm_calls": 4,
+  "cached_calls": 6,
+  "tokens_saved": 7942,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2651,
+   "tokens_out": 68,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.39
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2671,
+   "tokens_out": 402,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 2.0
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2742,
+   "tokens_out": 30,
+   "waited_s": 41.86,
+   "error": null,
+   "latency_s": 42.62
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2813,
+   "tokens_out": 252,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 3.38
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 350,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "docs_app/permissions.py",
+   "line_start": 6,
+   "line_end": 7,
+   "category": "bug",
+   "severity": "high",
+   "title": "Incorrect permission check logic",
+   "explanation": "The condition `if user.is_admin or user.id != document.owner_id:` allows editing when the user is not the owner (and not an admin) and blocks the owner, which is opposite of the intended behavior described in the docstring.",
+   "suggested_fix": "Change the condition to `if not (user.is_admin or user.id == document.owner_id):` and raise the error in that branch, or invert the logic accordingly.",
+   "verdict": "uncertain",
+   "verdict_reason": "confirmed without evidence from code it read (the quote for docs_app/permissions.py:5 isn't on that line): The function's docstring says only owners or admins may edit, but the condition returns (allows) when the user is an admin OR not the owner, which incorrectly permits non\u2011owners and blocks owners, matching the finding's description.",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The function's docstring says only owners or admins may edit, but the condition returns (allows) when the user is an admin OR not the owner, which incorrectly permits non\u2011owners and blocks owners, matching the finding's description.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "function definition",
+        "line": 5,
+        "path": "docs_app/permissions.py",
+        "quote": "def check_can_edit(user: User, document: Document) -> None:"
+       },
+       {
+        "why": "docstring describes intended logic",
+        "line": 5,
+        "path": "docs_app/permissions.py",
+        "quote": "\"\"\"Only the document's owner or an admin may edit it.\"\"\""
+       },
+       {
+        "why": "condition is opposite of intended logic",
+        "line": 6,
+        "path": "docs_app/permissions.py",
+        "quote": "if user.is_admin or user.id != document.owner_id:"
+       },
+       {
+        "why": "allows edit when condition true, blocking owner when false",
+        "line": 7,
+        "path": "docs_app/permissions.py",
+        "quote": "return"
+       }
+      ]
+     },
+     "result_chars": 350,
+     "result_summary": "uncertain: confirmed without evidence from code it read (the quote for docs_app/permissions.py:5 isn't on that line): The function's docstring says only owners or admins may edit, but the condition returns (allows) when the user is an admin OR not the owner, which incorrectly permits non\u2011owners and ",
+     "tokens_in": 2671,
+     "tokens_out": 402,
+     "latency_ms": 2000
+    }
+   ]
+  },
+  {
+   "id": 351,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "docs_app/editing.py",
+   "line_start": 5,
+   "line_end": 8,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Document changes are not persisted to the database",
+   "explanation": "The function updates the document's body attribute but never calls `document.save()`, so the modification will not be saved in the database. Callers expecting the change to be persisted will see stale data.",
+   "suggested_fix": "Add `document.save(update_fields=[\"body\"])` before returning the document.",
+   "verdict": "confirmed",
+   "verdict_reason": "The function modifies the Document instance but never saves it, so changes are not persisted to the database.",
+   "evidence": [
+    {
+     "why": "Updates the document's body field",
+     "line": 7,
+     "path": "docs_app/editing.py",
+     "quote": "document.body = body"
+    },
+    {
+     "why": "Returns the document without calling document.save()",
+     "line": 8,
+     "path": "docs_app/editing.py",
+     "quote": "return document"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "update_body("
+     },
+     "result_chars": 127,
+     "result_summary": "Lines containing 'update_body(':\ndocs_app/editing.py:5: def update_body(user: User, document: Document, body: str) -> Document:",
+     "tokens_in": 2651,
+     "tokens_out": 68,
+     "latency_ms": 1438
+    },
+    {
+     "step_no": 2,
+     "tool": "find_callers",
+     "args_json": {
+      "symbol": "update_body"
+     },
+     "result_chars": 34,
+     "result_summary": "Uses of 'update_body': no matches.",
+     "tokens_in": 2742,
+     "tokens_out": 30,
+     "latency_ms": 42625
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The function modifies the Document instance but never saves it, so changes are not persisted to the database.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Updates the document's body field",
+        "line": 7,
+        "path": "docs_app/editing.py",
+        "quote": "document.body = body"
+       },
+       {
+        "why": "Returns the document without calling document.save()",
+        "line": 8,
+        "path": "docs_app/editing.py",
+        "quote": "return document"
+       }
+      ]
+     },
+     "result_chars": 120,
+     "result_summary": "confirmed: The function modifies the Document instance but never saves it, so changes are not persisted to the database.",
+     "tokens_in": 2813,
+     "tokens_out": 252,
+     "latency_ms": 3375
+    }
+   ]
+  },
+  {
+   "id": 352,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "docs_app/permissions.py",
+   "line_start": 6,
+   "line_end": 6,
+   "category": "security",
+   "severity": "high",
+   "title": "Incorrect permission check allows unauthorized edits",
+   "explanation": "The condition `if user.is_admin or user.id != document.owner_id:` returns for admins **or** any user whose ID is not the owner, effectively granting edit rights to anyone who is not the owner. This bypasses the intended access control and lets unauthorized users edit documents.",
+   "suggested_fix": "Change the logical operator to `and` so that only admins or the document owner are allowed: `if user.is_admin or user.id == document.owner_id:`",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 350,
+   "agent_steps": []
+  },
+  {
+   "id": 353,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "docs_app/permissions.py",
+   "line_start": 6,
+   "line_end": 6,
+   "category": "readability",
+   "severity": "high",
+   "title": "Confusing edit permission check logic",
+   "explanation": "The condition `if user.is_admin or user.id != document.owner_id:` allows non\u2011owner, non\u2011admin users to pass and returns, which is the opposite of the intended logic. This makes the code hard to understand and error\u2011prone.",
+   "suggested_fix": "Rewrite the condition to explicitly check for allowed users, e.g.\n```python\nif not user.is_admin and user.id != document.owner_id:\n    raise PermissionError(...)\n```",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 350,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:132 -->\n### Automated review of `8613918`\nFound 1 confirmed issue(s): 1 medium.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 1 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0021 at list prices (free tier; agent $0.0021); 6 of 6 lane call(s) answered from cache.\n\n<details><summary>Uncertain (not posted): 1</summary>\n\n- `docs_app/permissions.py:6` **high** Incorrect permission check logic \u2014 confirmed without evidence from code it read (the quote for docs_app/permissions.py:5 isn't on that line): The function's docstring says only owners or admins may edit, but the condition returns (allows) when the user is an admin OR not the owner, which incorrectly permits non\u2011owners and blocks owners, matching the finding's description.\n\n</details>",
+  "comments": [
+   {
+    "path": "docs_app/editing.py",
+    "line": 8,
+    "side": "RIGHT",
+    "body": "**medium** \u00b7 bug \u00b7 Document changes are not persisted to the database\n\nThe function updates the document's body attribute but never calls `document.save()`, so the modification will not be saved in the database. Callers expecting the change to be persisted will see stale data.\n\n**Suggested fix:** Add `document.save(update_fields=[\"body\"])` before returning the document.\n\n_Checked against `docs_app/editing.py:7`, `docs_app/editing.py:8`_",
+    "start_line": 5,
+    "start_side": "RIGHT"
+   }
+  ]
+ }
+}

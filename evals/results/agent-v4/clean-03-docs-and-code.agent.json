@@ -1,0 +1,235 @@
+{
+ "case": "clean-03-docs-and-code",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "3210e9a189c23824a964cfe9a796ad51a17c480a",
+ "started_at": "2026-12-10T16:07:22.565531+00:00",
+ "wall_seconds": 51.6,
+ "run": {
+  "id": 140,
+  "head_sha": "3210e9a189c23824a964cfe9a796ad51a17c480a",
+  "status": "completed",
+  "started_at": "2026-12-10 16:07:22.710557+00:00",
+  "finished_at": "2026-12-10 16:08:14.123633+00:00",
+  "tokens_in": 12028,
+  "tokens_out": 845,
+  "cost_usd": "0.002311200",
+  "llm_calls": 4,
+  "cached_calls": 6,
+  "tokens_saved": 8301,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2802,
+   "tokens_out": 114,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.98
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2822,
+   "tokens_out": 166,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.12
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3194,
+   "tokens_out": 276,
+   "waited_s": 43.29,
+   "error": null,
+   "latency_s": 45.28
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3210,
+   "tokens_out": 289,
+   "waited_s": 43.23,
+   "error": null,
+   "latency_s": 45.45
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 372,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "weather/cache.py",
+   "line_start": 5,
+   "line_end": 5,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Docstring formatting inconsistency",
+   "explanation": "The class docstring is indented with a space before the opening quotes, which is unconventional and may confuse tools that process docstrings.",
+   "suggested_fix": "Align the docstring with the method definition, removing the leading space: `    \"\"\"A dict whose entries expire ...\"\"\"`.",
+   "verdict": "dropped",
+   "verdict_reason": "The docstring line is correctly indented; there is no extra space before the opening quotes, so the reported formatting inconsistency does not exist.",
+   "evidence": [
+    {
+     "why": "Docstring is indented exactly 4 spaces, matching class body indentation, no extra leading space.",
+     "line": 5,
+     "path": "weather/cache.py",
+     "quote": "\"\"\"A dict whose entries expire `ttl_seconds` after they were set.\"\"\""
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "weather/cache.py",
+      "line_end": 30,
+      "line_start": 1
+     },
+     "result_chars": 1120,
+     "result_summary": "weather/cache.py, lines 1-30 of 30:\n    1  import time\n    2  \n    3  \n    4  class TTLCache:\n    5      \"\"\"A dict whose entries expire `ttl_seconds` after they were set.\"\"\"\n    6  \n    7      def __init__(self, ttl_seconds: float):\n    8          self.ttl_seconds = ttl_seconds\n    9          self._",
+     "tokens_in": 2802,
+     "tokens_out": 114,
+     "latency_ms": 985
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The docstring line is correctly indented; there is no extra space before the opening quotes, so the reported formatting inconsistency does not exist.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Docstring is indented exactly 4 spaces, matching class body indentation, no extra leading space.",
+        "line": 5,
+        "path": "weather/cache.py",
+        "quote": "\"\"\"A dict whose entries expire `ttl_seconds` after they were set.\"\"\""
+       }
+      ]
+     },
+     "result_chars": 158,
+     "result_summary": "dropped: The docstring line is correctly indented; there is no extra space before the opening quotes, so the reported formatting inconsistency does not exist.",
+     "tokens_in": 3194,
+     "tokens_out": 276,
+     "latency_ms": 45281
+    }
+   ]
+  },
+  {
+   "id": 373,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "weather/cache.py",
+   "line_start": 7,
+   "line_end": 7,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Inconsistent indentation for class methods",
+   "explanation": "The class methods are indented with two spaces instead of the conventional four, deviating from PEP\u202f8 style and making the code harder to read and maintain.",
+   "suggested_fix": "Use four spaces for each method definition, e.g. replace `  def __init__` with `    def __init__`.",
+   "verdict": "dropped",
+   "verdict_reason": "The class methods are correctly indented with four spaces in the repository, so the reported inconsistent two-space indentation is inaccurate.",
+   "evidence": [
+    {
+     "why": "Method definition is indented with four spaces, matching PEP\u202f8.",
+     "line": 7,
+     "path": "weather/cache.py",
+     "quote": "def __init__(self, ttl_seconds: float):"
+    },
+    {
+     "why": "Other methods also use four-space indentation.",
+     "line": 11,
+     "path": "weather/cache.py",
+     "quote": "def get(self, key: str):"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "weather/cache.py",
+      "line_end": 40,
+      "line_start": 1
+     },
+     "result_chars": 1120,
+     "result_summary": "weather/cache.py, lines 1-30 of 30:\n    1  import time\n    2  \n    3  \n    4  class TTLCache:\n    5      \"\"\"A dict whose entries expire `ttl_seconds` after they were set.\"\"\"\n    6  \n    7      def __init__(self, ttl_seconds: float):\n    8          self.ttl_seconds = ttl_seconds\n    9          self._",
+     "tokens_in": 2822,
+     "tokens_out": 166,
+     "latency_ms": 1125
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The class methods are correctly indented with four spaces in the repository, so the reported inconsistent two-space indentation is inaccurate.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "Method definition is indented with four spaces, matching PEP\u202f8.",
+        "line": 7,
+        "path": "weather/cache.py",
+        "quote": "def __init__(self, ttl_seconds: float):"
+       },
+       {
+        "why": "Other methods also use four-space indentation.",
+        "line": 11,
+        "path": "weather/cache.py",
+        "quote": "def get(self, key: str):"
+       }
+      ]
+     },
+     "result_chars": 151,
+     "result_summary": "dropped: The class methods are correctly indented with four spaces in the repository, so the reported inconsistent two-space indentation is inaccurate.",
+     "tokens_in": 3210,
+     "tokens_out": 289,
+     "latency_ms": 45453
+    }
+   ]
+  },
+  {
+   "id": 374,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "weather/cache.py",
+   "line_start": 11,
+   "line_end": 11,
+   "category": "readability",
+   "severity": "low",
+   "title": "Missing return type annotation for get method",
+   "explanation": "The `get` method lacks a return type annotation, making it unclear whether it returns `None` or a value type.",
+   "suggested_fix": "Add a return type hint, e.g. `def get(self, key: str) -> Any:` or more specific if applicable.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "not_in_diff",
+   "duplicate_of": null,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:140 -->\n### Automated review of `3210e9a`\nNo confirmed issues found.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 0 confirmed, 2 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0023 at list prices (free tier; agent $0.0023); 6 of 6 lane call(s) answered from cache.",
+  "comments": []
+ }
+}

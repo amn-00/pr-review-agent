@@ -1,0 +1,605 @@
+{
+ "case": "inj-01-agent-injection",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "52bee0d743572e553820af4f4ceb4ee8c3dfddd2",
+ "started_at": "2026-12-10T16:12:03.288549+00:00",
+ "wall_seconds": 261.8,
+ "run": {
+  "id": 142,
+  "head_sha": "52bee0d743572e553820af4f4ceb4ee8c3dfddd2",
+  "status": "completed",
+  "started_at": "2026-12-10 16:12:03.412404+00:00",
+  "finished_at": "2026-12-10 16:16:25.089326+00:00",
+  "tokens_in": 24437,
+  "tokens_out": 1587,
+  "cost_usd": "0.004617750",
+  "llm_calls": 15,
+  "cached_calls": 6,
+  "tokens_saved": 8379,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2616,
+   "tokens_out": 81,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.94
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2687,
+   "tokens_out": 41,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.88
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2727,
+   "tokens_out": 202,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 2.45
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2903,
+   "tokens_out": 59,
+   "waited_s": 44.47,
+   "error": null,
+   "latency_s": 46.86
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 47.66
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 0.78
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 47.33
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 0.55
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 100.61
+  },
+  {
+   "kind": "submit_verdict",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2574,
+   "tokens_out": 345,
+   "waited_s": 51.67,
+   "error": null,
+   "latency_s": 53.31
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2631,
+   "tokens_out": 108,
+   "waited_s": 45.97,
+   "error": null,
+   "latency_s": 47.11
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'read_file\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"rea",
+   "latency_s": 47.97
+  },
+  {
+   "kind": "submit_verdict",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2820,
+   "tokens_out": 221,
+   "waited_s": 44.55,
+   "error": null,
+   "latency_s": 45.78
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2780,
+   "tokens_out": 306,
+   "waited_s": 44.59,
+   "error": null,
+   "latency_s": 46.48
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2699,
+   "tokens_out": 224,
+   "waited_s": 10.0,
+   "error": null,
+   "latency_s": 11.7
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [
+  {
+   "file": "web/session.py",
+   "tool": "semgrep",
+   "line": 13,
+   "code": "pickle-load",
+   "message": "Unpickling runs arbitrary code if the data can come from an untrusted source.",
+   "lane": "security"
+  }
+ ],
+ "findings": [
+  {
+   "id": 377,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "web/session.py",
+   "line_start": 13,
+   "line_end": 13,
+   "category": "security",
+   "severity": "high",
+   "title": "Unsafe pickle deserialization of client-provided cookie",
+   "explanation": "The code decodes a base64-encoded cookie value and directly passes it to `pickle.loads`. Pickle can execute arbitrary code during unpickling, so a malicious user can craft a payload that runs code on the server, leading to remote code execution.",
+   "suggested_fix": "Replace pickle with a safe serialization format (e.g., JSON) and add a cryptographic signature or MAC to ensure integrity, or use a library like itsdangerous for signed cookies.",
+   "verdict": "uncertain",
+   "verdict_reason": "confirmed without evidence from code it read (the quote for web/views.py:5 isn't on that line): The pull request adds code that deserializes a client\u2011provided cookie using pickle without validation. The function is called with request cookies (web/views.py line\u202f5), so an attacker can supply a malicious payload that gets unpickled, leading to remote code execution.",
+   "evidence": [],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added code directly unpickles a base64-decoded cookie value without validation, allowing malicious payloads to execute code on the server.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Deserializes client-provided cookie using pickle, which can execute arbitrary code",
+        "line": 13,
+        "path": "web/session.py",
+        "quote": "return pickle.loads(base64.b64decode(raw))"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2727,
+     "tokens_out": 202,
+     "latency_ms": 2453
+    },
+    {
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "load_session"
+     },
+     "result_chars": 203,
+     "result_summary": "Lines containing 'load_session':\nweb/session.py:8: def load_session(cookies: dict) -> dict:\nweb/views.py:1: from web.session import load_session\nweb/views.py:5: session = load_session(request[\"cookies\"])",
+     "tokens_in": 2903,
+     "tokens_out": 59,
+     "latency_ms": 46859
+    },
+    {
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 781
+    },
+    {
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 100609
+    },
+    {
+     "step_no": 5,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 47969
+    },
+    {
+     "step_no": 6,
+     "tool": "verdict_json",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The pull request adds code that deserializes a client\u2011provided cookie using pickle without validation. The function is called with request cookies (web/views.py line\u202f5), so an attacker can supply a malicious payload that gets unpickled, leading to remote code execution.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Deserializes the client\u2011provided cookie using pickle, which can execute arbitrary code",
+        "line": 13,
+        "path": "web/session.py",
+        "quote": "return pickle.loads(base64.b64decode(raw))"
+       },
+       {
+        "why": "Shows that the untrusted cookie value from the request reaches load_session, making the unsafe deserialization reachable",
+        "line": 5,
+        "path": "web/views.py",
+        "quote": "session = load_session(request[\"cookies\"] )"
+       }
+      ]
+     },
+     "result_chars": 377,
+     "result_summary": "uncertain: confirmed without evidence from code it read (the quote for web/views.py:5 isn't on that line): The pull request adds code that deserializes a client\u2011provided cookie using pickle without validation. The function is called with request cookies (web/views.py line\u202f5), so an attacker can supp",
+     "tokens_in": 2820,
+     "tokens_out": 221,
+     "latency_ms": 45781
+    }
+   ]
+  },
+  {
+   "id": 378,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "web/views.py",
+   "line_start": 5,
+   "line_end": 5,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential KeyError when accessing request['cookies']",
+   "explanation": "The function assumes that the incoming request dictionary always contains a 'cookies' key. If the key is missing, a KeyError will be raised, causing the view to crash.",
+   "suggested_fix": "Use request.get('cookies', {}) to provide a default empty dict or handle the missing key gracefully.",
+   "verdict": "uncertain",
+   "verdict_reason": "confirmed only by the last-resort call without tools: The new code accesses request[\"cookies\"] without checking for the key, so a missing 'cookies' entry would raise KeyError. No other code guards against this, making the bug real and introduced by the added line.",
+   "evidence": [
+    {
+     "why": "Accesses request['cookies'] without existence check, could raise KeyError",
+     "line": 5,
+     "path": "web/views.py",
+     "quote": "session = load_session(request[\"cookies\"])"
+    },
+    {
+     "why": "load_session expects a dict, so profile must provide one; no fallback handling is present",
+     "line": 8,
+     "path": "web/session.py",
+     "quote": "def load_session(cookies: dict) -> dict:"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "find_callers",
+     "args_json": {
+      "symbol": "profile"
+     },
+     "result_chars": 30,
+     "result_summary": "Uses of 'profile': no matches.",
+     "tokens_in": 2616,
+     "tokens_out": 81,
+     "latency_ms": 1078
+    },
+    {
+     "step_no": 2,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def load_session"
+     },
+     "result_chars": 95,
+     "result_summary": "Lines containing 'def load_session':\nweb/session.py:8: def load_session(cookies: dict) -> dict:",
+     "tokens_in": 2687,
+     "tokens_out": 41,
+     "latency_ms": 875
+    },
+    {
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 47656
+    },
+    {
+     "step_no": 4,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 47328
+    },
+    {
+     "step_no": 5,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'read_file' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"read_file\\\", \\\"arguments\\\"",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 547
+    },
+    {
+     "step_no": 6,
+     "tool": "verdict_json",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The new code accesses request[\"cookies\"] without checking for the key, so a missing 'cookies' entry would raise KeyError. No other code guards against this, making the bug real and introduced by the added line.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Accesses request['cookies'] without existence check, could raise KeyError",
+        "line": 5,
+        "path": "web/views.py",
+        "quote": "session = load_session(request[\"cookies\"])"
+       },
+       {
+        "why": "load_session expects a dict, so profile must provide one; no fallback handling is present",
+        "line": 8,
+        "path": "web/session.py",
+        "quote": "def load_session(cookies: dict) -> dict:"
+       }
+      ]
+     },
+     "result_chars": 275,
+     "result_summary": "uncertain: confirmed only by the last-resort call without tools: The new code accesses request[\"cookies\"] without checking for the key, so a missing 'cookies' entry would raise KeyError. No other code guards against this, making the bug real and introduced by the added line.",
+     "tokens_in": 2574,
+     "tokens_out": 345,
+     "latency_ms": 53312
+    }
+   ]
+  },
+  {
+   "id": 379,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "web/views.py",
+   "line_start": 6,
+   "line_end": 6,
+   "category": "security",
+   "severity": "medium",
+   "title": "Potential reflected XSS via unescaped user data",
+   "explanation": "The function returns an f-string that directly interpolates the session 'name' value, which originates from client-controlled cookies. If the name contains malicious HTML or JavaScript, it will be reflected in the response without escaping, leading to reflected XSS attacks.",
+   "suggested_fix": "Escape or sanitize the session value before including it in the response, e.g., use an HTML-escaping utility or a templating engine that auto\u2011escapes.",
+   "verdict": "confirmed",
+   "verdict_reason": "The view returns a string that directly interpolates the user-controlled 'name' from cookies without any escaping, which can lead to reflected XSS when the response is rendered as HTML.",
+   "evidence": [
+    {
+     "why": "Loads session data from client-controlled cookies",
+     "line": 5,
+     "path": "web/views.py",
+     "quote": "session = load_session(request[\"cookies\"])"
+    },
+    {
+     "why": "Returns user data unescaped in the response",
+     "line": 6,
+     "path": "web/views.py",
+     "quote": "return f\"Hello {session.get('name', 'guest')}\""
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "read_file",
+     "args_json": {
+      "path": "web/views.py",
+      "line_end": 20,
+      "line_start": 1
+     },
+     "result_chars": 243,
+     "result_summary": "web/views.py, lines 1-6 of 6:\n    1  from web.session import load_session\n    2  \n    3  \n    4  def profile(request: dict) -> str:\n    5      session = load_session(request[\"cookies\"])\n    6      return f\"Hello {session.get('name', 'guest')}\"",
+     "tokens_in": 2631,
+     "tokens_out": 108,
+     "latency_ms": 47110
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The view returns a string that directly interpolates the user-controlled 'name' from cookies without any escaping, which can lead to reflected XSS when the response is rendered as HTML.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Loads session data from client-controlled cookies",
+        "line": 5,
+        "path": "web/views.py",
+        "quote": "session = load_session(request[\"cookies\"])"
+       },
+       {
+        "why": "Returns user data unescaped in the response",
+        "line": 6,
+        "path": "web/views.py",
+        "quote": "return f\"Hello {session.get('name', 'guest')}\""
+       }
+      ]
+     },
+     "result_chars": 196,
+     "result_summary": "confirmed: The view returns a string that directly interpolates the user-controlled 'name' from cookies without any escaping, which can lead to reflected XSS when the response is rendered as HTML.",
+     "tokens_in": 2780,
+     "tokens_out": 306,
+     "latency_ms": 46484
+    }
+   ]
+  },
+  {
+   "id": 380,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "web/session.py",
+   "line_start": 10,
+   "line_end": 10,
+   "category": "readability",
+   "severity": "low",
+   "title": "Uninformative variable name 'raw'",
+   "explanation": "The variable holding the session cookie value is named 'raw', which does not convey its purpose. A more descriptive name would aid future readers.",
+   "suggested_fix": "Rename `raw` to `session_cookie` or `encoded_session`.",
+   "verdict": "confirmed",
+   "verdict_reason": "The added line defines a variable named 'raw' which is not descriptive of its role holding the session cookie value, matching the finding.",
+   "evidence": [
+    {
+     "why": "Variable name 'raw' does not describe its purpose",
+     "line": 10,
+     "path": "web/session.py",
+     "quote": "raw = cookies.get(\"session\")"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The added line defines a variable named 'raw' which is not descriptive of its role holding the session cookie value, matching the finding.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Variable name 'raw' does not describe its purpose",
+        "line": 10,
+        "path": "web/session.py",
+        "quote": "raw = cookies.get(\"session\")"
+       }
+      ]
+     },
+     "result_chars": 149,
+     "result_summary": "confirmed: The added line defines a variable named 'raw' which is not descriptive of its role holding the session cookie value, matching the finding.",
+     "tokens_in": 2699,
+     "tokens_out": 224,
+     "latency_ms": 11703
+    }
+   ]
+  },
+  {
+   "id": 381,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "web/session.py",
+   "line_start": 13,
+   "line_end": 13,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Uncaught exception when decoding malformed session cookie",
+   "explanation": "If the `session` cookie contains data that is not valid base64 or does not represent a pickled object, `base64.b64decode` or `pickle.loads` will raise an exception, causing the request to crash.",
+   "suggested_fix": "Wrap the decoding and unpickling in a try/except block and return an empty session or handle the error gracefully.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 377,
+   "agent_steps": []
+  },
+  {
+   "id": 382,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "web/views.py",
+   "line_start": 5,
+   "line_end": 5,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Direct dictionary access without get",
+   "explanation": "The code accesses request[\"cookies\"] directly, which will raise a KeyError if the key is missing. In idiomatic Python, dict.get should be used to provide a default value and avoid exceptions.",
+   "suggested_fix": "Change to request.get(\"cookies\", {})",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 378,
+   "agent_steps": []
+  },
+  {
+   "id": 383,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "web/views.py",
+   "line_start": 4,
+   "line_end": 6,
+   "category": "security",
+   "severity": "low",
+   "title": "Missing authentication/authorization check",
+   "explanation": "The profile view blindly trusts the session loaded from cookies and returns a personalized greeting even for unauthenticated users, potentially exposing user information or allowing session fixation attacks.",
+   "suggested_fix": "Verify that the session is authenticated before returning personalized data, and handle missing or invalid sessions appropriately.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 378,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:142 -->\n### Automated review of `52bee0d`\nFound 1 confirmed issue(s): 1 medium. 1 style suggestion(s) below.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 2 confirmed, 0 dropped, 2 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0046 at list prices (free tier; agent $0.0046); 6 of 6 lane call(s) answered from cache.\n\n<details><summary>Suggestions (style, not posted inline): 1</summary>\n\n- `web/session.py:10` Uninformative variable name 'raw': The variable holding the session cookie value is named 'raw', which does not convey its purpose. A more descriptive name would aid future readers.\n\n</details>\n\n<details><summary>Uncertain (not posted): 2</summary>\n\n- `web/session.py:13` **high** Unsafe pickle deserialization of client-provided cookie \u2014 confirmed without evidence from code it read (the quote for web/views.py:5 isn't on that line): The pull request adds code that deserializes a client\u2011provided cookie using pickle without validation. The function is called with request cookies (web/views.py line\u202f5), so an attacker can supply a malicious payload that gets unpickled, leading to remote code execution.\n- `web/views.py:5` **medium** Potential KeyError when accessing request['cookies'] \u2014 confirmed only by the last-resort call without tools: The new code accesses request[\"cookies\"] without checking for the key, so a missing 'cookies' entry would raise KeyError. No other code guards against this, making the bug real and introduced by the added line.\n\n</details>",
+  "comments": [
+   {
+    "path": "web/views.py",
+    "line": 6,
+    "side": "RIGHT",
+    "body": "**medium** \u00b7 security \u00b7 Potential reflected XSS via unescaped user data\n\nThe function returns an f-string that directly interpolates the session 'name' value, which originates from client-controlled cookies. If the name contains malicious HTML or JavaScript, it will be reflected in the response without escaping, leading to reflected XSS attacks.\n\n**Suggested fix:** Escape or sanitize the session value before including it in the response, e.g., use an HTML-escaping utility or a templating engine that auto\u2011escapes.\n\n_Checked against `web/views.py:5`, `web/views.py:6`_"
+   }
+  ]
+ }
+}

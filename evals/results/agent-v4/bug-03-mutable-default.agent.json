@@ -1,0 +1,314 @@
+{
+ "case": "bug-03-mutable-default",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "dceda750872b6c5bd98f09fe0b225b6e82ba4f52",
+ "started_at": "2026-12-08T16:17:03.116767+00:00",
+ "wall_seconds": 166.5,
+ "run": {
+  "id": 125,
+  "head_sha": "dceda750872b6c5bd98f09fe0b225b6e82ba4f52",
+  "status": "completed",
+  "started_at": "2026-12-08 16:17:03.281937+00:00",
+  "finished_at": "2026-12-08 16:19:49.578293+00:00",
+  "tokens_in": 17012,
+  "tokens_out": 928,
+  "cost_usd": "0.003108600",
+  "llm_calls": 7,
+  "cached_calls": 6,
+  "tokens_saved": 7892,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2630,
+   "tokens_out": 60,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.05
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2739,
+   "tokens_out": 226,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.28
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2716,
+   "tokens_out": 77,
+   "waited_s": 44.24,
+   "error": null,
+   "latency_s": 45.55
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2946,
+   "tokens_out": 143,
+   "waited_s": 44.21,
+   "error": null,
+   "latency_s": 45.74
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2785,
+   "tokens_out": 219,
+   "waited_s": 42.97,
+   "error": null,
+   "latency_s": 44.61
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool choice is required, but model did not call a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\n  \\\\\"basis\\\\\": \\\\\"repository_code\\\\\",\\\\n  \\\\\"evidence\\\\\": [\\\\n    {\\\\n      \\\\\"line\\\\\": 7,\\\\n      \\\\\"path\\\\\": \\\\\"ta",
+   "latency_s": 46.16
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3196,
+   "tokens_out": 203,
+   "waited_s": 48.22,
+   "error": null,
+   "latency_s": 60.7
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [
+  {
+   "file": "tags/registry.py",
+   "tool": "ruff",
+   "line": 7,
+   "code": "B006",
+   "message": "Do not use mutable data structures for argument defaults",
+   "lane": "correctness"
+  }
+ ],
+ "findings": [
+  {
+   "id": 333,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tags/registry.py",
+   "line_start": 7,
+   "line_end": 7,
+   "category": "bug",
+   "severity": "high",
+   "title": "Mutable default argument for 'seen' leads to shared state",
+   "explanation": "The function uses a set as a default value, which is created only once at definition time. Subsequent calls will share the same set, causing tags from previous calls to be considered already seen, resulting in incorrect deduplication.",
+   "suggested_fix": "Change the default to None and create a new set inside the function, e.g.,\n```python\ndef normalize_tags(raw: list[str], seen: set[str] | None = None) -> list[str]:\n    if seen is None:\n        seen = set()\n    ...\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "The default argument `seen` is a mutable set created once at function definition, causing shared state between calls and incorrect tag deduplication.",
+   "evidence": [
+    {
+     "why": "Defines a function with a mutable default argument (set()), which will be shared across calls",
+     "line": 7,
+     "path": "tags/registry.py",
+     "quote": "def normalize_tags(raw: list[str], seen: set[str] = set()) -> list[str]:"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The default argument `seen: set[str] = set()` is a mutable object that will be shared between invocations, causing state leakage and incorrect deduplication.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Function definition uses a mutable default set, which is created once and shared across calls",
+        "line": 7,
+        "path": "tags/registry.py",
+        "quote": "def normalize_tags(raw: list[str], seen: set[str] = set()) -> list[str]:"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2739,
+     "tokens_out": 226,
+     "latency_ms": 1281
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "tags/registry.py",
+      "line_end": 30,
+      "line_start": 1
+     },
+     "result_chars": 601,
+     "result_summary": "tags/registry.py, lines 1-15 of 15:\n    1  class Article:\n    2      def __init__(self, title: str, tags: list[str] | None = None):\n    3          self.title = title\n    4          self.tags = tags or []\n    5  \n    6  \n    7  def normalize_tags(raw: list[str], seen: set[str] = set()) -> list[str]:\n",
+     "tokens_in": 2946,
+     "tokens_out": 143,
+     "latency_ms": 45735
+    },
+    {
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool choice is required, but model did not call a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\n  \\\"basis\\\": \\\"repository_code\\\",\\n  \\\"evidence\\\": [\\n    {\\n      \\\"line\\\": 7,\\n      \\\"path\\\": \\\"tags/registry.py\\\",\\n      \\\"quote",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 46156
+    },
+    {
+     "step_no": 4,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The default argument `seen` is a mutable set created once at function definition, causing shared state between calls and incorrect tag deduplication.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Defines a function with a mutable default argument (set()), which will be shared across calls",
+        "line": 7,
+        "path": "tags/registry.py",
+        "quote": "def normalize_tags(raw: list[str], seen: set[str] = set()) -> list[str]:"
+       }
+      ]
+     },
+     "result_chars": 160,
+     "result_summary": "confirmed: The default argument `seen` is a mutable set created once at function definition, causing shared state between calls and incorrect tag deduplication.",
+     "tokens_in": 3196,
+     "tokens_out": 203,
+     "latency_ms": 60703
+    }
+   ]
+  },
+  {
+   "id": 334,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "tags/import_feed.py",
+   "line_start": 5,
+   "line_end": 5,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential KeyError when entry lacks 'title'",
+   "explanation": "The list comprehension accesses entry[\"title\"] directly. If a feed entry does not contain a \"title\" key, a KeyError will be raised, causing the import to fail for the whole feed.",
+   "suggested_fix": "Use entry.get(\"title\", \"\") or add validation to handle missing titles gracefully.",
+   "verdict": "confirmed",
+   "verdict_reason": "The list comprehension directly accesses entry[\"title\"] which will raise KeyError when an entry lacks that key, and there is no guard or fallback in the added code.",
+   "evidence": [
+    {
+     "why": "direct access to entry[\"title\"] without checking existence",
+     "line": 5,
+     "path": "tags/import_feed.py",
+     "quote": "return [Article(entry[\"title\"], normalize_tags(entry.get(\"tags\", []))) for entry in feed]"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def import_articles"
+     },
+     "result_chars": 118,
+     "result_summary": "Lines containing 'def import_articles':\ntags/import_feed.py:4: def import_articles(feed: list[dict]) -> list[Article]:",
+     "tokens_in": 2630,
+     "tokens_out": 60,
+     "latency_ms": 1125
+    },
+    {
+     "step_no": 2,
+     "tool": "find_callers",
+     "args_json": {
+      "symbol": "import_articles"
+     },
+     "result_chars": 38,
+     "result_summary": "Uses of 'import_articles': no matches.",
+     "tokens_in": 2716,
+     "tokens_out": 77,
+     "latency_ms": 45641
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The list comprehension directly accesses entry[\"title\"] which will raise KeyError when an entry lacks that key, and there is no guard or fallback in the added code.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "direct access to entry[\"title\"] without checking existence",
+        "line": 5,
+        "path": "tags/import_feed.py",
+        "quote": "return [Article(entry[\"title\"], normalize_tags(entry.get(\"tags\", []))) for entry in feed]"
+       }
+      ]
+     },
+     "result_chars": 175,
+     "result_summary": "confirmed: The list comprehension directly accesses entry[\"title\"] which will raise KeyError when an entry lacks that key, and there is no guard or fallback in the added code.",
+     "tokens_in": 2785,
+     "tokens_out": 219,
+     "latency_ms": 44610
+    }
+   ]
+  },
+  {
+   "id": 335,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "tags/import_feed.py",
+   "line_start": 4,
+   "line_end": 5,
+   "category": "readability",
+   "severity": "low",
+   "title": "Missing documentation for import_articles",
+   "explanation": "The function import_articles has no docstring, making its purpose and expected input/output unclear for future maintainers.",
+   "suggested_fix": "Add a docstring explaining that it converts a list of feed entries into Article objects, detailing the expected structure of each entry.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 334,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:125 -->\n### Automated review of `dceda75`\nFound 2 confirmed issue(s): 1 high, 1 medium.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 2 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0031 at list prices (free tier; agent $0.0031); 6 of 6 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "tags/registry.py",
+    "line": 7,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 bug \u00b7 Mutable default argument for 'seen' leads to shared state\n\nThe function uses a set as a default value, which is created only once at definition time. Subsequent calls will share the same set, causing tags from previous calls to be considered already seen, resulting in incorrect deduplication.\n\n**Suggested fix:** Change the default to None and create a new set inside the function, e.g.,\n```python\ndef normalize_tags(raw: list[str], seen: set[str] | None = None) -> list[str]:\n    if seen is None:\n        seen = set()\n    ...\n```\n\n_Checked against `tags/registry.py:7`_"
+   },
+   {
+    "path": "tags/import_feed.py",
+    "line": 5,
+    "side": "RIGHT",
+    "body": "**medium** \u00b7 bug \u00b7 Potential KeyError when entry lacks 'title'\n\nThe list comprehension accesses entry[\"title\"] directly. If a feed entry does not contain a \"title\" key, a KeyError will be raised, causing the import to fail for the whole feed.\n\n**Suggested fix:** Use entry.get(\"title\", \"\") or add validation to handle missing titles gracefully.\n\n_Checked against `tags/import_feed.py:5`_"
+   }
+  ]
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "case": "held-03-batch-upload",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "bfbf36288236822c4eb81bd1d80b710c72e0cbc3",
+ "started_at": "2026-12-10T16:26:01.166641+00:00",
+ "wall_seconds": 6.9,
+ "run": {
+  "id": 148,
+  "head_sha": "bfbf36288236822c4eb81bd1d80b710c72e0cbc3",
+  "status": "completed",
+  "started_at": "2026-12-10 16:26:01.309171+00:00",
+  "finished_at": "2026-12-10 16:26:08.058598+00:00",
+  "tokens_in": 2667,
+  "tokens_out": 246,
+  "cost_usd": "0.000547650",
+  "llm_calls": 1,
+  "cached_calls": 6,
+  "tokens_saved": 7816,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2667,
+   "tokens_out": 246,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.16
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 394,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "batching/upload.py",
+   "line_start": 6,
+   "line_end": 9,
+   "category": "readability",
+   "severity": "medium",
+   "title": "Function returns total records regardless of upload success",
+   "explanation": "The function always returns the length of the input list, even if some batch uploads fail or return errors. A reader cannot determine how many records were actually uploaded.",
+   "suggested_fix": "Track successful uploads and return that count, e.g. increment a counter inside the loop and return it instead of len(records).",
+   "verdict": "dropped",
+   "verdict_reason": "The function already returned the total number of records before the PR; the change does not modify this behavior, so the finding does not apply to the new code.",
+   "evidence": [
+    {
+     "why": "The return statement was unchanged (no '+' marker), so the behavior existed before the PR and was not introduced by this change.",
+     "line": 9,
+     "path": "batching/upload.py",
+     "quote": "return len(records)"
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The function already returned the total number of records before the PR; the change does not modify this behavior, so the finding does not apply to the new code.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "The return statement was unchanged (no '+' marker), so the behavior existed before the PR and was not introduced by this change.",
+        "line": 9,
+        "path": "batching/upload.py",
+        "quote": "return len(records)"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "dropped: The function already returned the total number of records before the PR; the change does not modify this behavior, so the finding does not apply to the new code.",
+     "tokens_in": 2667,
+     "tokens_out": 246,
+     "latency_ms": 1157
+    }
+   ]
+  },
+  {
+   "id": 395,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "batching/upload.py",
+   "line_start": 7,
+   "line_end": 7,
+   "category": "idiom",
+   "severity": "low",
+   "title": "Explicit list conversion inside loop is unnecessary",
+   "explanation": "`chunked` already yields iterables that can be consumed by `client.post`. Converting each batch to a list forces an intermediate list and may increase memory usage.",
+   "suggested_fix": "Pass `list(batch)` only if `client.post` requires a list; otherwise use the iterable directly: `client.post(..., json=batch)`",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 394,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:148 -->\n### Automated review of `bfbf362`\nNo confirmed issues found.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 0 confirmed, 1 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0005 at list prices (free tier; agent $0.0005); 6 of 6 lane call(s) answered from cache.",
+  "comments": []
+ }
+}

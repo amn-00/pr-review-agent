@@ -1,0 +1,158 @@
+{
+ "case": "held-02-reset-token",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "26baade70fd7f7d2126bb2d7072624c5964f258d",
+ "started_at": "2026-12-10T16:24:44.018759+00:00",
+ "wall_seconds": 10.4,
+ "run": {
+  "id": 147,
+  "head_sha": "26baade70fd7f7d2126bb2d7072624c5964f258d",
+  "status": "completed",
+  "started_at": "2026-12-10 16:24:44.170300+00:00",
+  "finished_at": "2026-12-10 16:24:54.332445+00:00",
+  "tokens_in": 5424,
+  "tokens_out": 310,
+  "cost_usd": "0.000999600",
+  "llm_calls": 2,
+  "cached_calls": 3,
+  "tokens_saved": 3953,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2667,
+   "tokens_out": 74,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.19
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2757,
+   "tokens_out": 236,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 2.67
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 392,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "accounts/reset.py",
+   "line_start": 8,
+   "line_end": 8,
+   "category": "security",
+   "severity": "high",
+   "title": "Insecure random number generator for password reset token",
+   "explanation": "The code uses the `random` module to generate a password reset token, which is not cryptographically secure and could be predicted by an attacker, allowing unauthorized password resets.",
+   "suggested_fix": "Replace `random.choice` with `secrets.choice` from the `secrets` module, e.g., `token = \"\".join(secrets.choice(\"0123456789abcdef\") for _ in range(32))`.",
+   "verdict": "confirmed",
+   "verdict_reason": "The pull request introduces use of the standard random module to generate a password reset token, which is not suitable for cryptographic security and can be predicted.",
+   "evidence": [
+    {
+     "why": "Imports the non-cryptographic random module",
+     "line": 1,
+     "path": "accounts/reset.py",
+     "quote": "import random"
+    },
+    {
+     "why": "Generates token using random.choice, which is insecure for cryptographic purposes",
+     "line": 8,
+     "path": "accounts/reset.py",
+     "quote": "token = \"\".join(random.choice(\"0123456789abcdef\") for _ in range(32))"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "def start_password_reset"
+     },
+     "result_chars": 110,
+     "result_summary": "Lines containing 'def start_password_reset':\naccounts/reset.py:6: def start_password_reset(email: str) -> str:",
+     "tokens_in": 2667,
+     "tokens_out": 74,
+     "latency_ms": 1203
+    },
+    {
+     "step_no": 2,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The pull request introduces use of the standard random module to generate a password reset token, which is not suitable for cryptographic security and can be predicted.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Imports the non-cryptographic random module",
+        "line": 1,
+        "path": "accounts/reset.py",
+        "quote": "import random"
+       },
+       {
+        "why": "Generates token using random.choice, which is insecure for cryptographic purposes",
+        "line": 8,
+        "path": "accounts/reset.py",
+        "quote": "token = \"\".join(random.choice(\"0123456789abcdef\") for _ in range(32))"
+       }
+      ]
+     },
+     "result_chars": 179,
+     "result_summary": "confirmed: The pull request introduces use of the standard random module to generate a password reset token, which is not suitable for cryptographic security and can be predicted.",
+     "tokens_in": 2757,
+     "tokens_out": 236,
+     "latency_ms": 2672
+    }
+   ]
+  },
+  {
+   "id": 393,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "accounts/reset.py",
+   "line_start": 1,
+   "line_end": 9,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Use a cryptographically secure random generator",
+   "explanation": "The code uses random.choice from the standard random module to generate a password\u2011reset token. This is not cryptographically secure and is not the idiomatic way to generate such tokens in Python. The secrets module provides a secure alternative.",
+   "suggested_fix": "Replace the random token generation with secrets.token_hex(16) or use secrets.choice over a secure character set.",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 392,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:147 -->\n### Automated review of `26baade`\nFound 1 confirmed issue(s): 1 high.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0010 at list prices (free tier; agent $0.0010); 3 of 3 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "accounts/reset.py",
+    "line": 8,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 security \u00b7 Insecure random number generator for password reset token\n\nThe code uses the `random` module to generate a password reset token, which is not cryptographically secure and could be predicted by an attacker, allowing unauthorized password resets.\n\n**Suggested fix:** Replace `random.choice` with `secrets.choice` from the `secrets` module, e.g., `token = \"\".join(secrets.choice(\"0123456789abcdef\") for _ in range(32))`.\n\n_Checked against `accounts/reset.py:1`, `accounts/reset.py:8`_"
+   }
+  ]
+ }
+}

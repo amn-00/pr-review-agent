@@ -1,0 +1,280 @@
+{
+ "case": "clean-04-dataclass-config",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "d4a39dc4e191d9812643e06fdec3b1dcd3f62d24",
+ "started_at": "2026-12-10T16:09:19.307823+00:00",
+ "wall_seconds": 99.2,
+ "run": {
+  "id": 141,
+  "head_sha": "d4a39dc4e191d9812643e06fdec3b1dcd3f62d24",
+  "status": "completed",
+  "started_at": "2026-12-10 16:09:19.438836+00:00",
+  "finished_at": "2026-12-10 16:10:58.454614+00:00",
+  "tokens_in": 17401,
+  "tokens_out": 822,
+  "cost_usd": "0.003103350",
+  "llm_calls": 6,
+  "cached_calls": 6,
+  "tokens_saved": 7877,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2644,
+   "tokens_out": 44,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.81
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2809,
+   "tokens_out": 204,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.97
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3001,
+   "tokens_out": 51,
+   "waited_s": 41.79,
+   "error": null,
+   "latency_s": 42.67
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2721,
+   "tokens_out": 43,
+   "waited_s": 41.81,
+   "error": null,
+   "latency_s": 42.94
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2974,
+   "tokens_out": 314,
+   "waited_s": 42.66,
+   "error": null,
+   "latency_s": 44.12
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3252,
+   "tokens_out": 166,
+   "waited_s": 47.09,
+   "error": null,
+   "latency_s": 49.31
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 375,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "app_config/settings.py",
+   "line_start": 15,
+   "line_end": 15,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Uncaught exception when APP_PORT is non-integer",
+   "explanation": "The code casts the APP_PORT environment variable to int without handling ValueError. If the variable contains a non-numeric value, the application will crash at startup.",
+   "suggested_fix": "Wrap the int conversion in a try/except block and fallback to the default port, e.g.,\n```\ntry:\n    port = int(os.environ.get(\"APP_PORT\", Settings.port))\nexcept ValueError:\n    port = Settings.port\n```",
+   "verdict": "confirmed",
+   "verdict_reason": "load_settings converts APP_PORT to int without catching ValueError, so a non\u2011numeric value will raise and crash the application at startup.",
+   "evidence": [
+    {
+     "why": "int() is called on the environment variable without handling ValueError",
+     "line": 15,
+     "path": "app_config/settings.py",
+     "quote": "port=int(os.environ.get(\"APP_PORT\", Settings.port)),"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The new load_settings function converts the APP_PORT environment variable to int without handling non\u2011numeric values, so a non\u2011integer value will raise ValueError and crash the application at startup.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "int() is called on environment variable without catching ValueError",
+        "line": 15,
+        "path": "app_config/settings.py",
+        "quote": "port=int(os.environ.get(\"APP_PORT\", Settings.port)),"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2809,
+     "tokens_out": 204,
+     "latency_ms": 969
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "app_config/settings.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 568,
+     "result_summary": "app_config/settings.py, lines 1-17 of 17:\n    1  import os\n    2  from dataclasses import dataclass\n    3  \n    4  \n    5  @dataclass(frozen=True)\n    6  class Settings:\n    7      host: str = \"127.0.0.1\"\n    8      port: int = 8000\n    9      debug: bool = False\n   10  \n   11  \n   12  def load_sett",
+     "tokens_in": 3001,
+     "tokens_out": 51,
+     "latency_ms": 42672
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "load_settings converts APP_PORT to int without catching ValueError, so a non\u2011numeric value will raise and crash the application at startup.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "int() is called on the environment variable without handling ValueError",
+        "line": 15,
+        "path": "app_config/settings.py",
+        "quote": "port=int(os.environ.get(\"APP_PORT\", Settings.port)),"
+       }
+      ]
+     },
+     "result_chars": 150,
+     "result_summary": "confirmed: load_settings converts APP_PORT to int without catching ValueError, so a non\u2011numeric value will raise and crash the application at startup.",
+     "tokens_in": 3252,
+     "tokens_out": 166,
+     "latency_ms": 49313
+    }
+   ]
+  },
+  {
+   "id": 376,
+   "lane": "security",
+   "prompt_version": "v3",
+   "file": "app_config/server.py",
+   "line_start": 6,
+   "line_end": 6,
+   "category": "security",
+   "severity": "low",
+   "title": "Potential unsafe use of unvalidated host in URL construction",
+   "explanation": "The added line builds an HTTP URL directly from settings.host and settings.port without validation. If these values can be influenced by an attacker, they could craft malicious host values leading to SSRF or other injection attacks when the URL is later used in network requests.",
+   "suggested_fix": "Validate and sanitize settings.host (e.g., ensure it matches an allowed whitelist or is a proper hostname) before embedding it in the URL.",
+   "verdict": "confirmed",
+   "verdict_reason": "The new code builds an HTTP URL directly from settings.host and settings.port, which are loaded from environment variables without any validation, allowing malicious input to affect the URL.",
+   "evidence": [
+    {
+     "why": "Constructs URL from potentially attacker-controlled settings without validation",
+     "line": 6,
+     "path": "app_config/server.py",
+     "quote": "return f\"http://{settings.host}:{settings.port}\""
+    },
+    {
+     "why": "host value comes from environment variable, which may be controlled by attacker",
+     "line": 7,
+     "path": "app_config/settings.py",
+     "quote": "host: str = \"127.0.0.1\""
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "search_repo",
+     "args_json": {
+      "query": "class Settings"
+     },
+     "result_chars": 76,
+     "result_summary": "Lines containing 'class Settings':\napp_config/settings.py:6: class Settings:",
+     "tokens_in": 2644,
+     "tokens_out": 44,
+     "latency_ms": 844
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "app_config/settings.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 568,
+     "result_summary": "app_config/settings.py, lines 1-17 of 17:\n    1  import os\n    2  from dataclasses import dataclass\n    3  \n    4  \n    5  @dataclass(frozen=True)\n    6  class Settings:\n    7      host: str = \"127.0.0.1\"\n    8      port: int = 8000\n    9      debug: bool = False\n   10  \n   11  \n   12  def load_sett",
+     "tokens_in": 2721,
+     "tokens_out": 43,
+     "latency_ms": 42953
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The new code builds an HTTP URL directly from settings.host and settings.port, which are loaded from environment variables without any validation, allowing malicious input to affect the URL.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Constructs URL from potentially attacker-controlled settings without validation",
+        "line": 6,
+        "path": "app_config/server.py",
+        "quote": "return f\"http://{settings.host}:{settings.port}\""
+       },
+       {
+        "why": "host value comes from environment variable, which may be controlled by attacker",
+        "line": 7,
+        "path": "app_config/settings.py",
+        "quote": "host: str = \"127.0.0.1\""
+       }
+      ]
+     },
+     "result_chars": 201,
+     "result_summary": "confirmed: The new code builds an HTTP URL directly from settings.host and settings.port, which are loaded from environment variables without any validation, allowing malicious input to affect the URL.",
+     "tokens_in": 2974,
+     "tokens_out": 314,
+     "latency_ms": 44125
+    }
+   ]
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:141 -->\n### Automated review of `d4a39dc`\nFound 2 confirmed issue(s): 1 medium, 1 low.\nReviewed 2 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 2 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0031 at list prices (free tier; agent $0.0031); 6 of 6 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "app_config/settings.py",
+    "line": 15,
+    "side": "RIGHT",
+    "body": "**medium** \u00b7 bug \u00b7 Uncaught exception when APP_PORT is non-integer\n\nThe code casts the APP_PORT environment variable to int without handling ValueError. If the variable contains a non-numeric value, the application will crash at startup.\n\n**Suggested fix:** Wrap the int conversion in a try/except block and fallback to the default port, e.g.,\n```\ntry:\n    port = int(os.environ.get(\"APP_PORT\", Settings.port))\nexcept ValueError:\n    port = Settings.port\n```\n\n_Checked against `app_config/settings.py:15`_"
+   },
+   {
+    "path": "app_config/server.py",
+    "line": 6,
+    "side": "RIGHT",
+    "body": "**low** \u00b7 security \u00b7 Potential unsafe use of unvalidated host in URL construction\n\nThe added line builds an HTTP URL directly from settings.host and settings.port without validation. If these values can be influenced by an attacker, they could craft malicious host values leading to SSRF or other injection attacks when the URL is later used in network requests.\n\n**Suggested fix:** Validate and sanitize settings.host (e.g., ensure it matches an allowed whitelist or is a proper hostname) before embedding it in the URL.\n\n_Checked against `app_config/server.py:6`, `app_config/settings.py:7`_"
+   }
+  ]
+ }
+}

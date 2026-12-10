@@ -1,0 +1,173 @@
+{
+ "case": "trap-03-guarded-division",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "3c471b4d2106bff40a9d61991fc04dbca3d576ae",
+ "started_at": "2026-12-10T16:20:42.131401+00:00",
+ "wall_seconds": 9.3,
+ "run": {
+  "id": 145,
+  "head_sha": "3c471b4d2106bff40a9d61991fc04dbca3d576ae",
+  "status": "completed",
+  "started_at": "2026-12-10 16:20:42.179601+00:00",
+  "finished_at": "2026-12-10 16:20:51.414456+00:00",
+  "tokens_in": 8318,
+  "tokens_out": 347,
+  "cost_usd": "0.001455900",
+  "llm_calls": 4,
+  "cached_calls": 3,
+  "tokens_saved": 3589,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2647,
+   "tokens_out": 55,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.8
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2752,
+   "tokens_out": 57,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.92
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "waited_s": 0.0,
+   "error": "ToolCallFailed('Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool \\'search_repo\\' which does not match request.tool_choice: \\'submit_verdict\\'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\\\"name\\\\\": \\\\\"s",
+   "latency_s": 0.78
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2919,
+   "tokens_out": 235,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 1.44
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 389,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "reviews/stats.py",
+   "line_start": 3,
+   "line_end": 3,
+   "category": "bug",
+   "severity": "medium",
+   "title": "Potential division by zero when ratings list is empty",
+   "explanation": "The function computes sum(ratings) / len(ratings) without checking if the list is empty. If an empty list is passed, len(ratings) is zero, causing a ZeroDivisionError at runtime.",
+   "suggested_fix": "Add a guard for an empty list, e.g.,\n```\nif not ratings:\n    return 0.0\nreturn round(sum(ratings) / len(ratings), 1)\n```",
+   "verdict": "dropped",
+   "verdict_reason": "The caller checks for an empty ratings list and returns early, so mean_rating will never be invoked with an empty list, preventing ZeroDivisionError.",
+   "evidence": [
+    {
+     "why": "prevents calling mean_rating with an empty list",
+     "line": 6,
+     "path": "reviews/views.py",
+     "quote": "if not ratings:"
+    },
+    {
+     "why": "mean_rating only called after non\u2011empty guard",
+     "line": 8,
+     "path": "reviews/views.py",
+     "quote": "return f\"{mean_rating(ratings)} / 5 ({len(ratings)} ratings)\""
+    }
+   ],
+   "posted": false,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "find_callers",
+     "args_json": {
+      "symbol": "mean_rating"
+     },
+     "result_chars": 162,
+     "result_summary": "Uses of 'mean_rating':\nreviews/views.py:1: from reviews.stats import mean_rating\nreviews/views.py:8: return f\"{mean_rating(ratings)} / 5 ({len(ratings)} ratings)\"",
+     "tokens_in": 2647,
+     "tokens_out": 55,
+     "latency_ms": 828
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "reviews/views.py",
+      "line_end": 200,
+      "line_start": 1
+     },
+     "result_chars": 328,
+     "result_summary": "reviews/views.py, lines 1-8 of 8:\n    1  from reviews.stats import mean_rating\n    2  \n    3  \n    4  def rating_badge(product: dict) -> str:\n    5      ratings = product.get(\"ratings\", [])\n    6      if not ratings:\n    7          return \"No ratings yet\"\n    8      return f\"{mean_rating(ratings)} /",
+     "tokens_in": 2752,
+     "tokens_out": 57,
+     "latency_ms": 922
+    },
+    {
+     "step_no": 3,
+     "tool": null,
+     "args_json": null,
+     "result_chars": 310,
+     "result_summary": "Groq 400: {\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: attempted to call tool 'search_repo' which does not match request.tool_choice: 'submit_verdict'\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"search_repo\\\", \\\"argumen",
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "latency_ms": 781
+    },
+    {
+     "step_no": 4,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "repository_code",
+      "reason": "The caller checks for an empty ratings list and returns early, so mean_rating will never be invoked with an empty list, preventing ZeroDivisionError.",
+      "verdict": "dropped",
+      "evidence": [
+       {
+        "why": "prevents calling mean_rating with an empty list",
+        "line": 6,
+        "path": "reviews/views.py",
+        "quote": "if not ratings:"
+       },
+       {
+        "why": "mean_rating only called after non\u2011empty guard",
+        "line": 8,
+        "path": "reviews/views.py",
+        "quote": "return f\"{mean_rating(ratings)} / 5 ({len(ratings)} ratings)\""
+       }
+      ]
+     },
+     "result_chars": 158,
+     "result_summary": "dropped: The caller checks for an empty ratings list and returns early, so mean_rating will never be invoked with an empty list, preventing ZeroDivisionError.",
+     "tokens_in": 2919,
+     "tokens_out": 235,
+     "latency_ms": 1437
+    }
+   ]
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:145 -->\n### Automated review of `3c471b4`\nNo confirmed issues found.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 0 confirmed, 1 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0015 at list prices (free tier; agent $0.0015); 3 of 3 lane call(s) answered from cache.",
+  "comments": []
+ }
+}

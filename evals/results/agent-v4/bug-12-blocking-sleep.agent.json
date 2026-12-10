@@ -1,0 +1,179 @@
+{
+ "case": "bug-12-blocking-sleep",
+ "mode": "agent",
+ "agent_prompt_version": "v4",
+ "agent_prompt_override": false,
+ "status": "complete",
+ "problems": [],
+ "notes": [],
+ "head_sha": "070dbba1ec109da05270dcf1554f54d5b8f56e12",
+ "started_at": "2026-12-08T16:43:54.899789+00:00",
+ "wall_seconds": 15.0,
+ "run": {
+  "id": 136,
+  "head_sha": "070dbba1ec109da05270dcf1554f54d5b8f56e12",
+  "status": "completed",
+  "started_at": "2026-12-08 16:43:55.067614+00:00",
+  "finished_at": "2026-12-08 16:44:09.856979+00:00",
+  "tokens_in": 8785,
+  "tokens_out": 484,
+  "cost_usd": "0.001608150",
+  "llm_calls": 3,
+  "cached_calls": 3,
+  "tokens_saved": 4056,
+  "error": null,
+  "failure_kind": null,
+  "auto_retries": 0,
+  "agent_enabled": true
+ },
+ "calls": [
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2734,
+   "tokens_out": 203,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 2.09
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 2901,
+   "tokens_out": 85,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.62
+  },
+  {
+   "kind": "agent",
+   "model": "openai/gpt-oss-120b",
+   "tokens_in": 3150,
+   "tokens_out": 196,
+   "waited_s": 0.0,
+   "error": null,
+   "latency_s": 0.94
+  }
+ ],
+ "earlier_calls": [],
+ "tool_findings": [],
+ "findings": [
+  {
+   "id": 364,
+   "lane": "correctness",
+   "prompt_version": "v3",
+   "file": "jobs/poller.py",
+   "line_start": 14,
+   "line_end": 14,
+   "category": "bug",
+   "severity": "high",
+   "title": "Blocking call in async function",
+   "explanation": "The async function `wait_until_ready` uses `time.sleep`, which blocks the event loop and prevents other async tasks from running during the sleep period. This can cause performance degradation and deadlocks in an async application.",
+   "suggested_fix": "Replace `time.sleep(2**attempt)` with `await asyncio.sleep(2**attempt)` and import asyncio at the top of the file.",
+   "verdict": "confirmed",
+   "verdict_reason": "The async function wait_until_ready uses time.sleep, which blocks the event loop and can degrade performance or cause deadlocks.",
+   "evidence": [
+    {
+     "why": "Blocking call inside async function blocks the event loop",
+     "line": 14,
+     "path": "jobs/poller.py",
+     "quote": "time.sleep(2**attempt)"
+    }
+   ],
+   "posted": true,
+   "drop_reason": null,
+   "duplicate_of": null,
+   "agent_steps": [
+    {
+     "step_no": 1,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "python_basics",
+      "reason": "The added line uses time.sleep inside an async function, which blocks the event loop and can degrade performance or cause deadlocks.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Blocking call inside async function blocks event loop",
+        "line": 14,
+        "path": "jobs/poller.py",
+        "quote": "time.sleep(2**attempt)"
+       }
+      ]
+     },
+     "result_chars": 170,
+     "result_summary": "Not accepted: a bug, performance or security finding can't be confirmed before you check the code. Call search_repo, read_file or find_callers first, then submit_verdict.",
+     "tokens_in": 2734,
+     "tokens_out": 203,
+     "latency_ms": 2094
+    },
+    {
+     "step_no": 2,
+     "tool": "read_file",
+     "args_json": {
+      "path": "jobs/poller.py",
+      "line_end": 20,
+      "line_start": 1
+     },
+     "result_chars": 601,
+     "result_summary": "jobs/poller.py, lines 1-15 of 15:\n    1  import time\n    2  \n    3  import httpx\n    4  \n    5  from jobs.client import fetch_status\n    6  \n    7  \n    8  async def wait_until_ready(client: httpx.AsyncClient, url: str, attempts: int = 10) -> bool:\n    9      \"\"\"Poll a health URL until it answers 20",
+     "tokens_in": 2901,
+     "tokens_out": 85,
+     "latency_ms": 672
+    },
+    {
+     "step_no": 3,
+     "tool": "submit_verdict",
+     "args_json": {
+      "basis": "python_basics",
+      "reason": "The async function wait_until_ready uses time.sleep, which blocks the event loop and can degrade performance or cause deadlocks.",
+      "verdict": "confirmed",
+      "evidence": [
+       {
+        "why": "Blocking call inside async function blocks the event loop",
+        "line": 14,
+        "path": "jobs/poller.py",
+        "quote": "time.sleep(2**attempt)"
+       }
+      ]
+     },
+     "result_chars": 139,
+     "result_summary": "confirmed: The async function wait_until_ready uses time.sleep, which blocks the event loop and can degrade performance or cause deadlocks.",
+     "tokens_in": 3150,
+     "tokens_out": 196,
+     "latency_ms": 938
+    }
+   ]
+  },
+  {
+   "id": 365,
+   "lane": "maintainability",
+   "prompt_version": "v3",
+   "file": "jobs/poller.py",
+   "line_start": 14,
+   "line_end": 14,
+   "category": "idiom",
+   "severity": "medium",
+   "title": "Blocking sleep in async function",
+   "explanation": "Using time.sleep inside an async function blocks the event loop, preventing other coroutines from running. The idiomatic approach is to use await asyncio.sleep for non-blocking delays.",
+   "suggested_fix": "Replace `time.sleep(2**attempt)` with `await asyncio.sleep(2**attempt)` and remove the unnecessary import of `time`. ",
+   "verdict": null,
+   "verdict_reason": null,
+   "evidence": null,
+   "posted": false,
+   "drop_reason": "duplicate",
+   "duplicate_of": 364,
+   "agent_steps": []
+  }
+ ],
+ "review": {
+  "body": "<!-- pr-review-agent run:136 -->\n### Automated review of `070dbba`\nFound 1 confirmed issue(s): 1 high.\nReviewed 1 file(s) with `openai/gpt-oss-120b` (correctness, security) and `openai/gpt-oss-20b` (maintainability), prompts v3.\nEach finding was checked against the repository by the verification agent (`openai/gpt-oss-120b`, prompt agent v4): 1 confirmed, 0 dropped, 0 uncertain, 0 not verified. Only confirmed findings are shown.\nCost \u2248 $0.0016 at list prices (free tier; agent $0.0016); 3 of 3 lane call(s) answered from cache.",
+  "comments": [
+   {
+    "path": "jobs/poller.py",
+    "line": 14,
+    "side": "RIGHT",
+    "body": "**high** \u00b7 bug \u00b7 Blocking call in async function\n\nThe async function `wait_until_ready` uses `time.sleep`, which blocks the event loop and prevents other async tasks from running during the sleep period. This can cause performance degradation and deadlocks in an async application.\n\n**Suggested fix:** Replace `time.sleep(2**attempt)` with `await asyncio.sleep(2**attempt)` and import asyncio at the top of the file.\n\n_Checked against `jobs/poller.py:14`_"
+   }
+  ]
+ }
+}
