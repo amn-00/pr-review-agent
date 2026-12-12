@@ -194,6 +194,20 @@ def test_read_file_cannot_leave_the_snapshot(tmp_path, path):
     assert "No such file" in result.text and "password" not in result.text
 
 
+def test_read_file_with_a_nul_byte_in_the_path_is_a_missing_file(tmp_path):
+    snap = snapshot_of(tmp_path, REPO_FILES)
+
+    assert "No such file" in read_file(snap, "app/re\x00port.py", 1, 5).text
+
+
+def test_read_file_and_search_number_lines_as_git_does(tmp_path):
+    # A form feed and a lone "\r" are inside a line for git; splitlines() would break there.
+    snap = snapshot_of(tmp_path, {"odd.py": "a = 1  # \x0c\nb = 2\rc = 3\nd = 4\n"})
+
+    assert "odd.py, lines 1-3 of 3:" in read_file(snap, "odd.py", 1, 10).text
+    assert "odd.py:3: d = 4" in search_repo(snap, "d = 4").text
+
+
 def test_read_file_reports_missing_files_and_bad_ranges(tmp_path):
     snap = snapshot_of(tmp_path, REPO_FILES)
 

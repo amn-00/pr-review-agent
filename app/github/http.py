@@ -1,6 +1,7 @@
 """Shared HTTP plumbing for GitHub calls: one client config, one error classification."""
 
 import time
+from email.utils import parsedate_to_datetime
 
 import httpx
 
@@ -62,7 +63,19 @@ def raise_for_status(response: httpx.Response) -> None:
 def _retry_after_seconds(response: httpx.Response) -> float | None:
     headers = response.headers
     if "retry-after" in headers:  # secondary rate limit
-        return float(headers["retry-after"])
+        return _seconds_or_date(headers["retry-after"])
     if headers.get("x-ratelimit-remaining") == "0" and "x-ratelimit-reset" in headers:
         return max(0.0, float(headers["x-ratelimit-reset"]) - time.time())  # primary rate limit
     return None
+
+
+def _seconds_or_date(retry_after: str) -> float | None:
+    """Retry-After is seconds, or an HTTP date (RFC 9110). None if it's neither."""
+    try:
+        return float(retry_after)
+    except ValueError:
+        pass
+    try:
+        return max(0.0, parsedate_to_datetime(retry_after).timestamp() - time.time())
+    except (TypeError, ValueError):
+        return None

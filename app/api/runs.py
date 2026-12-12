@@ -70,12 +70,18 @@ def render(runs: list) -> str:
         return PAGE.format(repo=REPO_URL, body="<p>No reviews yet.</p>")
     rows = []
     for run in runs:
-        repo = html.escape(run.full_name)
+        if run.private:  # the page is public: no name or PR title from a private repo
+            repo, pull = "private repo", "—"
+        else:
+            repo = html.escape(run.full_name)
+            pull = (
+                f'<a href="https://github.com/{repo}/pull/{run.number}">#{run.number}</a> '
+                f"{html.escape(run.title)}"
+            )
         cells = [
             f"{run.started_at.astimezone(UTC):%Y-%m-%d %H:%M}",
             repo,
-            f'<a href="https://github.com/{repo}/pull/{run.number}">#{run.number}</a> '
-            f"{html.escape(run.title)}",
+            pull,
             html.escape(run.status),
             _review_time(run.started_at, run.finished_at),
             str(run.comments),

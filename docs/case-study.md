@@ -17,12 +17,14 @@ prompt, and a second benchmark showed what they traded away.
   - one review per commit, whatever happens: three layers of de-duplication;
   - recovery from lost jobs and outages, and token budgets;
   - load and failure tests: **0 duplicate or lost reviews** across 1,850 webhooks, killed
-    workers, a Redis wipe, GitHub outages and API rate-limit storms.
+    workers, a Redis wipe, GitHub outages and API rate-limit storms, once the problems those
+    tests found were fixed.
 
 ## 2. The benchmark said it worked
 
-I wrote 23 small Python pull requests with 16 planted bugs, clean PRs, and traps (code that looks
-wrong but is safe). With the agent checking each finding:
+I designed 23 small Python pull requests (generated with an LLM, reviewed by me) with 16 planted
+bugs, clean PRs, and traps (code that looks wrong but is safe). With the agent checking each
+finding:
 
 | On my own benchmark | Lanes only | Lanes + agent |
 |---|---|---|
@@ -48,7 +50,7 @@ To find out whether it works on real code, I built a replay benchmark:
 3. **Judge every comment.** Each one is labelled `real`, `wrong` or `nit` (true, but not worth
    saying) by reading the code at that commit, with an AI coding assistant. Claims about library
    behaviour were tested by running the code, and every label has a written note. A blind second
-   reading of 8 of them is in [the report](../realworld/report.md).
+   reading of 8 of them is set up but not done yet.
 4. **Compare with the humans.** The projects' own reviewers left 31 comments on those versions,
    7 of them about real problems.
 
@@ -75,7 +77,7 @@ Every agent step is stored, so I could see how each bad comment got through:
 | **A fallback with no tools, after the API rejected its real steps** | **7** | 2 |
 | **No investigation at all** | **3** | 3 |
 
-**10 of the 15 were never really checked.** The model often wrote text where the API expected a
+**10 of the 15 were confirmed without a finished check.** The model often wrote text where the API expected a
 tool call, and the step was thrown away. After enough lost steps, a last-resort call with no
 tools answered "confirmed". On my small benchmark this path was rare, so I never saw it matter.
 
@@ -129,7 +131,8 @@ xychart-beta
 | Still posted inline | 15 | 7 | **1** |
 | Of those, wrong | 11 | 5 | **0** |
 
-The one left is true, but minor.
+The one left is true, but minor. Two wrong claims were still confirmed, but both are in test
+files, which v4 lists in a collapsed section instead of inline, and one ended on an API error.
 
 **What this does and doesn't show:** these are the same PRs that shaped v4. It shows the fixes
 do what they were meant to, not that v4 is good on new code.
@@ -139,7 +142,7 @@ do: catch at least 13 of the 16 planted bugs, and post none of the 3 traps.
 
 | My benchmark (23 cases) | v3 | v4 |
 |---|---|---|
-| Planted bugs caught | 14 of 16 | 13 of 16 |
+| Planted bugs caught | 14 of 16 | 13 of 16 (strictly 12) |
 | Traps posted | 0 of 3 | **2 of 3** |
 | Precision of comments | 78% | 64% |
 
@@ -148,8 +151,8 @@ v4 failed. The step logs showed two things:
   to confirm without looking. The "look first" rule made it look, and it read the file it had
   already been shown, then confirmed.
 - **Part of v3's clean score was luck.** On another trap, v3 had also judged the safe code a
-  bug. It was kept off only because its quote cited a file that doesn't exist. v4 lost one
-  planted bug the same way, with a quote on the wrong line.
+  bug. It was kept off only because its quote cited a file that doesn't exist. (v4's 13th bug
+  is credited to a different finding on a line the label also accepts; strictly it caught 12.)
 
 So **each version wins on the cases it was tuned on:** v3 on my benchmark, v4 on these 30 PRs.
 On the 4 held-out cases they tie, but those are too easy to tell agents apart. By the rule I
@@ -173,7 +176,8 @@ are what would decide between them.
 6. **Compare with a dumb baseline.** "Three times more likely than other lines" sounded like
    skill. A one-line rule did better.
 7. **Infrastructure is the part that worked.** Exactly-once processing, recovery and budgets
-   held up under every failure test. That part transfers to any LLM agent.
+   held up under every failure test, after fixing what the tests found. That part transfers to
+   any LLM agent.
 
 The code, the data and every label are in this repository: [README](../README.md),
 [the real-world report](../realworld/report.md), [the labels](../realworld/labels.csv).

@@ -9,8 +9,10 @@ path; enqueueing uses the same job ID, so arq ignores PRs that are already queue
 import logging
 from datetime import UTC, datetime, timedelta
 
+from redis.exceptions import RedisError
+
 from app.db.models import FailureKind, ReviewRun, RunStatus
-from app.db.queries import find_run, give_back_auto_retry, take_auto_retry
+from app.db.queries import fail_stuck_run, find_run, give_back_auto_retry, take_auto_retry
 from app.github.client import GitHubClient
 from app.github.http import NonRetryableError, RetryableError
 from app.github.webhooks import PullRequestPayload
@@ -31,6 +33,9 @@ RECONCILER_DELIVERY_ID = "reconciler"
 # had given up within ~1.5 minutes of an outage starting; three retries cover ~40 minutes.
 MAX_AUTO_RETRIES = 3
 AUTO_RETRY_FIRST_DELAY = timedelta(minutes=5)
+# A run that stops mid-review on every try (a worker crash or the job timeout) is taken over
+# up to MAX_AUTO_RETRIES times (each takeover is counted by claim_run), then failed for good.
+STUCK_ERROR = "stopped mid-review on every try (a worker crash or the job timeout)"
 
 
 def should_enqueue(run: ReviewRun | None, now: datetime) -> bool:
@@ -42,10 +47,25 @@ def should_enqueue(run: ReviewRun | None, now: datetime) -> bool:
     if run.status == RunStatus.SKIPPED:
         return True  # was closed or a draft when its job ran; open again at the same head
     if run.status == RunStatus.RUNNING:
-        return run.started_at < now - timedelta(seconds=JOB_TIMEOUT_SECONDS)  # worker died
+        return stale(run, now) and run.auto_retries < MAX_AUTO_RETRIES  # worker died
     if run.status == RunStatus.FAILED:
         return auto_retry_due(run, now)
     return False  # completed: done
+
+
+def stale(run: ReviewRun, now: datetime) -> bool:
+    """A `running` run whose worker died or hit the job timeout."""
+    return run.started_at < now - timedelta(seconds=JOB_TIMEOUT_SECONDS)
+
+
+def stuck_for_good(run: ReviewRun | None, now: datetime) -> bool:
+    """A run that stopped mid-review again, with its automatic retries used up."""
+    return (
+        run is not None
+        and run.status == RunStatus.RUNNING
+        and stale(run, now)
+        and run.auto_retries >= MAX_AUTO_RETRIES
+    )
 
 
 def auto_retry_due(run: ReviewRun, now: datetime) -> bool:
@@ -68,7 +88,7 @@ async def reconcile(ctx: dict) -> int:
             continue
         try:
             enqueued += await _reconcile_installation(ctx, installation["id"], now)
-        except (RetryableError, NonRetryableError) as exc:
+        except (RetryableError, NonRetryableError, RedisError) as exc:
             # One broken installation mustn't stop the others; the next cycle tries again.
             logger.warning("reconcile failed for installation %s: %s", installation["id"], exc)
     logger.info("reconcile finished", extra={"fields": {"enqueued": enqueued}})
@@ -85,6 +105,15 @@ async def _reconcile_installation(ctx: dict, installation_id: int, now: datetime
                 continue
             async with ctx["sessionmaker"]() as session:
                 run = await find_run(session, repo["id"], pull["number"], pull["head"]["sha"])
+            if stuck_for_good(run, now):
+                async with ctx["sessionmaker"]() as session:
+                    if await fail_stuck_run(session, run.id, JOB_TIMEOUT_SECONDS, STUCK_ERROR):
+                        logger.warning(
+                            "run failed for good: %s",
+                            STUCK_ERROR,
+                            extra={"fields": {"repo": repo["full_name"], "pr": pull["number"]}},
+                        )
+                continue
             if not should_enqueue(run, now):
                 continue
             auto_retry = run is not None and run.status == RunStatus.FAILED
@@ -104,12 +133,19 @@ async def _reconcile_installation(ctx: dict, installation_id: int, now: datetime
                     "pull_request": pull,
                 }
             )
-            job = await ctx["redis"].enqueue_job(
-                REVIEW_PR_JOB,
-                payload.model_dump(),
-                RECONCILER_DELIVERY_ID,
-                _job_id=review_job_id(repo["full_name"], pull["number"], pull["head"]["sha"]),
-            )
+            try:
+                job = await ctx["redis"].enqueue_job(
+                    REVIEW_PR_JOB,
+                    payload.model_dump(),
+                    RECONCILER_DELIVERY_ID,
+                    _job_id=review_job_id(repo["full_name"], pull["number"], pull["head"]["sha"]),
+                )
+            except RedisError:
+                if auto_retry:
+                    # Nothing was enqueued, so the retry wasn't used: the next cycle can take it.
+                    async with ctx["sessionmaker"]() as session:
+                        await give_back_auto_retry(session, run.id)
+                raise
             if job is None and auto_retry:
                 # The last retry's job is still queued: this cycle didn't retry anything.
                 async with ctx["sessionmaker"]() as session:

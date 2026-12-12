@@ -10,6 +10,7 @@ from app.agent.loop import AgentStep as AgentStepRecord
 from app.db.models import (
     AgentStep,
     BudgetPurpose,
+    FailureKind,
     Finding,
     PullRequest,
     Repo,
@@ -22,6 +23,7 @@ from app.db.queries import (
     add_run_usage,
     claim_run,
     daily_tokens_used,
+    fail_stuck_run,
     finish_run,
     get_cached,
     get_or_create_run,
@@ -140,6 +142,42 @@ async def test_stale_running_run_is_taken_over(sessionmaker):
 
         await session.refresh(run)
         assert run.started_at > abandoned_at  # the new attempt's start time
+
+
+async def test_taking_over_a_stale_run_counts_as_an_automatic_retry(sessionmaker):
+    async with sessionmaker() as session:
+        run = await get_or_create_run(session, payload())
+        abandoned_at = datetime.now(UTC) - timedelta(seconds=STALE_AFTER + 1)
+        await set_run(session, run.id, status=RunStatus.RUNNING, started_at=abandoned_at)
+
+        await claim_run(session, run.id, stale_after_seconds=STALE_AFTER)
+        await session.refresh(run)
+        assert run.auto_retries == 1
+
+        # A queued run (released for a retry) is claimed without counting one.
+        await release_run(session, run.id)
+        await claim_run(session, run.id, stale_after_seconds=STALE_AFTER)
+        await session.refresh(run)
+        assert run.auto_retries == 1
+
+
+async def test_a_stuck_run_is_failed_only_while_it_is_still_stale(sessionmaker):
+    async with sessionmaker() as session:
+        run = await get_or_create_run(session, payload())
+        abandoned_at = datetime.now(UTC) - timedelta(seconds=STALE_AFTER + 1)
+        await set_run(session, run.id, status=RunStatus.RUNNING, started_at=abandoned_at)
+        await claim_run(session, run.id, stale_after_seconds=STALE_AFTER)  # a worker took it
+
+        assert await fail_stuck_run(session, run.id, STALE_AFTER, "stuck") is False
+
+        await set_run(session, run.id, started_at=abandoned_at)  # that worker died too
+        assert await fail_stuck_run(session, run.id, STALE_AFTER, "stuck") is True
+        await session.refresh(run)
+        assert (run.status, run.failure_kind, run.error) == (
+            RunStatus.FAILED,
+            FailureKind.PERMANENT,
+            "stuck",
+        )
 
 
 async def test_two_workers_racing_only_one_claims(sessionmaker):
@@ -291,6 +329,16 @@ async def test_agent_steps_are_stored_and_go_away_with_their_findings(sessionmak
             900,
             1500,
         )
+
+        # A NUL from the model or a file can't be stored by Postgres; it's dropped, not fatal.
+        nul = AgentStepRecord(2, "read_file", {"path": "a\x00b.py"}, 9, "x\x00y", 1, 1, 1)
+        await add_agent_step(session, finding_id, nul)
+        await set_verdict(session, finding_id, "dropped", "r\x00", [{"quote": "q\x00"}])
+        steps = (await session.scalars(select(AgentStep).order_by(AgentStep.id))).all()
+        assert (steps[-1].args_json, steps[-1].result_summary) == ({"path": "ab.py"}, "xy")
+        finding = await session.get(Finding, finding_id)
+        await session.refresh(finding)
+        assert (finding.verdict_reason, finding.evidence) == ("r", [{"quote": "q"}])
 
         # A retry replaces the run's findings; their steps must not linger.
         await record_findings(session, run.id, [candidate("again")], False)

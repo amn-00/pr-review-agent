@@ -1,3 +1,4 @@
+import email.utils
 import json
 import time
 
@@ -125,6 +126,16 @@ async def test_secondary_rate_limit_uses_retry_after(github, github_api):
         await github.get_pull(INSTALLATION_ID, REPO, PR_NUMBER)
 
     assert exc_info.value.retry_after == 30
+
+
+async def test_retry_after_can_be_an_http_date(github, github_api):
+    when = email.utils.formatdate(time.time() + 60, usegmt=True)
+    github_api.get(PULL_URL).mock(return_value=httpx.Response(429, headers={"Retry-After": when}))
+
+    with pytest.raises(RetryableError) as exc_info:
+        await github.get_pull(INSTALLATION_ID, REPO, PR_NUMBER)
+
+    assert 50 < exc_info.value.retry_after <= 60
 
 
 async def test_primary_rate_limit_waits_until_reset(github, github_api):

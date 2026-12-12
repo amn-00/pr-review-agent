@@ -29,6 +29,7 @@ from app.agent.tools import (
     normalize_path,
     tool_call_key,
 )
+from app.github.diff import split_lines
 from app.llm.groq import (
     EXPECTED_TOOL_CALL_OUTPUT_TOKENS,
     DeadlineExceeded,
@@ -141,7 +142,7 @@ def excerpt(candidate: Candidate, chunk: Chunk) -> tuple[int, int, str]:
     last numbered line shown, and the text."""
     first = max(chunk.start, candidate.line_start - EXCERPT_CONTEXT_LINES)
     last = min(chunk.end, candidate.line_end + EXCERPT_CONTEXT_LINES)
-    numbered = chunk.text.splitlines()
+    numbered = split_lines(chunk.text)
     lines = []
     for n in range(first, last + 1):
         lines.extend(f"{'':>5} - {code}" for code in chunk.removed.get(n, []))
@@ -197,7 +198,7 @@ async def verify_finding(
     ]
     first, last, _ = excerpt(candidate, chunk)
     # (path, line) -> code, for every line shown so far: evidence must point at one and quote it.
-    code = chunk.body.splitlines()  # "<marker> <code>" per line, from chunk.start
+    code = split_lines(chunk.body)  # "<marker> <code>" per line, from chunk.start
     seen = {(chunk.path, n): code[n - chunk.start][2:] for n in range(first, last + 1)}
     already_called: set[str] = set()
     investigated = False  # a repository tool has run for this finding

@@ -192,7 +192,7 @@ async def test_finds_our_review_on_a_later_page(ctx, github_api):
     assert (await get_run(ctx["sessionmaker"])).github_review_id == 500
 
 
-async def test_new_commit_during_review_skips_posting_but_keeps_findings(ctx, github_api):
+async def test_new_commit_while_the_lanes_ran_skips_the_agent_and_keeps_findings(ctx, github_api):
     post = mock_github_pr(github_api)
     github_api.get(PULL_URL).mock(
         side_effect=[
@@ -208,6 +208,26 @@ async def test_new_commit_during_review_skips_posting_but_keeps_findings(ctx, gi
     assert post.call_count == 0
     [finding] = await get_findings(ctx["sessionmaker"])
     assert finding.posted is False
+    assert finding.verdict is None  # the agent never ran: no tokens spent on a stale commit
+
+
+async def test_new_commit_while_the_agent_ran_skips_posting(ctx, github_api):
+    post = mock_github_pr(github_api)
+    github_api.get(PULL_URL).mock(
+        side_effect=[
+            httpx.Response(200, json=pull_response()),
+            httpx.Response(200, json=pull_response()),  # still current after the lanes
+            httpx.Response(200, json=pull_response(sha=SHA_2)),  # pushed while the agent ran
+        ]
+    )
+    ctx["groq"].findings_by_lane["correctness"] = [lane_finding()]
+
+    result = await review_pr(ctx, pr_payload(), "delivery-1")
+
+    assert result == RunStatus.SKIPPED
+    assert post.call_count == 0
+    [finding] = await get_findings(ctx["sessionmaker"])
+    assert finding.verdict is not None and finding.posted is False
 
 
 async def test_prompt_injection_in_the_diff_never_reaches_the_instructions(ctx, github_api):

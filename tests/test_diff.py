@@ -1,4 +1,4 @@
-from app.github.diff import hunk_for_line, parse_patch
+from app.github.diff import hunk_for_line, parse_patch, split_lines
 
 
 def test_added_and_context_lines_get_new_file_numbers():
@@ -65,3 +65,18 @@ def test_hunk_for_line():
     assert hunk_for_line(hunks, 2) is hunks[0]
     assert hunk_for_line(hunks, 22) is hunks[1]
     assert hunk_for_line(hunks, 10) is None
+
+
+def test_split_lines_breaks_only_on_newlines():
+    assert split_lines("a\x0cb\r\nc\x85d\u2028e\rf\n") == ["a\x0cb", "c\x85d\u2028e\rf"]
+    assert split_lines("") == []
+    assert split_lines("x\n\n") == ["x", ""]
+
+
+def test_a_form_feed_in_a_line_doesnt_shift_the_line_numbers():
+    patch = "@@ -1,2 +1,3 @@\n a = 1  # \x0c\n+b = 2\n c = 3"
+
+    [hunk] = parse_patch(patch)
+
+    assert (hunk.start, hunk.end) == (1, 3)
+    assert hunk.added == {2}

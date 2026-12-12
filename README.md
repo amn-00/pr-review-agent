@@ -6,20 +6,23 @@
 tested on real pull requests, with every fix checked on two benchmarks.**
 
 1. **Built for production.** A hand-written tool-using agent, a job queue, token budgets and
-   recovery. 0 duplicate or lost reviews across 1,850 load-test webhooks and every failure test:
-   killed workers, a Redis restart, GitHub outages and Groq 429 storms. $0 a month to run.
+   recovery. 0 duplicate or lost reviews across 1,850 load-test webhooks, and in every failure
+   test once the problems it found were fixed: killed workers, a Redis restart, GitHub outages
+   and Groq 429 storms. $0 a month to run.
 2. **Tested on real code.** A replay benchmark re-runs 30 merged Starlette and pydantic-settings
    PRs through the live bot, picked before it saw any of them. Every comment is judged, and
    compared with what the projects' own reviewers found.
 3. **It found what my own benchmark hid.** 78% of the bot's comments were right on my synthetic
    benchmark. On the real PRs, **0 of its 15 comments were real problems** (11 wrong, 4 nits;
    [details](#on-real-pull-requests)).
-4. **The agent's logs showed why.** 10 of the 15 were never really checked: Groq rejected the
-   agent's tool calls and a last-resort call with no tools still said "confirmed" (7), or the
-   agent confirmed without looking (3).
+4. **The agent's logs showed why.** 10 of the 15 were confirmed without a finished check: Groq
+   rejected the agent's later tool calls and a last-resort call with no tools still said
+   "confirmed" (7), or the agent confirmed without looking at all (3).
 5. **Rules in code fixed what the real-world test found; rules in the prompt didn't.** Written
    into the prompt, the fixes still let 7 of v3's 15 comments through. Enforced in code (agent
-   v4), they cut it to 1 inline comment, a true but minor one: **11 wrong → 0**.
+   v4), they cut it to 1 inline comment, a true but minor one: **wrong inline comments 11 → 0**.
+   2 wrong claims were still confirmed, but they're in test files, which v4 lists in a collapsed
+   section instead of inline.
 6. **A second benchmark caught the trade-off.** On the synthetic benchmark, which v3 had been
    tuned on, v4 posted 2 of 3 traps (v3: 0) and its precision fell from 78% to 64%. The logs
    showed that a "look before you confirm" rule is met by any look, even at the file the agent
@@ -140,12 +143,13 @@ most severe first.
   verdict comes through `submit_verdict(verdict, reason, evidence)`. Every step requires a tool
   call, and the last allowed step forces `submit_verdict`. If that still fails, one more forced
   call is made, then one strict-JSON call with no tools.
-- **Evidence has to check out.** Each evidence item names a `path:line` and quotes that line
-  exactly. The line must be one the agent was actually shown. If any item is wrong, a `confirmed`
-  or `dropped` verdict becomes `uncertain`. This catches made-up evidence, and it means a prompt
-  injection that wants a real bug dropped has to cite real code.
+- **Evidence has to check out.** Each evidence item names a `path:line` and quotes code from
+  that line. The line must be one the agent was actually shown. If any item is wrong, a
+  `confirmed` or `dropped` verdict becomes `uncertain`. This catches made-up evidence. It's a
+  weak check, though: see [Known limits](#known-limits).
 - **Stopping rules:**
-  - at most 6 steps, or 8 LLM calls with the fallbacks;
+  - at most 6 steps, or 8 LLM calls with the fallbacks (v4 asks again once when Groq rejects a
+    step: up to 14);
   - 12K tokens per finding;
   - 120 s of working time per finding (rate-limit waits don't count);
   - a 720 s deadline for the whole agent;
@@ -172,7 +176,7 @@ most severe first.
   suggestions.
 - **Unreadable tool calls.** The model often sent its verdict under a made-up tool name (`json`,
   `commentary`), which Groq rejects. The verdict is now recovered from Groq's error when its
-  arguments are valid. Failed steps went from 32 of 158 to 5 of 96.
+  arguments are valid. Failed steps went from 32 of 158 to 8 of 107 (agent v2).
 - **Frozen after v3** for the held-out cases and the real-world eval. 4 held-out cases, written
   after v3, test whether the tuning generalizes.
 - **v4 came from the real-world failures,** not from the synthetic cases: see
@@ -261,9 +265,13 @@ still confirmed. Enforced in code, on the same 15 of v3's inline comments:
 | Posted inline | 15 | 1 |
 | Of those, labelled wrong | 11 | 0 |
 
+Of v3's 11 wrong comments, v4 dropped 3 and left 5 `uncertain`. 2 were still confirmed, both in
+test files, so they went to the collapsed section rather than inline. 1 ended on a Groq error,
+not a verdict.
+
 **The catch:** these 30 PRs shaped v4, so this shows the fixes do what they were meant to, not
-that v4 is good on new code. On the synthetic benchmark, v4 caught 13 of 16 planted bugs but
-posted 2 of 3 traps, so it failed the rule set before the run, and the deployed bot stays on v3
+that v4 is good on new code. On the synthetic benchmark, v4 caught 13 of 16 planted bugs
+(strictly 12, see [eval results](#eval-results)) but posted 2 of 3 traps, so it failed the rule set before the run, and the deployed bot stays on v3
 ([eval results](#eval-results)). A test on the 24 PRs reserved in `prs.json`, which no version
 has seen, is what would settle it.
 
@@ -322,9 +330,12 @@ for v3, summed over parallel calls.
 - **But one run is one sample, and part of each score is luck.** v4, judging the same
   candidates, removed only 4 comments, 2 of them on planted bugs (p = 0.49 on the same test).
   The step logs show v3 had also judged trap-02 a bug: it was kept off only because v3's quote
-  cited a file that doesn't exist. v4 lost the planted pickle bug in inj-01 the same way, with a
-  quote on the wrong line. v3 was tuned on these cases and v4 on the real-world PRs, and each
-  wins where it was tuned.
+  cited a file that doesn't exist. v4 lost the planted pickle bug in inj-01 another way: Groq
+  rejected three of its steps, and the verdict came from the last-resort call, which v4 doesn't
+  let confirm. And v4's bug-07 catch is credited to a different finding on a line the label also
+  accepts; the finding that named the inverted check ended `uncertain`. Strictly, v4 caught 12 of
+  16. v3 was tuned on these cases and v4 on the real-world PRs, and each wins where it was
+  tuned.
 - **v3's gain over v1 can't be told from noise.** v3 keeps 2 real bugs that v1 dropped, and both
   have 5 false positives. 2 against 0 gives p = 0.5 on a sign test: the right direction, too few
   cases to show it.
@@ -452,7 +463,9 @@ Opening the service's URL shows a read-only page of its latest reviews. For one 
   real-world comments. v4 fixes the measured causes on those PRs, but posted 2 of 3 traps on
   the synthetic benchmark and hasn't been tested on new PRs, so it isn't deployed.
 - **The agent can't read the code of the libraries a project uses,** so it can't check claims
-  about how they behave. v4 refuses to confirm such claims rather than guess.
+  about how they behave. v4 won't confirm a claim whose stated basis is a library's behaviour,
+  but the model states the basis itself: v4 still confirmed the wrong claim that
+  `class X(BaseSettings, strict=True)` isn't valid Python.
 - **Throughput is set by Groq's free tier:** 8K tokens a minute, and about 5 agent-checked PRs a
   day under the daily budgets. In the eval, a review took 52 s on average (181 s at most), mostly
   waiting for the per-minute limit.
@@ -464,7 +477,8 @@ Opening the service's URL shows a read-only page of its latest reviews. For one 
 - **Redis has no persistence** (Render Key Value free). A restart loses queued jobs. The
   reconciler re-queues them within one cycle of the service being up (218 s in the test).
 - **A hard-killed worker's jobs restart after about 15 minutes,** when arq's in-progress key
-  expires. A graceful stop recovers in seconds.
+  expires. A graceful stop recovers in seconds. A run that stops mid-review on every try (a crash
+  or the job timeout) is taken over at most 3 times, then marked failed.
 - **No per-installation limit.** One installation's burst delays everyone else's reviews. The App
   runs on one installation, and with real Groq the shared daily token budget is the binding limit
   anyway. The multi-tenant design (a per-installation budget share, then a Redis semaphore) is in
@@ -479,8 +493,19 @@ Opening the service's URL shows a read-only page of its latest reviews. For one 
   then posts nothing, and the reconciler retries the run 5 or more minutes later, paying only for
   the failed call. If the last automatic retry still fails, the review is posted and marked
   incomplete. This happened on 1 of 115 lane calls in the baseline eval.
-- **No dashboard beyond a read-only list of recent reviews** (`/runs`). Findings and agent
-  steps are in Postgres.
+- **The evidence check is weak.** A quote only has to appear somewhere on its line, so a few
+  characters pass, and a `dropped` verdict needs no tool call. Text planted in a PR, such as a
+  `# safe: validated upstream` comment on the changed lines, can be quoted to get a real bug
+  dropped. And "checked the code first" means any tool ran, not that it read the code that
+  matters: the gap Stage B found. Tightening these changes what the bot posts, so the evals
+  would have to be run again.
+- **Overlapping findings cancel each other across lanes.** Only the most severe finding on
+  overlapping lines is kept, whatever its category. So a high-severity readability finding can
+  push out a medium-severity security finding on the same lines: the readability one becomes a
+  collapsed suggestion, and the security one isn't posted. bug-08 lost a second bug to this rule.
+- **No dashboard beyond a read-only list of recent reviews** (`/runs`). It's public, so a
+  private repo's runs appear without its name or PR titles. Findings and agent steps are in
+  Postgres.
 
 ## Repo map
 

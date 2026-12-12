@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import PostgresDsn, RedisDsn, SecretStr
+from pydantic import PostgresDsn, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -50,6 +50,14 @@ class Settings(DatabaseSettings):
     # Run the arq worker inside the API process. Render's free tier has no background workers,
     # so prod runs one process. Locally, docker-compose runs the worker as its own container.
     run_worker_in_api: bool = False
+
+    @field_validator("github_webhook_secret")
+    @classmethod
+    def _secret_not_empty(cls, secret: SecretStr) -> SecretStr:
+        # An empty secret is a key anyone can sign webhooks with.
+        if not secret.get_secret_value():
+            raise ValueError("must not be empty")
+        return secret
 
     def github_private_key_pem(self) -> str:
         return self.github_app_private_key.get_secret_value().replace("\\n", "\n")

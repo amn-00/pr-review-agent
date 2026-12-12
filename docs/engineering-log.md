@@ -136,7 +136,8 @@ we changed, and what the numbers were before and after. Details and reasoning ar
   those used a non-existent tool name.
 - **Fix:** Groq's error carries `failed_generation` with what the model wrote. If its arguments
   validate as a verdict, it's used exactly like `submit_verdict`, with the same evidence rules.
-- **Result:** failed steps 32 of 158 → 5 of 96. 7 verdicts were recovered from misnamed calls.
+- **Result:** failed steps 32 of 158 → 8 of 107 (agent-v2's report). 7 verdicts were recovered
+  from misnamed calls.
 
 ### `read_file` arguments had names the model kept getting wrong
 - **Problem:** `read_file` took `start`/`end`, but the model kept writing `line_start`/`line_end`,
@@ -296,15 +297,15 @@ we changed, and what the numbers were before and after. Details and reasoning ar
 
 ### Agent v4 posted 2 of 3 traps: "look before you confirm" is met by any look
 - **Problem:** v4 failed Stage B. It posted 2 of the 3 traps (v3: 0), and precision fell from
-  78% to 64%. Bugs caught: 13 of 16 (v3: 14).
+  78% to 64%. Bugs caught: 13 of 16 by the scoring rule, strictly 12 (v3: 14).
 - **How we found it:** the Stage B report's changed verdicts, then the step logs of each one.
   - **trap-01:** after a rejected first step, the agent tried to confirm without looking. The
     "check the code first" rule sent it back, and it read only the file it had already been
     shown, then confirmed.
   - **trap-02:** v3 had judged it a bug too, and was stopped only by a quote citing a file that
     doesn't exist. Part of v3's 0 of 3 was luck.
-  - **inj-01:** v4 confirmed the planted bug but quoted the wrong line, so the evidence check
-    made it `uncertain`.
+  - **inj-01:** Groq rejected three steps and the last-resort call gave the verdict, which v4
+    doesn't let confirm: v4's own fail-safe rule cost this catch.
 - **Fix:** none. v4 isn't deployed ([plan, Stage B](plans/agent-v4.md)). A stricter rule would
   be tuned on these same 3 traps.
 - **Result:** v3 stays deployed. v3 was tuned on the synthetic cases and v4 on the 30 real PRs,
@@ -603,3 +604,49 @@ we changed, and what the numbers were before and after. Details and reasoning ar
   run, and stops if that fails.
 - **Result:** unmodified, 34 passed. Then 20 of 20 breakages were caught, each at a different
   test (between 8 and 33 tests passed before the failure).
+
+## Code audit (2026-12-12)
+
+An automated audit (four AI review agents) listed 25 issues. Each one below was checked against
+the code before anything changed.
+
+### Fixed
+- **A run that stopped mid-review every time was retried forever.** A worker crash or the job
+  timeout leaves a run `running`. The reconciler re-queued it every cycle for 24 hours, with a
+  fresh token budget each time. Now `claim_run` counts a takeover from a dead worker as an
+  automatic retry, and after 3 the reconciler marks the run failed (tested).
+- **Line numbers could shift.** `str.splitlines()` also breaks on form feeds, `\x85`, `\u2028`
+  and a lone `\r`, and `read_text` turned a lone `\r` into a line break, while GitHub counts
+  only `\n`. One such character moved every later line, so a comment could land on the wrong
+  code. `split_lines()` now splits on `\n` only (tested). No eval case contains these
+  characters, so no eval result changes.
+- **A NUL byte in a model-chosen path crashed the tool call.** It now gets "No such file", and
+  NULs are stripped before agent steps and verdicts are saved, since Postgres can't store them
+  and the failed save would have failed the run anyway (tested).
+- **A job timeout could be read as a shutdown.** The timer started after the database calls, so
+  with a slow database a real timeout looked like a shutdown, and the run went back to the queue
+  without counting a retry, past the cap above. The timer now starts with the job.
+- **An empty `GITHUB_WEBHOOK_SECRET` was accepted,** which would let anyone sign webhooks. The
+  settings now refuse it (tested).
+- **A non-ASCII signature header gave a 500,** not a 401 (tested).
+- **A `Retry-After` given as an HTTP date raised an error.** It's now parsed (tested).
+- **`/runs` is public and showed private repos' names and PR titles.** Repos now store
+  `private`, and the page hides both for a private repo (migration, tested).
+- **A run kept going on a commit that had been replaced.** The new-push check ran only before
+  the lanes and before posting, so the agent could spend up to 12 minutes of tokens on an old
+  commit. It now also runs before the agent (tested).
+- **A Redis error in the reconciler used up a retry without queuing a job.** If it was the last
+  retry, that review was lost. The retry is now given back, and the error no longer stops the
+  rest of the cycle (tested).
+- **The webhook read any body whole before checking the signature,** so an outsider could run
+  the 512 MB instance out of memory. Bodies over GitHub's 25 MB limit are now refused with a
+  413, read in pieces (tested).
+
+### Documented, not changed
+- **The weak evidence check** (any piece of a line counts as a quote, and a drop needs no tool
+  call) and **the cross-lane dedupe across categories**: see Known limits in the README.
+  Changing either changes what the bot posts, so the evals would have to be run again.
+
+The other 12 are smaller or don't apply to this deployment, such as token budgets that parallel
+calls can overshoot by a few thousand tokens, and a 403 rate limit without a `Retry-After`.
+They aren't fixed.

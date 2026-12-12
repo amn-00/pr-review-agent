@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy import select, update
 
 from app.db.models import FailureKind, ReviewRun, RunStatus
@@ -98,9 +99,19 @@ async def create_transient_failure(ctx, failed_ago: timedelta, auto_retries: int
     ],
 )
 def test_should_enqueue(status, started_ago, expected):
-    run = ReviewRun(status=status, started_at=NOW - timedelta(seconds=started_ago))
+    run = ReviewRun(status=status, started_at=NOW - timedelta(seconds=started_ago), auto_retries=0)
 
     assert should_enqueue(run, NOW) is expected
+
+
+def test_a_run_that_stops_mid_review_every_time_isnt_requeued_forever():
+    run = ReviewRun(
+        status=RunStatus.RUNNING,
+        started_at=NOW - timedelta(seconds=JOB_TIMEOUT_SECONDS + 1),
+        auto_retries=MAX_AUTO_RETRIES,
+    )
+
+    assert should_enqueue(run, NOW) is False
 
 
 def test_should_enqueue_when_there_is_no_run():
@@ -184,6 +195,18 @@ async def test_stale_running_run_is_requeued(ctx, github_api, arq_redis):
     assert await reconcile(ctx) == 1
 
 
+async def test_stuck_run_with_its_retries_used_up_is_failed_for_good(ctx, github_api, arq_redis):
+    # Crashed or timed out on every try: no more jobs, and it stops showing as `running`.
+    mock_github(github_api)
+    stuck = timedelta(seconds=JOB_TIMEOUT_SECONDS + 60)
+    await create_run(ctx, RunStatus.RUNNING, stuck, auto_retries=MAX_AUTO_RETRIES)
+
+    assert await reconcile(ctx) == 0
+    assert await arq_redis.queued_jobs() == []
+    run = await get_run(ctx)
+    assert (run.status, run.failure_kind) == (RunStatus.FAILED, FailureKind.PERMANENT)
+
+
 async def test_transient_failure_is_retried_and_the_retry_counted(ctx, github_api, arq_redis):
     mock_github(github_api)
     await create_transient_failure(ctx, failed_ago=timedelta(minutes=6))
@@ -206,6 +229,19 @@ async def test_the_retry_is_counted_before_its_job_is_enqueued(ctx, github_api, 
     await reconcile({**ctx, "redis": SimpleNamespace(enqueue_job=enqueue_job)})
 
     assert count_at_enqueue == [1]
+
+
+async def test_a_redis_error_gives_the_retry_back(ctx, github_api, arq_redis, monkeypatch):
+    mock_github(github_api)
+    await create_transient_failure(ctx, failed_ago=timedelta(hours=1))
+
+    async def redis_down(*args, **kwargs):
+        raise RedisConnectionError("Redis is down")
+
+    monkeypatch.setattr(arq_redis, "enqueue_job", redis_down)
+
+    assert await reconcile(ctx) == 0
+    assert (await get_run(ctx)).auto_retries == 0  # the next cycle can still retry it
 
 
 async def test_retry_whose_job_is_still_queued_isnt_used_up(ctx, github_api, arq_redis):

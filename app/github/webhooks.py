@@ -14,7 +14,8 @@ def verify_signature(secret: str, body: bytes, signature_header: str | None) -> 
         return False
     expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     # Constant-time compare, so response timing doesn't leak how much of the signature matched.
-    return hmac.compare_digest(expected, signature_header)
+    # Compared as bytes: compare_digest raises on a str with non-ASCII characters.
+    return hmac.compare_digest(expected.encode(), signature_header.encode())
 
 
 # Only the fields we use. Pydantic ignores the rest of GitHub's (large) payload, and this
@@ -33,6 +34,7 @@ class _Repository(BaseModel):
     id: int
     full_name: str
     owner: _Owner
+    private: bool = True  # GitHub always sends it; if not, treat the repo as private
 
 
 class _Head(BaseModel):

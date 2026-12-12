@@ -78,6 +78,7 @@ def row(**fields) -> SimpleNamespace:
         "confirmed": 2,
         "dropped": 1,
         "uncertain": 0,
+        "private": False,
     }
     return SimpleNamespace(**(defaults | fields))
 
@@ -100,6 +101,24 @@ def test_text_from_github_cannot_inject_html():
     assert "<script>" not in page and "<img" not in page
     assert "&lt;script&gt;alert(1)&lt;/script&gt; &quot;x&quot;" in page
     assert 'href="https://github.com/a/b&quot;&gt;&lt;img src=x&gt;/pull/7"' in page
+
+
+def test_a_private_repo_shows_neither_its_name_nor_its_pr():
+    page = render([row(private=True, full_name="octo/secret", title="Secret plan")])
+
+    assert "octo/secret" not in page and "Secret plan" not in page
+    assert "<td>private repo</td>" in page
+
+
+async def test_the_repo_s_privacy_is_saved_and_updated(sessionmaker):
+    private = pr_payload()
+    private["repository"]["private"] = True
+    async with sessionmaker() as session:
+        await get_or_create_run(session, PullRequestPayload.model_validate(private))
+        assert [run.private for run in await recent_runs(session, 50)] == [True]
+
+        await get_or_create_run(session, PullRequestPayload.model_validate(pr_payload()))
+        assert [run.private for run in await recent_runs(session, 50)] == [False]
 
 
 def test_a_run_without_a_review_and_an_empty_page():

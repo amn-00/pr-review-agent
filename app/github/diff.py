@@ -26,11 +26,21 @@ class Hunk:
         return self.start <= line <= self.end
 
 
+def split_lines(text: str) -> list[str]:
+    """The lines of `text` as git and GitHub count them: split on "\n" only (a "\r" before it
+    is dropped). str.splitlines() also splits on form feeds, "\x85", "\u2028" and a lone "\r",
+    so one such character in a file would shift every line number after it."""
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    return [line.removesuffix("\r") for line in lines]
+
+
 def parse_patch(patch: str) -> list[Hunk]:
     hunks: list[Hunk] = []
     current: Hunk | None = None
     line_no = 0
-    for line in patch.splitlines():
+    for line in split_lines(patch):
         match = HUNK_HEADER.match(line)
         if match:
             start = int(match.group(1))

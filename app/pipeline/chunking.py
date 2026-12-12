@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from app.github.diff import Hunk
+from app.github.diff import Hunk, split_lines
 from app.static.findings import ToolFinding
 
 # Lines of unchanged code shown above and below each hunk, taken from the full file.
@@ -74,7 +74,7 @@ def is_test_path(path: str) -> bool:
 def build_chunks(path: str, hunks: list[Hunk], content: str) -> list[Chunk]:
     """One chunk per hunk plus CONTEXT_LINES around it. Hunks whose context overlaps are
     merged, and a chunk over MAX_CHUNK_TOKENS is split."""
-    lines = content.splitlines()
+    lines = split_lines(content)
     added = set().union(*(hunk.added for hunk in hunks))
 
     windows: list[list[int]] = []

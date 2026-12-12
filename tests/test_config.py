@@ -89,6 +89,12 @@ def test_database_settings_need_no_github_secrets(monkeypatch):
     assert settings.database_url.hosts()[0]["host"] == "db.example.com"
 
 
+def test_rejects_empty_webhook_secret():
+    # An empty secret would let anyone sign webhooks.
+    with pytest.raises(ValidationError):
+        make_settings(github_webhook_secret="")
+
+
 def test_rejects_unknown_environment():
     with pytest.raises(ValidationError):
         make_settings(environment="staging")

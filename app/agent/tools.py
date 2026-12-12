@@ -10,13 +10,14 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
 from app.agent.snapshot import Snapshot
 from app.github.client import GitHubClient
+from app.github.diff import split_lines
 from app.github.http import NonRetryableError, RetryableError
 
 MAX_RESULT_CHARS = 2500
@@ -225,16 +226,25 @@ def read_file(snapshot: Snapshot, path: str, start: int, end: int) -> ToolResult
     if snapshot.root is None:
         return ToolResult(_unavailable(snapshot))
     relative = normalize_path(path)
-    target = (snapshot.root / relative).resolve()
+    try:
+        target = (snapshot.root / relative).resolve()
+    except (ValueError, OSError):  # e.g. a NUL byte in a model-chosen path
+        return ToolResult(f"No such file: {relative!r}")
     if not target.is_relative_to(snapshot.root.resolve()) or not target.is_file():
         return ToolResult(f"No such file: {relative}")
-    lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = split_lines(_text(target))
     start = max(start, 1)
     end = min(end, start + MAX_READ_LINES - 1, len(lines))
     if start > end:
         return ToolResult(f"{relative} has {len(lines)} lines; nothing to show at {start}..")
     rows = [(relative, n, lines[n - 1]) for n in range(start, end + 1)]
     return _rows_result(f"{relative}, lines {start}-{end} of {len(lines)}:", rows, "{n:>5}  {text}")
+
+
+def _text(file: Path) -> str:
+    """A snapshot file's text, with its line breaks untouched (read_text would turn a lone "\r"
+    into a line break, and the line numbers would no longer match GitHub's)."""
+    return file.read_bytes().decode("utf-8", errors="replace")
 
 
 def search_repo(snapshot: Snapshot, query: str) -> ToolResult:
@@ -262,8 +272,7 @@ def _grep(snapshot: Snapshot, matches: Callable[[str], bool], header: str) -> To
         if not file.is_file():
             continue
         path = file.relative_to(snapshot.root).as_posix()
-        text = file.read_text(encoding="utf-8", errors="replace")
-        for n, line in enumerate(text.splitlines(), start=1):
+        for n, line in enumerate(split_lines(_text(file)), start=1):
             if matches(line):
                 total += 1
                 if len(rows) < MAX_MATCHES:

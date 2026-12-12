@@ -70,6 +70,32 @@ async def test_signature_from_wrong_secret_is_rejected(client, arq_redis):
     assert response.status_code == 401
 
 
+async def test_non_ascii_signature_is_rejected_not_a_server_error(client, arq_redis):
+    # Header values are decoded as Latin-1, so a forged signature can hold non-ASCII text.
+    response = await client.post(
+        "/webhook",
+        content=b"{}",
+        headers={
+            "X-GitHub-Event": "pull_request",
+            "X-GitHub-Delivery": "d",
+            "X-Hub-Signature-256": ("sha256=" + "\u00e9" * 64).encode("latin-1"),
+        },
+    )
+
+    assert response.status_code == 401
+
+
+async def test_a_body_over_githubs_limit_is_turned_away(client, arq_redis, monkeypatch):
+    monkeypatch.setattr("app.api.webhook.MAX_BODY_BYTES", 1000)
+
+    response = await send_event(client, pr_payload(), signature="sha256=" + "0" * 64)
+    big = await client.post("/webhook", content=b"x" * 1001, headers={"X-GitHub-Delivery": "d"})
+
+    assert response.status_code == 401  # under the cap: read and checked as usual
+    assert big.status_code == 413
+    assert await queued_jobs(arq_redis) == []
+
+
 async def test_missing_signature_header_is_rejected(client, arq_redis):
     response = await client.post(
         "/webhook",

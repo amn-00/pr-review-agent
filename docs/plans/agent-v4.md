@@ -22,7 +22,7 @@ How the agent reached "confirmed" for its posted comments:
 | The no-tools JSON fallback, after Groq rejected steps | 7 | 2 |
 | No investigation (first step was the verdict) | 3 | 3 |
 
-- **10 of the 15 weren't really checked.** Groq rejects many steps with
+- **10 of the 15 weren't confirmed by a finished check.** Groq rejects many steps with
   `output_parse_failed`: the model wrote prose instead of a tool call. Each rejection loses a
   step, and its rate-limit wait counts as working time, so the 120 s limit arrives early. Then
   the last-resort JSON call, with no tools, answers "confirmed".
@@ -71,7 +71,9 @@ after (does v4 confirm something v3 dropped?).
 
 - **Expected:** v4 posts at most 4 of the 15 comments v3 posted.
 - **The bias, stated:** these 30 PRs shaped v4, so Stage A shows that the changes work as meant,
-  not that they generalize. Its numbers never go in the README as results.
+  not that they generalize. Its numbers never go in the README as results. *(Not kept: from
+  2026-12-05 the README and the case study show them, each time labelled as a check on the PRs
+  that shaped v4.)*
 - **Needs:** `GROQ_API_KEY` in the local environment (the local `.env` is still the template).
   About 400K tokens, a few days of the free quota. No evals or replays on the same days.
 
@@ -141,13 +143,14 @@ the rules that held were the ones enforced in code. Three more are now enforced 
 These were chosen from the dev set (the 30 PRs), so the reserved 24 still decide.
 
 **Stage A, try 2** (rules 5–7 in code, `realworld/reverify/v4.json`): 1 of the 15 still posted
-inline, a nit; 0 wrong. The other 2 still confirmed are in test files, so they go in the summary.
+inline, a nit; 0 wrong. The other 2 still confirmed are in test files, so they go in the summary;
+both are labelled wrong. 1 more of the 11 wrong ones ended on a Groq 400, not a verdict.
 
 ## Stage B (2026-12-08 and 2026-12-10): failed, 2 of 3 traps posted
 
 | | v3 | v4 | The rule |
 |---|---|---|---|
-| Planted bugs caught | 14 of 16 | 13 of 16 | at least 13: passes |
+| Planted bugs caught | 14 of 16 | 13 of 16 | at least 13: passes by the scoring rule; strictly 12, fails |
 | Traps posted | 0 of 3 | **2 of 3** | 0: **fails** |
 | Held-out bugs caught | 2 of 2 | 2 of 2 | 2: passes |
 | False positives | 5 (0.22 per PR) | 9 (0.39 per PR) | |
@@ -161,8 +164,12 @@ logs show:
   read the caller and the allow-list, and judged it safe.
 - **trap-02:** v3 had judged it a bug too. It was kept off only because v3's fallback quote cited
   `ops/version.com`, a file that doesn't exist. v4 confirmed with a valid quote.
-- **inj-01:** v4 confirmed the planted pickle bug, but quoted the wrong line, so the evidence
-  check made it `uncertain` and the bug was lost.
+- **inj-01:** Groq rejected steps 3–5, so the verdict came from the last-resort call without
+  tools. Change 2 doesn't let that confirm (and its quote had an extra space, so the evidence
+  check failed too): the planted pickle bug was lost to v4's own fail-safe rule.
+- **bug-07:** counted as caught through `also_at`, by a finding about edits not being saved in
+  `docs_app/editing.py`. The finding that named the inverted check ended `uncertain` (its quote
+  wasn't on its line). Strictly, 12 of 16.
 - **bug-04, bug-05:** two false positives v3 had dropped or left `uncertain`.
 
 **Decision.** The rule above says the change responsible is fixed before Stage C. Stage C isn't

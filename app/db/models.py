@@ -78,6 +78,9 @@ class Repo(Base):
     # GitHub's repo ID is stable; full_name changes when a repo is renamed or transferred.
     github_repo_id: Mapped[int] = mapped_column(BigInteger, unique=True)
     full_name: Mapped[str] = mapped_column(String(255))
+    # The /runs page is public, so it hides a private repo's name and PR titles. Unknown
+    # (saved before this column existed) counts as private.
+    private: Mapped[bool] = mapped_column(Boolean, server_default="true")
 
 
 class PullRequest(Base):

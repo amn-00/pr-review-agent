@@ -1,7 +1,7 @@
 from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import and_, delete, func, or_, select, update
+from sqlalchemy import and_, case, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,10 +48,15 @@ async def get_or_create_run(session: AsyncSession, payload: PullRequestPayload) 
             installation_id=installation_id,
             github_repo_id=payload.repository.id,
             full_name=payload.repository.full_name,
+            private=payload.repository.private,
         )
         .on_conflict_do_update(
             index_elements=[Repo.github_repo_id],
-            set_={"installation_id": installation_id, "full_name": payload.repository.full_name},
+            set_={
+                "installation_id": installation_id,
+                "full_name": payload.repository.full_name,
+                "private": payload.repository.private,
+            },
         )
         .returning(Repo.id)
     )
@@ -84,6 +89,9 @@ async def claim_run(session: AsyncSession, run_id: int, stale_after_seconds: int
     more than `stale_after_seconds` ago (that worker died). Not claimable: `completed` runs and
     runs another worker is actively on. The check and the update are one statement, so two
     workers can't both claim the same run.
+
+    Taking over from a worker that died (a crash or the job timeout) counts as an automatic
+    retry, so the reconciler stops re-queuing a run that kills the worker every time.
     """
     stale_before = func.now() - timedelta(seconds=stale_after_seconds)
     claimed_id = await session.scalar(
@@ -101,11 +109,40 @@ async def claim_run(session: AsyncSession, run_id: int, stale_after_seconds: int
             error=None,
             failure_kind=None,
             finished_at=None,
+            auto_retries=case(
+                (ReviewRun.status == RunStatus.RUNNING, ReviewRun.auto_retries + 1),
+                else_=ReviewRun.auto_retries,
+            ),
         )
         .returning(ReviewRun.id)
     )
     await session.commit()
     return claimed_id is not None
+
+
+async def fail_stuck_run(
+    session: AsyncSession, run_id: int, stale_after_seconds: int, error: str
+) -> bool:
+    """Mark a stale `running` run failed for good. Only if it's still stale: a worker that has
+    just claimed it keeps it. Returns whether it was marked."""
+    stale_before = func.now() - timedelta(seconds=stale_after_seconds)
+    marked = await session.scalar(
+        update(ReviewRun)
+        .where(
+            ReviewRun.id == run_id,
+            ReviewRun.status == RunStatus.RUNNING,
+            ReviewRun.started_at < stale_before,
+        )
+        .values(
+            status=RunStatus.FAILED,
+            failure_kind=FailureKind.PERMANENT,
+            error=error,
+            finished_at=func.now(),
+        )
+        .returning(ReviewRun.id)
+    )
+    await session.commit()
+    return marked is not None
 
 
 async def find_run(
@@ -238,7 +275,7 @@ async def set_verdict(
     await session.execute(
         update(Finding)
         .where(Finding.id == finding_id)
-        .values(verdict=verdict, verdict_reason=reason, evidence=evidence)
+        .values(verdict=verdict, verdict_reason=_no_nul(reason), evidence=_no_nul(evidence))
     )
     await session.commit()
 
@@ -250,8 +287,20 @@ async def mark_posted(session: AsyncSession, finding_ids: list[int]) -> None:
 
 async def add_agent_step(session: AsyncSession, finding_id: int, step: AgentStepRecord) -> None:
     """Written as soon as the step finishes, so a crash keeps the steps already taken."""
-    session.add(AgentStep(finding_id=finding_id, **asdict(step)))
+    session.add(AgentStep(finding_id=finding_id, **_no_nul(asdict(step))))
     await session.commit()
+
+
+def _no_nul(value):
+    """Postgres can't store a NUL character in text or jsonb, and the model's tool arguments or
+    a file the agent read can hold one: without this, saving the step fails the whole run."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, dict):
+        return {_no_nul(key): _no_nul(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_no_nul(item) for item in value]
+    return value
 
 
 async def add_run_usage(session: AsyncSession, run_id: int, delta: Usage) -> None:
@@ -328,6 +377,7 @@ async def recent_runs(session: AsyncSession, limit: int) -> list:
             ReviewRun.finished_at,
             ReviewRun.cost_usd,
             Repo.full_name,
+            Repo.private,
             PullRequest.number,
             PullRequest.title,
             findings_where(Finding.posted).label("comments"),
@@ -339,7 +389,7 @@ async def recent_runs(session: AsyncSession, limit: int) -> list:
         .join(Repo, PullRequest.repo_id == Repo.id)
         # Outer: a run with no findings (a clean PR) is still a row, with zero counts.
         .outerjoin(Finding, Finding.run_id == ReviewRun.id)
-        .group_by(ReviewRun.id, Repo.full_name, PullRequest.number, PullRequest.title)
+        .group_by(ReviewRun.id, Repo.full_name, Repo.private, PullRequest.number, PullRequest.title)
         .order_by(ReviewRun.id.desc())
         .limit(limit)
     )

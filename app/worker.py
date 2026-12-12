@@ -91,6 +91,9 @@ async def review_pr(ctx: dict, event: dict, delivery_id: str) -> str:
     )
     sessionmaker = ctx["sessionmaker"]
     job_try = ctx.get("job_try", 1)
+    # arq's job timeout counts from here, so the shutdown-or-timeout check below must too: a
+    # slow database before the try would make a real timeout look like a shutdown.
+    started = time.monotonic()
 
     async with sessionmaker() as session:
         run = await get_or_create_run(session, payload)
@@ -102,8 +105,9 @@ async def review_pr(ctx: dict, event: dict, delivery_id: str) -> str:
                 extra={"fields": {"run_status": run.status}},
             )
             return run.status
+        # The claim counts a takeover from a dead worker as a retry, so read the count again.
+        await session.refresh(run, ["auto_retries"])
     logger.info("job started", extra={"fields": {"job_try": job_try}})
-    started = time.monotonic()
 
     try:
         # No automatic retries left: post what the lanes found, even if a call failed.
@@ -218,6 +222,10 @@ async def _review(
     # confirmed findings; without it (pipeline only), every finding that passed aggregation.
     agent: AgentResult | None = None
     if settings.agent_enabled and kept:
+        # The lanes take minutes, and the agent can take many more: if a new commit arrived
+        # meanwhile, don't spend the agent's tokens on this one. The findings are already saved.
+        if await _moved_on(github, installation_id, repo, number, sha):
+            return RunStatus.SKIPPED, None
         agent = await verify_findings(
             ctx["groq"],
             github,

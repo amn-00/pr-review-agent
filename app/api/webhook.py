@@ -18,6 +18,21 @@ router = APIRouter()
 # How long a delivery ID is remembered for dedupe. GitHub allows redelivering events up to
 # 3 days old, so this covers manual redeliveries.
 DELIVERY_TTL_SECONDS = 3 * 24 * 3600
+# GitHub caps webhook payloads at 25 MB. Anything bigger isn't from GitHub, and reading it whole
+# could run the 512 MB instance out of memory before the signature is even checked.
+MAX_BODY_BYTES = 25 * 1024 * 1024
+
+
+async def _read_body(request: Request) -> bytes | None:
+    """The body, or None if it's over MAX_BODY_BYTES. Read in pieces, so an oversized body is
+    turned away without ever being held whole."""
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_BODY_BYTES:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def _respond(status_code: int, status: str) -> JSONResponse:
@@ -35,7 +50,10 @@ async def github_webhook(
     settings = get_settings()
     set_log_context(delivery_id=x_github_delivery, event=x_github_event)
 
-    body = await request.body()
+    body = await _read_body(request)
+    if body is None:
+        logger.warning("rejected webhook: body over %d bytes", MAX_BODY_BYTES)
+        return _respond(413, "payload too large")
     secret = settings.github_webhook_secret.get_secret_value()
     if not verify_signature(secret, body, x_hub_signature_256):
         logger.warning("rejected webhook: invalid signature")
