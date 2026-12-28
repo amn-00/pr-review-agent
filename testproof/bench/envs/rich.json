@@ -1,0 +1,1 @@
+{"repo": "Textualize/rich", "set": "test", "path": ".", "setup": "if grep -A1 '^name = .markdown-it-py' uv.lock | grep -q '\"4'; then ln -s /opt/new /tmp/deps; fi", "pytest_args": ""}

@@ -1,0 +1,1 @@
+{"repo": "pydantic/pydantic-settings", "set": "dev", "path": ".", "setup": "v=2.10; [ -f uv.lock ] && v=$(grep -A1 '^name = .pydantic.' uv.lock | grep -o '2[.][0-9]*' | head -1); [ ! -d /opt/pydantic-$v ] || ln -s /opt/pydantic-$v /tmp/deps", "pytest_args": ""}

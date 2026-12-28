@@ -1,0 +1,1 @@
+{"repo": "tobymao/sqlglot", "set": "test", "path": ".", "setup": "true", "pytest_args": "--deselect tests/test_parser.py::TestParser::test_max_nodes"}

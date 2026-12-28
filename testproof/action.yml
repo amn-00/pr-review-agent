@@ -1,0 +1,33 @@
+name: testproof
+description: Checks whether a pull request's new tests fail when its code change is taken out.
+
+inputs:
+  base:
+    description: >-
+      The branch or commit to compare with, such as origin/main. Default: the pull request's base.
+    default: ""
+  test-command:
+    description: How to start pytest. The changed test files are added at the end. Not run in a shell.
+    default: python -m pytest
+  fail-on-flag:
+    description: Set to "true" to fail the job when the new tests also pass without the change.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # Inputs reach the script only as environment variables. Written into `run`, they could
+    # be read as shell code.
+    - shell: bash
+      env:
+        TESTPROOF_BASE: ${{ inputs.base }}
+        TESTPROOF_TEST_COMMAND: ${{ inputs.test-command }}
+        TESTPROOF_FAIL_ON_FLAG: ${{ inputs.fail-on-flag }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        if ! python -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+          echo "::notice title=testproof::Not run: it needs Python 3.11 or newer."
+          exit 0
+        fi
+        python "$GITHUB_ACTION_PATH/cli.py"

@@ -13,6 +13,7 @@ __pycache__/
 
 # Real-world eval: local clones of the upstream repos
 realworld/work/
+testproof/bench/work/
 
 # Editors / OS
 .vscode/

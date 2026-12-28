@@ -1,0 +1,1 @@
+{"repo": "tox-dev/filelock", "set": "test", "path": "src", "setup": "printf '__version__ = version = \"4.0.0\"\\n__version_tuple__ = version_tuple = (4, 0, 0)\\n' > src/filelock/version.py", "pytest_args": "-n 4 --timeout 100"}

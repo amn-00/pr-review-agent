@@ -1,0 +1,1 @@
+{"repo": "pytest-dev/pluggy", "set": "test", "path": "src", "setup": "python -c \"from importlib.metadata import version; open('src/pluggy/_version.py', 'w').write('version = ' + repr(version('pluggy')))\"", "pytest_args": ""}

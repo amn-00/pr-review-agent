@@ -1,0 +1,1 @@
+{"repo": "Kludex/starlette", "set": "dev", "path": ".", "setup": "echo '__version__ = \"1.10.0\"' > starlette/_version.py", "pytest_args": ""}

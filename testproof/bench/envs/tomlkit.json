@@ -1,0 +1,1 @@
+{"repo": "python-poetry/tomlkit", "set": "test", "path": ".", "setup": "rm -rf tests/toml-test; if grep -q files-toml-1.1.0 tests/test_toml_tests.py; then cp -r /opt/toml-test-1.1 tests/toml-test; else cp -r /opt/toml-test-1.0 tests/toml-test; fi", "pytest_args": ""}

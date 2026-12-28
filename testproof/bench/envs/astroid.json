@@ -1,0 +1,1 @@
+{"repo": "pylint-dev/astroid", "set": "test", "path": ".", "setup": "true", "pytest_args": "-n 2"}

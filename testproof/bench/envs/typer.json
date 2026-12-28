@@ -1,0 +1,1 @@
+{"repo": "fastapi/typer", "set": "test", "path": ".", "setup": "case $(grep __version__ typer/__init__.py) in *'\"0.1'[2-5].*) ln -s /opt/click-8.1 /tmp/deps;; *'\"0.1'[6-8].*) ln -s /opt/click-8.2 /tmp/deps;; esac", "pytest_args": "-n 2"}

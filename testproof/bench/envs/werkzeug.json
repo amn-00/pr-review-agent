@@ -1,0 +1,1 @@
+{"repo": "pallets/werkzeug", "set": "test", "path": "src", "setup": "if grep -q 'watchdog>=7' pyproject.toml; then ln -s /opt/new /tmp/deps; else ln -s /opt/old /tmp/deps; fi", "pytest_args": ""}

@@ -1,0 +1,1 @@
+{"repo": "encode/httpx", "set": "test", "path": ".", "setup": "true", "pytest_args": ""}

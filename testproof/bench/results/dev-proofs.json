@@ -1,0 +1,25 @@
+[
+ {
+  "set": "dev",
+  "repo": "Kludex/starlette",
+  "number": 2858,
+  "title": "Detect blocking calls in coroutines using BlockBuster",
+  "url": "https://github.com/Kludex/starlette/pull/2858",
+  "at_first_review": false,
+  "path": "starlette/middleware/errors.py",
+  "line": 169,
+  "end": 169,
+  "old": "                response = self.debug_response(request, exc)",
+  "new": "                response = await run_in_threadpool(self.debug_response, request, exc)",
+  "proved": false,
+  "kind": "intended behaviour",
+  "difference": "A user might observe that a request to a non-error endpoint still finishes promptly even when another request raises an exception, because the debug response is computed in a thread pool rather than blocking the event loop.",
+  "test": "import time\nimport asyncio\nimport httpx\nimport pytest\nfrom starlette.applications import Starlette\nfrom starlette.responses import PlainTextResponse\nfrom starlette.routing import Route\n\n# Routes\nasync def error_route(request):\n    raise Exception(\"error\")\n\nasync def ok_route(request):\n    return PlainTextResponse(\"ok\")\n\n# Starlette app with debug mode enabled\napp = Starlette(debug=True, routes=[Route(\"/error\", error_route), Route(\"/ok\", ok_route)])\n\n# Test without pytest.asyncio marker, using asyncio.run to avoid marker dependency\n\ndef test_debug_response_threadpool():\n    async def run_test():\n        async with httpx.AsyncClient(app=app, base_url=\"http://test\") as client:\n            start = time.perf_counter()\n\n            async def ok_task():\n                nonlocal ok_time\n                resp = await client.get(\"/ok\")\n                ok_time = time.perf_counter() - start\n                assert resp.status_code == 200\n\n            async def error_task():\n                await client.get(\"/error\")\n\n            ok_time = None\n            await asyncio.gather(ok_task(), error_task())\n\n            assert ok_time is not None\n            # In the PR version, ok_task should finish quickly (threadpool does not block the event loop)\n            assert ok_time < 0.05\n\n    asyncio.run(run_test())\n",
+  "tries": [
+   "It doesn't pass on the PR's code:\n==================================== ERRORS ====================================\n____________ ERROR collecting tests/middleware/test_testproof_ai.py ____________\n'asyncio' not found in `markers` configuration option\n1 error in 0.04s",
+   "It doesn't pass on the PR's code:\n                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_debug_response_threadpool ________________________\ntests/middleware/test_testproof_ai.py:42: in test_debug_response_threadpool\n    asyncio.run(run_test())\n/usr/local/lib/python3.12/asyncio/runners.py:195: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/asyncio/runners.py:118: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/middleware/test_testproof_ai.py:23: in run_test\n    async with httpx.AsyncClient(app=app, base_url=\"http://test\") as client:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: AsyncClient.__init__() got an unexpected keyword argument 'app'\n1 failed in 0.13s",
+   "unusable answer"
+  ],
+  "model": "openai/gpt-oss-20b"
+ }
+]

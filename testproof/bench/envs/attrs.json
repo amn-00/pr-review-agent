@@ -1,0 +1,1 @@
+{"repo": "python-attrs/attrs", "set": "test", "path": "src", "setup": "true", "pytest_args": ""}

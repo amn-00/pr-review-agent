@@ -1,0 +1,1 @@
+{"repo": "pallets/flask", "set": "test", "path": "src", "setup": "true", "pytest_args": ""}

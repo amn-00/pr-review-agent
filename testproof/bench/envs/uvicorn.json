@@ -1,0 +1,1 @@
+{"repo": "Kludex/uvicorn", "set": "dev", "path": ".", "setup": "if grep -qs websockets==13.1 pyproject.toml requirements.txt; then ln -s /opt/old /tmp/deps; else ln -s /opt/new /tmp/deps; fi; if grep -q uvicorn._version uvicorn/__init__.py; then echo '__version__ = \"0.0.0\"' > uvicorn/_version.py; fi", "pytest_args": "-n 0"}
