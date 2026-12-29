@@ -2,8 +2,8 @@
 
     uv run python -m testproof.bench.prove dev|test
 
-Results go to testproof/bench/results/<set>-proofs.json. Resumable: it stops when Groq's free
-daily limit is used up, and carries on from there the next time. Needs GROQ_API_KEY.
+Results go to testproof/bench/results/<set>-proofs.json. Resumable. When Groq's free
+daily limit is used up it waits: the limit refills a little all the time. Needs GROQ_API_KEY.
 """
 
 import argparse
@@ -11,8 +11,9 @@ import json
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path, PurePosixPath
 
 import httpx
@@ -25,9 +26,10 @@ from testproof.bench.run import RESULTS
 from testproof.bench.sandbox import build, checkout, clone, fetch_pulls, load_repos, run_tests
 from testproof.check import git, read_change
 from testproof.pieces import find_pieces
-from testproof.prove import SCHEMA, prove, question
+from testproof.prove import prove, question
 
-MODEL = "openai/gpt-oss-20b"
+# One try each. Each has its own free quota, and one can see what another missed.
+MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
 # Groq counts these and the prompt against its 8,000 tokens a minute.
 MAX_OUTPUT_TOKENS = 3000
 LONGEST_WAIT = 120  # seconds. A longer one means that the daily limit is reached
@@ -36,24 +38,34 @@ WORKERS = 2
 
 
 class DailyLimit(Exception):
-    pass
+    """Its argument is how many seconds to wait."""
 
 
 class Groq:
     def __init__(self, key: str):
         self.http = httpx.Client(timeout=120, headers={"Authorization": f"Bearer {key}"})
         self.tokens = 0
+        self.ready_at: dict[str, float] = {}  # when a model at its daily limit can go on
 
-    def ask(self, messages: list[dict]) -> dict | None:
+    def ask(self, model: str, messages: list[dict]) -> str:
+        """`model`'s answer, or another one's if its daily limit is reached."""
+        while True:
+            for name in dict.fromkeys([model, *MODELS]):
+                if self.ready_at.get(name, 0) <= time.time():
+                    try:
+                        return self.complete(name, messages)
+                    except DailyLimit as limit:
+                        self.ready_at[name] = time.time() + limit.args[0]
+            wait = max(1, min(self.ready_at.values()) - time.time())
+            print(f"No quota left for now, waiting {wait / 60:.0f} minutes", flush=True)
+            time.sleep(wait)
+
+    def complete(self, model: str, messages: list[dict]) -> str:
         body = {
-            "model": MODEL,
+            "model": model,
             "messages": messages,
             "reasoning_effort": "medium",
             "max_completion_tokens": MAX_OUTPUT_TOKENS,
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "answer", "strict": True, "schema": SCHEMA},
-            },
         }
         failures = 0
         while failures < ONLINE_TRIES:
@@ -67,19 +79,14 @@ class Groq:
             elif response.status_code == 429:
                 wait = float(response.headers.get("retry-after", 5))
                 if wait > LONGEST_WAIT:
-                    raise DailyLimit(response.text[:300])
+                    raise DailyLimit(wait)
                 time.sleep(wait + 1)
-            elif response.status_code == 400 and "json_validate_failed" in response.text:
-                return None
             elif response.is_error:
                 raise RuntimeError(f"Groq {response.status_code}: {response.text[:300]}")
             else:
                 data = response.json()
                 self.tokens += data["usage"]["total_tokens"]
-                try:
-                    return json.loads(data["choices"][0]["message"]["content"])
-                except ValueError:  # cut off at the output limit
-                    return None
+                return data["choices"][0]["message"]["content"] or ""
         raise RuntimeError("no connection to Groq")
 
 
@@ -102,6 +109,14 @@ def prove_gap(row: dict, gap: dict, body: str, settings: dict, groq: Groq) -> di
     # Next to the PR's own tests, so that it can use the same fixtures.
     nearby = change.test_files[0] if change.test_files else "tests/test_x.py"
     name = str(PurePosixPath(nearby).parent / "test_testproof_ai.py")
+    tracked = git(repo, "ls-tree", "-r", "--name-only", change.head).decode().splitlines()
+    # pytest gives a test the fixtures of its own folder and of those above it.
+    conftests = [
+        path
+        for path in tracked
+        if PurePosixPath(path).name == "conftest.py"
+        and PurePosixPath(name).is_relative_to(PurePosixPath(path).parent)
+    ]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         new, old = Path(folder) / "new", Path(folder) / "old"
         checkout(repo, change.head, new)
@@ -125,8 +140,11 @@ def prove_gap(row: dict, gap: dict, body: str, settings: dict, groq: Groq) -> di
             diff(list(change.source)),
             show(nearby) if change.test_files else "",
             diff(change.test_files),
+            [show(path) for path in conftests],
         )
-        proof = prove(messages, groq.ask, run_in(new), run_in(old))
+        proof = prove(
+            messages, [partial(groq.ask, model) for model in MODELS], run_in(new), run_in(old)
+        )
     keys = ("set", "repo", "number", "title", "url", "at_first_review")
     return {
         **{key: row[key] for key in keys},
@@ -134,7 +152,6 @@ def prove_gap(row: dict, gap: dict, body: str, settings: dict, groq: Groq) -> di
         "old": piece.old,
         "new": piece.new,
         **asdict(proof),
-        "model": MODEL,
     }
 
 
@@ -172,13 +189,8 @@ def main() -> None:
             )
             for row, gap in todo
         ]
-        for job in jobs:
-            try:
-                proof = job.result()
-            except DailyLimit as limit:
-                pool.shutdown(wait=False, cancel_futures=True)
-                print(f"Groq's daily limit is reached, run this again later: {limit}")
-                break
+        for job in as_completed(jobs):
+            proof = job.result()
             done.append(proof)
             out.write_text(json.dumps(done, indent=1) + "\n", encoding="utf-8")
             verdict = f"PROVED ({proof['kind']})" if proof["proved"] else "silent"

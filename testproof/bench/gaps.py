@@ -9,7 +9,7 @@ import argparse
 import json
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from testproof.bench.run import PRS_FILE, RESULTS, code_links
@@ -17,7 +17,7 @@ from testproof.bench.sandbox import build, checkout, clone, fetch_pulls, load_re
 from testproof.check import Kind, Run, git, kind_of, read_change
 from testproof.pieces import Piece, find_pieces
 
-WORKERS = 3
+WORKERS = 5
 # More pieces than this is a big change, and running every test for each takes too long.
 MAX_PIECES = 14
 # Whole-suite runs without a piece before calling it unprotected, so luck isn't enough.
@@ -94,7 +94,9 @@ def main() -> None:
         fetch_pulls(repo, [p["number"] for p in todo if p["repo"] == repo])
         build(repo)
     with ThreadPoolExecutor(WORKERS) as pool:
-        for row in pool.map(lambda p: check_pr(p, repos[p["repo"]]), todo):
+        jobs = [pool.submit(check_pr, p, repos[p["repo"]]) for p in todo]
+        for job in as_completed(jobs):  # a slow PR doesn't hold up saving the others
+            row = job.result()
             done.append(row)
             out.write_text(json.dumps(done, indent=1) + "\n", encoding="utf-8")
             print(

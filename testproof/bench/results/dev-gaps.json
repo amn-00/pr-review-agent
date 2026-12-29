@@ -798,5 +798,1565 @@
     "end": 601
    }
   ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3276,
+  "title": "Send `Connection: close` when a shutdown closes the connection after a response",
+  "url": "https://github.com/Kludex/uvicorn/pull/3276",
+  "base_sha": "20207aa454abe148ff6cbf8af64b8f8fc4b11263",
+  "head_sha": "5b5a680794b9ab9ee20f691743b995a3ce209d0d",
+  "at_first_review": false,
+  "merge_sha": "eb632e0134187ed56cf9b434bbfdc4c06f1c9767",
+  "files": 3,
+  "lines": 27,
+  "skip": "",
+  "pieces": 4,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2913,
+  "title": "Revert \"Emit `http.disconnect` on server shutdown for streaming responses\" (#2829)",
+  "url": "https://github.com/Kludex/uvicorn/pull/2913",
+  "base_sha": "73a80c3cc87de269ed016e584a25e585ae6f2b44",
+  "head_sha": "5a9525933e6ae41478f63b07d4af8ad961506b4e",
+  "at_first_review": false,
+  "merge_sha": "7f027f8e25e47668a9c2ce8b5c21b35054c48d02",
+  "files": 3,
+  "lines": 94,
+  "skip": "the project's tests didn't run",
+  "pieces": 10,
+  "gaps": [],
+  "log": "ing for application startup.\nINFO:     ASGI 'lifespan' protocol appears unsupported.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:36011 (Press CTRL+C to quit)\nINFO:     Maximum request limit of 2 exceeded. Terminating process.\nINFO:     Shutting down\n------------------------------ Captured log call -------------------------------\nINFO     uvicorn.error:server.py:92 Started server process [13]\nINFO     uvicorn.error:on.py:48 Waiting for application startup.\nINFO     uvicorn.error:on.py:94 ASGI 'lifespan' protocol appears unsupported.\nINFO     uvicorn.error:on.py:62 Application startup complete.\nINFO     uvicorn.error:server.py:224 Uvicorn running on http://127.0.0.1:36011 (Press CTRL+C to quit)\nINFO     uvicorn.error:server.py:266 Maximum request limit of 2 exceeded. Terminating process.\nINFO     uvicorn.error:server.py:272 Shutting down\n=========================== short test summary info ============================\nSKIPPED [2] tests/protocols/test_websocket.py:931: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [2] tests/protocols/test_websocket.py:965: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [2] tests/protocols/test_websocket.py:1003: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [1] tests/supervisors/test_multiprocess.py:108: platform unsupports SIGBREAK\n2 failed, 1021 passed, 7 skipped, 1 error in 101.94s (0:01:41)"
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2905,
+  "title": "Accept `os.PathLike` for `log_config`",
+  "url": "https://github.com/Kludex/uvicorn/pull/2905",
+  "base_sha": "18edfa7012672c10fd28300c748a426cdb295a5e",
+  "head_sha": "8a415f76ec179264db0fdae03628c57ca0a56d95",
+  "at_first_review": false,
+  "merge_sha": "70f247f9ee67f488f3ebf22f2fb391b9e3d69d78",
+  "files": 3,
+  "lines": 27,
+  "skip": "the project's tests didn't run",
+  "pieces": 1,
+  "gaps": [],
+  "log": "process [34]\nINFO:     Waiting for child process [35]\nINFO:     Stopping parent process [13]\nINFO:     Waiting for child process [33]\nINFO:     Child process [33] died\n------------------------------ Captured log call -------------------------------\nINFO     uvicorn.error:multiprocess.py:148 Started parent process [13]\nINFO     uvicorn.error:multiprocess.py:193 Received SIGINT, exiting.\nINFO     uvicorn.error:multiprocess.py:84 Terminated child process [34]\nINFO     uvicorn.error:multiprocess.py:84 Terminated child process [35]\nINFO     uvicorn.error:multiprocess.py:95 Waiting for child process [34]\nINFO     uvicorn.error:multiprocess.py:95 Waiting for child process [35]\nINFO     uvicorn.error:multiprocess.py:161 Stopping parent process [13]\nINFO     uvicorn.error:multiprocess.py:95 Waiting for child process [33]\nINFO     uvicorn.error:multiprocess.py:177 Child process [33] died\n=========================== short test summary info ============================\nSKIPPED [2] tests/protocols/test_websocket.py:931: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [2] tests/protocols/test_websocket.py:965: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [2] tests/protocols/test_websocket.py:1003: WebSocketsSansIOProtocol sends both start and body messages in one message.\nSKIPPED [1] tests/supervisors/test_multiprocess.py:108: platform unsupports SIGBREAK\n1 failed, 1020 passed, 7 skipped, 1 error in 99.21s (0:01:39)"
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3184,
+  "title": "Speed up startup when reload patterns match many directories",
+  "url": "https://github.com/Kludex/uvicorn/pull/3184",
+  "base_sha": "724f82fdba1765fe5f821a3ebed6da5c1ddcb386",
+  "head_sha": "aad9528ac59ac46f44984526f2d2a957a76bfef6",
+  "at_first_review": false,
+  "merge_sha": "7af50e631484a2a3dc27698c3c794768429366d0",
+  "files": 2,
+  "lines": 28,
+  "skip": "",
+  "pieces": 1,
+  "gaps": [
+   {
+    "path": "uvicorn/config.py",
+    "line": 174,
+    "end": 181
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3103,
+  "title": "Handle Connection close tokens across HTTP protocols",
+  "url": "https://github.com/Kludex/uvicorn/pull/3103",
+  "base_sha": "d2edc00818f31b89b21b7621e26071834a5efb94",
+  "head_sha": "b01a9af9a142afb578f1bbb52de9ae6d6b7234d1",
+  "at_first_review": false,
+  "merge_sha": "09a236b050ab58ae51f17dca54dedae78376a978",
+  "files": 5,
+  "lines": 199,
+  "skip": "",
+  "pieces": 6,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3063,
+  "title": "Update zttp to 0.0.22",
+  "url": "https://github.com/Kludex/uvicorn/pull/3063",
+  "base_sha": "5c560dae6a87f6109d958c6154277f1dc727f704",
+  "head_sha": "44df92f05418dff19ae2815e7279f37f932025dc",
+  "at_first_review": false,
+  "merge_sha": "1920297df92b9cf5e6befb00327c1e34276db46f",
+  "files": 4,
+  "lines": 158,
+  "skip": "",
+  "pieces": 2,
+  "gaps": [
+   {
+    "path": "uvicorn/protocols/http/zttp_impl.py",
+    "line": 156,
+    "end": 160
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3195,
+  "title": "Use `raw_path` for the request target in access logs",
+  "url": "https://github.com/Kludex/uvicorn/pull/3195",
+  "base_sha": "31e3e00f7cd78e4381268ed6b06e8506d2a641fb",
+  "head_sha": "90783bcc73d02c1eeeaeafb3fcf0069c64ef9d09",
+  "at_first_review": true,
+  "merge_sha": "ad5499cbfc20a5f5d1944e94da431697a616c1cb",
+  "files": 2,
+  "lines": 32,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3050,
+  "title": "Handle connection loss during WebSocket write backpressure",
+  "url": "https://github.com/Kludex/uvicorn/pull/3050",
+  "base_sha": "e16a69b6c8f186d76ca45b08de2cacba8472edd8",
+  "head_sha": "2a332266bc689e96b084d279681d835f216a732c",
+  "at_first_review": false,
+  "merge_sha": "e148451dd97c321b71abd029f01e6eabebe4958c",
+  "files": 3,
+  "lines": 50,
+  "skip": "the project's tests didn't run",
+  "pieces": 6,
+  "gaps": [],
+  "log": "timed out"
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3285,
+  "title": "Prefer `zttp` over `httptools` and `h11` in `--http auto`",
+  "url": "https://github.com/Kludex/uvicorn/pull/3285",
+  "base_sha": "e6a0beeff64f1ebb94f68d98069b1e8d37045827",
+  "head_sha": "460fe15a3a58a89a47b2551f228ba551146831f1",
+  "at_first_review": false,
+  "merge_sha": "e1315645035c36af2a8d682ac9f8494aff57cfac",
+  "files": 3,
+  "lines": 66,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3269,
+  "title": "Keep HTTP/2 connections open until queued response bytes are sent",
+  "url": "https://github.com/Kludex/uvicorn/pull/3269",
+  "base_sha": "955712b487e8cd31ee48d189f9bd09aee9417ad6",
+  "head_sha": "32bfed78a6a5967601ff9eced35a993b7b530f6a",
+  "at_first_review": false,
+  "merge_sha": "1796bd9940d9e4e44e6ac622c77a91e898abbee6",
+  "files": 4,
+  "lines": 270,
+  "skip": "",
+  "pieces": 12,
+  "gaps": [
+   {
+    "path": "uvicorn/protocols/http/zttp_h2_impl.py",
+    "line": 297,
+    "end": 297
+   },
+   {
+    "path": "uvicorn/protocols/http/zttp_h2_impl.py",
+    "line": 317,
+    "end": 317
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3265,
+  "title": "Complete the request body when an HTTP/2 HEADERS frame ends the stream",
+  "url": "https://github.com/Kludex/uvicorn/pull/3265",
+  "base_sha": "e55133d33a31c3b485386bc78635742f06d941db",
+  "head_sha": "9fc1bbab4cecb7079cd7fdc31cfd3e1997b39ff1",
+  "at_first_review": false,
+  "merge_sha": "d7c5d9479b1ca00a53708e7e052c9a194961ff66",
+  "files": 2,
+  "lines": 24,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2940,
+  "title": "Default `ssl_ciphers` to `None` and use OpenSSL defaults",
+  "url": "https://github.com/Kludex/uvicorn/pull/2940",
+  "base_sha": "479a2c0c89186714f1aac52aecdebebf271395ac",
+  "head_sha": "7d1e155b6bb46c0d16aa7f9cd31b3e9c81abd4dc",
+  "at_first_review": false,
+  "merge_sha": "abe07818a191cd036dc3824d802d052207e01c7e",
+  "files": 4,
+  "lines": 26,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "uvicorn/main.py",
+    "line": 343,
+    "end": 344
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2944,
+  "title": "Ignore duplicate forwarding headers in `ProxyHeadersMiddleware`",
+  "url": "https://github.com/Kludex/uvicorn/pull/2944",
+  "base_sha": "dd4394c3cbfd9f27a696a7b08047149690058158",
+  "head_sha": "03adf1566073d5b7181136e109798a20ea330d00",
+  "at_first_review": false,
+  "merge_sha": "45ea11690b4a62fa6df339d2b6ee3b8545a418e0",
+  "files": 2,
+  "lines": 85,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3860,
+  "title": "Always list all positional arguments",
+  "url": "https://github.com/pallets/click/pull/3860",
+  "base_sha": "86949d19b930ef68a45566544cb4b9508d895d0d",
+  "head_sha": "05f6fd0df4ecbd104eb7a229f9f185c2484dee69",
+  "at_first_review": false,
+  "merge_sha": "bb695aaecdef95832d167fc1d508921745aa824e",
+  "files": 5,
+  "lines": 137,
+  "skip": "",
+  "pieces": 3,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2581,
+  "title": "Deprecate `ServerState` in the main module",
+  "url": "https://github.com/Kludex/uvicorn/pull/2581",
+  "base_sha": "54d9575e75cd821cadef0eff64677ebd2fda4885",
+  "head_sha": "38e96329f7d7ae76d5338c774a80d37351035a72",
+  "at_first_review": false,
+  "merge_sha": "aaf201669cef8f6c3a2b7d8e1113c31bea80c7bc",
+  "files": 4,
+  "lines": 30,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3482,
+  "title": "fix I/O operation on closed file error with CliRunner and echo_via_pager",
+  "url": "https://github.com/pallets/click/pull/3482",
+  "base_sha": "a5f5aa6d4012d256ccca24638f2642fc371e9f77",
+  "head_sha": "becbde5cf416441627f779e8dd34e57738ee1c1f",
+  "at_first_review": false,
+  "merge_sha": "5ee8e3123d8ddece6c47eff9a7a7d4ca478c4f37",
+  "files": 4,
+  "lines": 50,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 2935,
+  "title": "fix shell completion for nested groups",
+  "url": "https://github.com/pallets/click/pull/2935",
+  "base_sha": "884af5c20fdc95c9c7352df35c37273391464fb9",
+  "head_sha": "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+  "at_first_review": false,
+  "merge_sha": "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+  "files": 3,
+  "lines": 35,
+  "skip": "",
+  "pieces": 4,
+  "gaps": [
+   {
+    "path": "src/click/shell_completion.py",
+    "line": 571,
+    "end": 571
+   },
+   {
+    "path": "src/click/shell_completion.py",
+    "line": 588,
+    "end": 588
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3767,
+  "title": "Refactor pager stream handling",
+  "url": "https://github.com/pallets/click/pull/3767",
+  "base_sha": "cbd7a4109da16ce58f54c2a618b4c986e3041fcf",
+  "head_sha": "bc32a92cd2ae77afb2352f79ebdf00997f35d333",
+  "at_first_review": true,
+  "merge_sha": "f36d58bbd7f188178de2d4fe1d0292c510375ca7",
+  "files": 5,
+  "lines": 193,
+  "skip": "",
+  "pieces": 11,
+  "gaps": [
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 34,
+    "end": 34
+   },
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 546,
+    "end": 548
+   },
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 634,
+    "end": 636
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3865,
+  "title": "Fix short help abbreviation",
+  "url": "https://github.com/pallets/click/pull/3865",
+  "base_sha": "6d5bac5c712195cbfa9666ba0ecbf0573cdea356",
+  "head_sha": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+  "at_first_review": true,
+  "merge_sha": "70689853e39c30e36eb0d83d586cc914a74db9d3",
+  "files": 3,
+  "lines": 83,
+  "skip": "",
+  "pieces": 9,
+  "gaps": [
+   {
+    "path": "src/click/utils.py",
+    "line": 76,
+    "end": 76
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3036,
+  "title": "Prepare compatibility with websockets 17.0.",
+  "url": "https://github.com/Kludex/uvicorn/pull/3036",
+  "base_sha": "7e11cc65f0642c823ef18ea01ff6b23af90aaa9e",
+  "head_sha": "73ad38917c5a268dd57e255dfce26cfe7cd2dc6b",
+  "at_first_review": true,
+  "merge_sha": "d26c85c27bb8ea66237ff43f90ca23b774a3c1ce",
+  "files": 3,
+  "lines": 44,
+  "skip": "",
+  "pieces": 2,
+  "gaps": [
+   {
+    "path": "uvicorn/protocols/websockets/websockets_impl.py",
+    "line": 180,
+    "end": 192
+   },
+   {
+    "path": "uvicorn/protocols/websockets/websockets_sansio_impl.py",
+    "line": 196,
+    "end": 206
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3004,
+  "title": "Fix rendering of Enum choices' default",
+  "url": "https://github.com/pallets/click/pull/3004",
+  "base_sha": "a1235aacb1be55dc66ddcfefbf64dec44b6ab54d",
+  "head_sha": "fe3677f85644434d67506ac92a3df6d08a96c764",
+  "at_first_review": false,
+  "merge_sha": "eaf33a957975e7d0943fad8d2b4b905b6bd98cb9",
+  "files": 3,
+  "lines": 93,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3245,
+  "title": "Document and fix command sanitizing with `shlex.split`",
+  "url": "https://github.com/pallets/click/pull/3245",
+  "base_sha": "04ef3a6f473deb2499721a8d11f92a7d2c0912f2",
+  "head_sha": "b96c2601af4e01341b4d2c0db494ebee4aef8f42",
+  "at_first_review": true,
+  "merge_sha": "63ea71f9b0544b7c4ba21385a1164a7b29b17e42",
+  "files": 3,
+  "lines": 184,
+  "skip": "",
+  "pieces": 4,
+  "gaps": [
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 395,
+    "end": 395
+   },
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 643,
+    "end": 643
+   },
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 795,
+    "end": 795
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3023,
+  "title": "Properly lazily import shutil",
+  "url": "https://github.com/pallets/click/pull/3023",
+  "base_sha": "4f936ac1981645488f396953bc59e50445de00b6",
+  "head_sha": "6f6cbbb370e66ea29592d93e11848e01039a49a4",
+  "at_first_review": false,
+  "merge_sha": "1f4002096439d6661f1df5ceff7eccd3862153ac",
+  "files": 4,
+  "lines": 26,
+  "skip": "",
+  "pieces": 2,
+  "gaps": [
+   {
+    "path": "src/click/_termui_impl.py",
+    "line": 520,
+    "end": 520
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3505,
+  "title": "Remove colorama",
+  "url": "https://github.com/pallets/click/pull/3505",
+  "base_sha": "bc36cd1a2b3bc18f401a98476154dbc5a2d212c9",
+  "head_sha": "745464765a3fc9ddd5f9e445e5a2ca37efd63237",
+  "at_first_review": false,
+  "merge_sha": "6a141c3681027e8124ce5a3c70e608dbbebffafb",
+  "files": 10,
+  "lines": 121,
+  "skip": "",
+  "pieces": 4,
+  "gaps": [
+   {
+    "path": "src/click/_compat.py",
+    "line": 15,
+    "end": 15
+   },
+   {
+    "path": "src/click/_compat.py",
+    "line": 521,
+    "end": 521
+   },
+   {
+    "path": "src/click/utils.py",
+    "line": 324,
+    "end": 325
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3896,
+  "title": "Add `context_settings` parameter to `CliRunner.invoke`",
+  "url": "https://github.com/pallets/click/pull/3896",
+  "base_sha": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+  "head_sha": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+  "at_first_review": true,
+  "merge_sha": "fdb65f4809719580436acb067410cec64433e5de",
+  "files": 5,
+  "lines": 218,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3781,
+  "title": "Add support of `pathlib.Path` to `edit`",
+  "url": "https://github.com/pallets/click/pull/3781",
+  "base_sha": "2103e157683c5e4cadc8ee1838df526a54bde9a4",
+  "head_sha": "a1d87858abd77fa8e3ffc204670ccd75b96c4781",
+  "at_first_review": true,
+  "merge_sha": "e1fd5946ab26aaf372009eaff1acf947140b40fb",
+  "files": 5,
+  "lines": 58,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3921,
+  "title": "Python 3.11 cleanups",
+  "url": "https://github.com/pallets/click/pull/3921",
+  "base_sha": "e38188e9e205005d5af5f9e59df51904c984586a",
+  "head_sha": "34e513b402804d0ab489b586ab3d7eb90a261bda",
+  "at_first_review": false,
+  "merge_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "files": 10,
+  "lines": 42,
+  "skip": "",
+  "pieces": 1,
+  "gaps": [
+   {
+    "path": "src/click/_utils.py",
+    "line": 20,
+    "end": 20
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3137,
+  "title": "Provide altered context to callbacks to hide `UNSET` values as `None`",
+  "url": "https://github.com/pallets/click/pull/3137",
+  "base_sha": "ea70da487b05d6bb758d472a3a9ffab4a5b7fcd5",
+  "head_sha": "437e1e3295c7ec979fc1bf285bb402ca20d847e7",
+  "at_first_review": false,
+  "merge_sha": "b91bb9548a5617b1197add95e084d569f57149c3",
+  "files": 3,
+  "lines": 144,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3013,
+  "title": "Fix completions for quoted/escaped parameters in Fish",
+  "url": "https://github.com/pallets/click/pull/3013",
+  "base_sha": "1c68e531ef5e45f6facdb777c720d0f984614b81",
+  "head_sha": "4d4894333ed372f99c08328aaa93bcc7bfe791cc",
+  "at_first_review": false,
+  "merge_sha": "701b313160be12752e49b3f7cea32402c0969a69",
+  "files": 2,
+  "lines": 3,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3363,
+  "title": "Auto-detect `type=UNPROCESSED` when `flag_value` has non-basic types",
+  "url": "https://github.com/pallets/click/pull/3363",
+  "base_sha": "c8da1fcc2cb4523c1fb5bef7f0ca82394dde1efd",
+  "head_sha": "cf93868770f48556d2caa0a19c65e36302a71c6f",
+  "at_first_review": false,
+  "merge_sha": "b03f211e602d915f413068eba87ff08469b38477",
+  "files": 3,
+  "lines": 132,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3884,
+  "title": "Fix `show_envvar` output for a sequence or an empty `envvar`",
+  "url": "https://github.com/pallets/click/pull/3884",
+  "base_sha": "bb695aaecdef95832d167fc1d508921745aa824e",
+  "head_sha": "c53d3732b98c764932e146c007146ad402acb229",
+  "at_first_review": true,
+  "merge_sha": "8c73ff134480f436faa0d041bd19aaf949aac22c",
+  "files": 3,
+  "lines": 64,
+  "skip": "",
+  "pieces": 3,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3739,
+  "title": "Changed `tempfile.NamedTemporaryFile` mode to `w`",
+  "url": "https://github.com/pallets/click/pull/3739",
+  "base_sha": "9c4dfdaebe0e6b2aabc566eb81f6f10eb5cd6ea1",
+  "head_sha": "a2ac5839f29f61cf7f3f229c67b97d07988e479b",
+  "at_first_review": true,
+  "merge_sha": "8b44edfff7d9a6c895fa804148c16b3a0bc9efb5",
+  "files": 3,
+  "lines": 78,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 2934,
+  "title": "Raise an exception on end of input in CliRunner",
+  "url": "https://github.com/pallets/click/pull/2934",
+  "base_sha": "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+  "head_sha": "80efdf6c10c51884416d11b3b575f61157af77fa",
+  "at_first_review": false,
+  "merge_sha": "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+  "files": 5,
+  "lines": 33,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "src/click/testing.py",
+    "line": 360,
+    "end": 360
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3471,
+  "title": "shell autocomplete uses normalize_choice() ",
+  "url": "https://github.com/pallets/click/pull/3471",
+  "base_sha": "bee33141650ce7c91551f5fac9ebfb0c8fca473e",
+  "head_sha": "32ae2acd3474a57d2450ea849545b2e1258bf76a",
+  "at_first_review": false,
+  "merge_sha": "3c12ce7050bf63c9fa522e5d7b95543037da0f63",
+  "files": 3,
+  "lines": 8,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 2969,
+  "title": "Fix readline backspace/line-wrapping on linux",
+  "url": "https://github.com/pallets/click/pull/2969",
+  "base_sha": "25edc1e31360efba4f64c8c3c540bbbcfb7876da",
+  "head_sha": "6677867c207025465db42eda02013e86cbb014d4",
+  "at_first_review": false,
+  "merge_sha": "2468b70997a6ec27ced4b4867954c90da3f92075",
+  "files": 3,
+  "lines": 95,
+  "skip": "",
+  "pieces": 3,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3681,
+  "title": "Strip all ANSI sequences",
+  "url": "https://github.com/pallets/click/pull/3681",
+  "base_sha": "8a4ce842564ae94ab050062db8525196ad476c19",
+  "head_sha": "71f2bafa541e7f798834e74076786ff4281ac83e",
+  "at_first_review": false,
+  "merge_sha": "8c1a0a7abbc1c36f70d1f65f3604acc46c5ce6ab",
+  "files": 5,
+  "lines": 256,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 2940,
+  "title": "testing/CliRunner: Fix regression related to EOF introduced in 262bdf0",
+  "url": "https://github.com/pallets/click/pull/2940",
+  "base_sha": "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+  "head_sha": "e11a1efc3395e998a1521a0dc35672a799e78d30",
+  "at_first_review": false,
+  "merge_sha": "2a0e3ba907927ade6951d5732b775f11b54cb766",
+  "files": 3,
+  "lines": 22,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "src/click/testing.py",
+    "line": 355,
+    "end": 358
+   },
+   {
+    "path": "src/click/testing.py",
+    "line": 367,
+    "end": 370
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3152,
+  "title": "Fix handling of options which set both is_flag=False and flag_value=...",
+  "url": "https://github.com/pallets/click/pull/3152",
+  "base_sha": "7f7bbe4569ea68e8dabee232eade069ef3310aea",
+  "head_sha": "955ca492a6b9e8de0660dae1c415568ca6f9c4b3",
+  "at_first_review": false,
+  "merge_sha": "ebcd548d50662bc8fa4f8b9ec7fe13cb8310bfaa",
+  "files": 3,
+  "lines": 58,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 2991,
+  "title": "fix a race in `click.testing.StreamMixer`'s finalization, seen in a multi-threaded context",
+  "url": "https://github.com/pallets/click/pull/2991",
+  "base_sha": "565f36d5bc4a15d304337b749e113fb4477b1843",
+  "head_sha": "4679b1cbc35d05e1c250affaf8a3b7156bad6319",
+  "at_first_review": false,
+  "merge_sha": "737bfbd3122d96d41924323a3f45a8021c30d4c8",
+  "files": 2,
+  "lines": 18,
+  "skip": "",
+  "pieces": 1,
+  "gaps": [
+   {
+    "path": "src/click/testing.py",
+    "line": 102,
+    "end": 113
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3330,
+  "title": "Path normalization documentation clean-up + `shlex.split` extensive tests",
+  "url": "https://github.com/pallets/click/pull/3330",
+  "base_sha": "1339fd3323357119a9c7a6326c788f80295954ce",
+  "head_sha": "b55294797ef32e22eb41e7d9657edb8faefa4976",
+  "at_first_review": true,
+  "merge_sha": "452935115a4073a074069d5428db998766886b8b",
+  "files": 2,
+  "lines": 151,
+  "skip": "no piece to check",
+  "pieces": 0,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3901,
+  "title": "Stop passing a deprecated command's help text through `gettext`",
+  "url": "https://github.com/pallets/click/pull/3901",
+  "base_sha": "5e7cf6b6db197de4259e91b299bd4313beb481b4",
+  "head_sha": "c4dd0cd968f61d0ee7a163af810bd695ed893ec3",
+  "at_first_review": true,
+  "merge_sha": "5125851aaa19840c82b9811193b2c2d6cf245326",
+  "files": 3,
+  "lines": 26,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3504,
+  "title": "Properly support multiline help string and fix broken fish completion from #3126",
+  "url": "https://github.com/pallets/click/pull/3504",
+  "base_sha": "bc36cd1a2b3bc18f401a98476154dbc5a2d212c9",
+  "head_sha": "31eb1639bf5dd58166626ed77b13b7256e78fb0c",
+  "at_first_review": false,
+  "merge_sha": "c3535905c77a29afc84861b29d3ad366ce5451bd",
+  "files": 2,
+  "lines": 79,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "src/click/shell_completion.py",
+    "line": 184,
+    "end": 184
+   },
+   {
+    "path": "src/click/shell_completion.py",
+    "line": 191,
+    "end": 191
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3405,
+  "title": "`click.get_pager_file`: add tests (#1572 followup)",
+  "url": "https://github.com/pallets/click/pull/3405",
+  "base_sha": "7c99ebe23b931f27562d926814423cce85fd9766",
+  "head_sha": "b761eda3bad977ec2f485451d85fd8ec365f0bf4",
+  "at_first_review": false,
+  "merge_sha": "63274a79d08fdc5c19220696144489f7144a8547",
+  "files": 3,
+  "lines": 266,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3090,
+  "title": "Ensure that `type_cast_value` never gets `UNSET`",
+  "url": "https://github.com/pallets/click/pull/3090",
+  "base_sha": "27aaed3fe5bcd6adedd6e91de234914af9859cf1",
+  "head_sha": "18d29196c508b249ef1111f1f29c9133e0a8b097",
+  "at_first_review": true,
+  "merge_sha": "8d4051e9e57be1bfb5421e3eb5a93b4b42077b0c",
+  "files": 4,
+  "lines": 111,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "src/click/core.py",
+    "line": 2341,
+    "end": 2341
+   },
+   {
+    "path": "src/click/core.py",
+    "line": 3268,
+    "end": 3283
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 727,
+  "title": "CLI fix fox external list args.",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/727",
+  "base_sha": "70e7a28041704add73b02722efd3e4a7cd8b0ca6",
+  "head_sha": "eaaba1a312ff7969135aa90aff86ff570a1e703d",
+  "at_first_review": true,
+  "merge_sha": "7b3dbdd3aaf92d153618a0e2ef125326ac0ff5cf",
+  "files": 2,
+  "lines": 10,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pallets/click",
+  "number": 3228,
+  "title": "Add `NoSuchCommand` exception with suggestions for misspelled commands",
+  "url": "https://github.com/pallets/click/pull/3228",
+  "base_sha": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+  "head_sha": "dc3e1e0294f7bee639fb170112f87d9ddbe51db5",
+  "at_first_review": false,
+  "merge_sha": "831c8f0948af519e45b90801d7430ff25451f972",
+  "files": 7,
+  "lines": 108,
+  "skip": "",
+  "pieces": 8,
+  "gaps": [
+   {
+    "path": "src/click/core.py",
+    "line": 1940,
+    "end": 1940
+   },
+   {
+    "path": "src/click/parser.py",
+    "line": 363,
+    "end": 363
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 832,
+  "title": "Allow customisation of the dotevn setting source to filter variables",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/832",
+  "base_sha": "2ae12c7276c54cbe050060acf82086a8cdfc6c8f",
+  "head_sha": "019a3657a377fae0d550fdc805def5e67959d86d",
+  "at_first_review": true,
+  "merge_sha": "bb6536be12e5bd176267f2220547ffbd0cd1fa40",
+  "files": 6,
+  "lines": 115,
+  "skip": "",
+  "pieces": 4,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 655,
+  "title": "Revert \"fix: Respect 'cli_parse_args' from model_config with settings_customise_sources (#611)\"",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/655",
+  "base_sha": "50dedf7bbb18892f0ac46e79d85330e921cef614",
+  "head_sha": "87a5398f443ee9847b124689df7f71abd9aad17b",
+  "at_first_review": false,
+  "merge_sha": "8215eac15f49d6c4a201151967b12e97c69bcacd",
+  "files": 2,
+  "lines": 43,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/cli.py",
+    "line": 170,
+    "end": 170
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 959,
+  "title": "fix: strip a case-normalized env_prefix from dotenv extras",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/959",
+  "base_sha": "5033be1ec3df8d161ae2efd0def6b21452c0e75a",
+  "head_sha": "c3f6beba6a93d6de8e441a26d3abc877de0fdff7",
+  "at_first_review": true,
+  "merge_sha": "d234eafb266362c9cc660ae38eb96964f2f464ca",
+  "files": 2,
+  "lines": 20,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/dotenv.py",
+    "line": 179,
+    "end": 179
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1073,
+  "title": "Serialize frozenset and deque CLI values as JSON",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1073",
+  "base_sha": "fe7498bee6b7c406111b3c640252fe4927b4ed60",
+  "head_sha": "274b92f754f346119640da7e20dafbd56ab2df15",
+  "at_first_review": true,
+  "merge_sha": "83e35069922c7b17d7de4739f8c156247a833626",
+  "files": 2,
+  "lines": 28,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1193,
+  "title": "Keep CLI AliasPath options in subcommands scoped to the subcommand",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1193",
+  "base_sha": "d009df98c235aa83875b1663ffdd53887e422684",
+  "head_sha": "1edbb67f2a70fa3677fac72bdecc064a325e720c",
+  "at_first_review": false,
+  "merge_sha": "aa02bdfbe72242cdafd915700ac1169a75672121",
+  "files": 2,
+  "lines": 54,
+  "skip": "",
+  "pieces": 6,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/cli.py",
+    "line": 1592,
+    "end": 1592
+   },
+   {
+    "path": "pydantic_settings/sources/providers/cli.py",
+    "line": 1606,
+    "end": 1606
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1174,
+  "title": "Coerce string items of decoded JSON values in strict mode",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1174",
+  "base_sha": "b7099f7412b4da224992e15860024237c70dd7ee",
+  "head_sha": "56ea24cd72156011df3993fd5e7b68d7c5c3307f",
+  "at_first_review": false,
+  "merge_sha": "9606359b83435a4a3ad99e596f3e87b05d94b3d7",
+  "files": 3,
+  "lines": 148,
+  "skip": "",
+  "pieces": 12,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/env.py",
+    "line": 227,
+    "end": 227
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1152,
+  "title": "Retain an empty CLI subcommand when an unrelated option contains its name",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1152",
+  "base_sha": "c6e3e53c144a4fef6704dce7e4c3c2ecbbc47b1e",
+  "head_sha": "cf18793e4e8026f556a6f3a311676705b14283e5",
+  "at_first_review": true,
+  "merge_sha": "a223736699d0c89efd2eaae752ddd71bb1395405",
+  "files": 2,
+  "lines": 72,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1177,
+  "title": "Decode nested env values for the union member the discriminator selects",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1177",
+  "base_sha": "dc318bf2fca85b0fbbf3ed26bf4229d1f63dd2b4",
+  "head_sha": "6463b6725d354016524e18962ca3e782e3a8ab9d",
+  "at_first_review": true,
+  "merge_sha": "533010f0509559a6d4bc44ea72f721e69e23f77b",
+  "files": 2,
+  "lines": 153,
+  "skip": "",
+  "pieces": 4,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 603,
+  "title": "Support loading a specific nested key from YAML in YamlConfigSettingsSource",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/603",
+  "base_sha": "18747409238dbba5c4ba9779c46353648f79f7ca",
+  "head_sha": "3e394016c201877911da9a7051fec9108e709d06",
+  "at_first_review": true,
+  "merge_sha": "dff3f02186fc28c09de625c887eb0e79c7769053",
+  "files": 3,
+  "lines": 40,
+  "skip": "",
+  "pieces": 4,
+  "gaps": [
+   {
+    "path": "pydantic_settings/main.py",
+    "line": 450,
+    "end": 450
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1093,
+  "title": "Fix explicit nested secrets directory precedence",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1093",
+  "base_sha": "e9588aefb8a2fafa7fe7868a5aa54f24458b7497",
+  "head_sha": "b8dbcb00a4720393718e068edcd17eb8e1edc5eb",
+  "at_first_review": true,
+  "merge_sha": "2d1f924292480014d9e858c039dade4769091270",
+  "files": 3,
+  "lines": 61,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1019,
+  "title": "Honor env_parse_none_str for Azure Key Vault secrets",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1019",
+  "base_sha": "08b7dd06c47619d7d8aac12504d4463978415048",
+  "head_sha": "68c0cc0e59113648bee0792c0089d7539e925d90",
+  "at_first_review": true,
+  "merge_sha": "343cdfe5d950e354f5768f218eaa8396dc0d71de",
+  "files": 2,
+  "lines": 52,
+  "skip": "",
+  "pieces": 4,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 811,
+  "title": "Fix `Literal[numeric Enum]` coercion for CLI and env vars",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/811",
+  "base_sha": "bf925b4af971e529aab9b3afc3f777e192052ca5",
+  "head_sha": "bae469696c4cbdb03832d50c78f6819748d5beb5",
+  "at_first_review": true,
+  "merge_sha": "ba145e9cf9a9a5199bf49e4872e6bb09521672e2",
+  "files": 4,
+  "lines": 158,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 578,
+  "title": "Azure Key Vault: Don't load disabled secret",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/578",
+  "base_sha": "3b83fc283ccd69e03201fc4f9ca62df9deb27aeb",
+  "head_sha": "915928dcb67593bcfe91dbfd6388c84d62eebb1c",
+  "at_first_review": false,
+  "merge_sha": "d54d1462466761880a1aa7dc417c3afdf7c82459",
+  "files": 2,
+  "lines": 65,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1041,
+  "title": "Decode optional Annotated named union aliases",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1041",
+  "base_sha": "ca9d7c4d7440ca35edff91a0e947f96e6381d890",
+  "head_sha": "001be0be10e0df4e137710d3fc0ea6f62a1ef562",
+  "at_first_review": false,
+  "merge_sha": "6ea85e68532ed4365d7e43509369f41b5820ac74",
+  "files": 2,
+  "lines": 41,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 717,
+  "title": "CliToggleFlag and CliDualFlag",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/717",
+  "base_sha": "c313e06801a0376fc04f4e973ad9d1143c0b5852",
+  "head_sha": "bb53ea35912178d63b78ea8dc892a5b6c8e8651a",
+  "at_first_review": true,
+  "merge_sha": "ffb3ac673633e4f26a512b0fbf986d9bf8821a50",
+  "files": 8,
+  "lines": 271,
+  "skip": "",
+  "pieces": 6,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 913,
+  "title": "Add debug logging for env_file and secret file resolution",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/913",
+  "base_sha": "5c702e535b0883250939d2437c97c007c32cb616",
+  "head_sha": "643f588cf984b1580c7c1e9ae41b4cfc1bdfdebf",
+  "at_first_review": false,
+  "merge_sha": "1d0ea26f9e04ec9e20767d70e4508bb33c8708e7",
+  "files": 6,
+  "lines": 101,
+  "skip": "",
+  "pieces": 8,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1109,
+  "title": "Fix JSON decoding of nested dictionary environment values",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1109",
+  "base_sha": "7e2dacb6db07b41abb0c80d0608e46e197265554",
+  "head_sha": "74c01ae3e84f9c8f2b04ec269e67813abd96cf9a",
+  "at_first_review": true,
+  "merge_sha": "9e02de082f68e3115f378efaa0c91d0bfcb66dec",
+  "files": 2,
+  "lines": 82,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 982,
+  "title": "Fix Path.is_mount type-checking error on win32 platform",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/982",
+  "base_sha": "02cb9ae93994b17ac2c8d78ff36ccf2ff214b29d",
+  "head_sha": "dfee596858d0d45a65ab7a5d1815e446696a0b94",
+  "at_first_review": true,
+  "merge_sha": "fcbdeeb9d3e4e7f90f8c7a2140681c672a25ab59",
+  "files": 2,
+  "lines": 27,
+  "skip": "",
+  "pieces": 2,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 796,
+  "title": "Fix env_file from model_config ignored in CliApp.run() (#795)",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/796",
+  "base_sha": "2dde0cbc52e7b25c6d6c938c5ff3b3745684d922",
+  "head_sha": "6eb3c9c1d2d69ff9651211aa1735a821d0060487",
+  "at_first_review": false,
+  "merge_sha": "46ddff3a0f219dac47e7a9c79226d5853457c3d3",
+  "files": 2,
+  "lines": 23,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1083,
+  "title": "Don't raise for a missing yaml_config_section when no YAML file is read",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1083",
+  "base_sha": "b910e7e915ddbc029e17fefa43105649f87ecb53",
+  "head_sha": "a12e96eb4590a9174dc46a15a91828c7215fdb0f",
+  "at_first_review": true,
+  "merge_sha": "2c9492540100efc2e210eec16dc1bb1fcaf5b99f",
+  "files": 2,
+  "lines": 57,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/yaml.py",
+    "line": 107,
+    "end": 107
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 878,
+  "title": "GoogleSecretManagerSettingsSource: read project_id from previous sources",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/878",
+  "base_sha": "e20044d155ad86d047a004dbccef4a7aa6532a03",
+  "head_sha": "a7f97e3fdfea9aba1aeba29dc2a798b01ac845a3",
+  "at_first_review": true,
+  "merge_sha": "a9eca39607e455bdd4838a3bc399607ce6cb3f2d",
+  "files": 3,
+  "lines": 219,
+  "skip": "",
+  "pieces": 7,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 722,
+  "title": "Fix for CLI duplicate enum field values.",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/722",
+  "base_sha": "ffb3ac673633e4f26a512b0fbf986d9bf8821a50",
+  "head_sha": "3350a17237ce415d66d1dcb67a7d558cb7a2a6c1",
+  "at_first_review": true,
+  "merge_sha": "63cd453be165834400475aa38ce110ca1720cb71",
+  "files": 3,
+  "lines": 29,
+  "skip": "",
+  "pieces": 4,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/cli.py",
+    "line": 147,
+    "end": 147
+   },
+   {
+    "path": "pydantic_settings/sources/utils.py",
+    "line": 138,
+    "end": 138
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1136,
+  "title": "Preserve scalar bytes in CLI argument serialization",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1136",
+  "base_sha": "a9643cb1e0b727de4225b7a400d0dd0056fc0b6f",
+  "head_sha": "856f95e66236c0b279625db2f122ff82f403322c",
+  "at_first_review": false,
+  "merge_sha": "c6e3e53c144a4fef6704dce7e4c3c2ecbbc47b1e",
+  "files": 2,
+  "lines": 74,
+  "skip": "",
+  "pieces": 3,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 730,
+  "title": "fix: handle case-insensitive retrieval in GoogleSecretManagerSettingsSource",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/730",
+  "base_sha": "7b3dbdd3aaf92d153618a0e2ef125326ac0ff5cf",
+  "head_sha": "33db21f9ec07c391858e6f50443ba233bba1647d",
+  "at_first_review": true,
+  "merge_sha": "cab6fc0f176e5cc095cf143c47b0f6d70a07cb88",
+  "files": 3,
+  "lines": 178,
+  "skip": "",
+  "pieces": 8,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/gcp.py",
+    "line": 112,
+    "end": 113
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 3287,
+  "title": "Drop support for ASGI 2",
+  "url": "https://github.com/Kludex/uvicorn/pull/3287",
+  "base_sha": "e6a0beeff64f1ebb94f68d98069b1e8d37045827",
+  "head_sha": "8891657f295fb0bc1b12c5f058c1f617a8116be8",
+  "at_first_review": false,
+  "merge_sha": "68d85a7a9ca890f3f1aaf692c7960f9f5ef04d98",
+  "files": 10,
+  "lines": 144,
+  "skip": "",
+  "pieces": 7,
+  "gaps": [
+   {
+    "path": "uvicorn/config.py",
+    "line": 39,
+    "end": 39
+   },
+   {
+    "path": "uvicorn/config.py",
+    "line": 74,
+    "end": 74
+   },
+   {
+    "path": "uvicorn/config.py",
+    "line": 371,
+    "end": 372
+   },
+   {
+    "path": "uvicorn/config.py",
+    "line": 525,
+    "end": 525
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 540,
+  "title": "Don't explode env vars if env_nested_delimiter is empty",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/540",
+  "base_sha": "7835118fbdc7dc464093a0a82a4526c644cbddc2",
+  "head_sha": "99e0b17eb51c616623b51a546e2a9f2bc3a5c646",
+  "at_first_review": true,
+  "merge_sha": "4b6fd3d0968bfabffb8dd7c413b4e13ac35bd3d9",
+  "files": 2,
+  "lines": 22,
+  "skip": "",
+  "pieces": 1,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 619,
+  "title": "Fix coverage report",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/619",
+  "base_sha": "7a04132ff27328b16689beff41d20afe1cf1165f",
+  "head_sha": "5af9b4315e7d5c9efd72d24e2b2fadd9c5c0b089",
+  "at_first_review": false,
+  "merge_sha": "67f9ae1da13607b1d91b7ed328bbef95d7ae50c4",
+  "files": 10,
+  "lines": 163,
+  "skip": "no piece to check",
+  "pieces": 0,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 786,
+  "title": "Fix AttributeError with nested env vars for dict fields (#785)",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/786",
+  "base_sha": "4933f06402ed55e32bcdcefd6c8f59ffe1fefd24",
+  "head_sha": "eb6254b0af36b93f1b565c6d77fd28972c916418",
+  "at_first_review": false,
+  "merge_sha": "58b236a36473e01bfe42e5f75d39d46721e0593d",
+  "files": 2,
+  "lines": 55,
+  "skip": "",
+  "pieces": 3,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/env.py",
+    "line": 262,
+    "end": 265
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 1077,
+  "title": "Resolve only the discriminator annotation of stdlib dataclass defaults",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/1077",
+  "base_sha": "c50c853b19ec5cc673b5cf5510326ce6b2681d28",
+  "head_sha": "352ec3685aa1fd9258ebdf999b01d91f9ea8c213",
+  "at_first_review": true,
+  "merge_sha": "8dc9e05ab07d91e21dd2a37d0b9c30f6d92b1930",
+  "files": 2,
+  "lines": 173,
+  "skip": "",
+  "pieces": 4,
+  "gaps": []
+ },
+ {
+  "set": "dev",
+  "repo": "pydantic/pydantic-settings",
+  "number": 931,
+  "title": "lint: enable flake8-bugbear and fix the issues it found",
+  "url": "https://github.com/pydantic/pydantic-settings/pull/931",
+  "base_sha": "e2f3d0146d2e89b8c3de8e9b75837edb14fd43bf",
+  "head_sha": "ed3c5a3bbeeb64978ae42dd05199017aea1540b1",
+  "at_first_review": false,
+  "merge_sha": "07260673f73c7a035f65e47c4a4a1a229ebfb775",
+  "files": 8,
+  "lines": 53,
+  "skip": "",
+  "pieces": 6,
+  "gaps": [
+   {
+    "path": "pydantic_settings/sources/providers/cli.py",
+    "line": 772,
+    "end": 772
+   },
+   {
+    "path": "pydantic_settings/sources/providers/dotenv.py",
+    "line": 200,
+    "end": 200
+   },
+   {
+    "path": "pydantic_settings/sources/providers/yaml.py",
+    "line": 118,
+    "end": 118
+   },
+   {
+    "path": "pydantic_settings/sources/providers/yaml.py",
+    "line": 132,
+    "end": 134
+   },
+   {
+    "path": "pydantic_settings/sources/utils.py",
+    "line": 111,
+    "end": 113
+   }
+  ]
+ },
+ {
+  "set": "dev",
+  "repo": "Kludex/uvicorn",
+  "number": 2769,
+  "title": "fix(websockets): Send close frame on ASGI return",
+  "url": "https://github.com/Kludex/uvicorn/pull/2769",
+  "base_sha": "4194764a26824e5d8ddd1fa673df78dff82966e0",
+  "head_sha": "1804aee354fbc059087b7afc6cf8ef24e73a559b",
+  "at_first_review": false,
+  "merge_sha": "5692dfc416f9e65aee5028e55d119313d8d3ab0f",
+  "files": 4,
+  "lines": 40,
+  "skip": "",
+  "pieces": 12,
+  "gaps": [
+   {
+    "path": "uvicorn/protocols/websockets/websockets_impl.py",
+    "line": 246,
+    "end": 246
+   },
+   {
+    "path": "uvicorn/protocols/websockets/websockets_impl.py",
+    "line": 253,
+    "end": 253
+   },
+   {
+    "path": "uvicorn/protocols/websockets/websockets_impl.py",
+    "line": 258,
+    "end": 258
+   },
+   {
+    "path": "uvicorn/protocols/websockets/websockets_sansio_impl.py",
+    "line": 274,
+    "end": 274
+   },
+   {
+    "path": "uvicorn/protocols/websockets/websockets_sansio_impl.py",
+    "line": 281,
+    "end": 281
+   },
+   {
+    "path": "uvicorn/protocols/websockets/wsproto_impl.py",
+    "line": 237,
+    "end": 237
+   },
+   {
+    "path": "uvicorn/protocols/websockets/wsproto_impl.py",
+    "line": 240,
+    "end": 240
+   },
+   {
+    "path": "uvicorn/protocols/websockets/wsproto_impl.py",
+    "line": 244,
+    "end": 244
+   }
+  ]
  }
 ]
